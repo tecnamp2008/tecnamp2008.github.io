@@ -89,6 +89,8 @@ button:disabled{opacity:.45;cursor:default}
 label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
 input,select,textarea{width:100%;font:15px var(--body);color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
 input.num{font-family:var(--mono)}
+.filebar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 12px}
+#importSpotLog #importPreview{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--sheet)}
 .pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .pager b{font-weight:600;min-width:130px;text-align:center}
 .pager .gap{flex:1}
@@ -176,6 +178,12 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
 <div id="notice" role="alert" hidden></div>
 
 <section id="tab-log">
+  <div class="filebar" id="fileBar">
+    <button type="button" id="upCsv" disabled>Upload entries (CSV)</button>
+    <button type="button" id="downCsv" disabled>Download entries (CSV)</button>
+    <span class="hint" style="margin:0">A downloaded CSV can be uploaded again. Entries already in your logbook are skipped.</span>
+  </div>
+  <div id="importSpotLog"></div>
   <div class="bar">
     <div class="grow"><label for="search">Search place, registration, type, name or remark</label><input id="search" type="search"></div>
     <div><label for="fromDate">From</label><input id="fromDate" type="date"></div>
@@ -307,8 +315,8 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
     <button id="xCsv">Download CSV</button>
     <button id="xJson">Download full backup</button>
   </div>
-  <p><label for="importFile">Import a CSV or backup file made by this app</label><input id="importFile" type="file" accept=".csv,.json"></p>
-  <div id="importPreview" class="actions" hidden><span id="importText"></span><button class="primary" id="importGo">Import entries</button><button id="importCancel">Cancel</button></div>
+  <p><label for="importFile">Import a CSV or backup file made by this app</label><input id="importFile" type="file" accept=".csv,.json,text/csv"></p>
+  <div id="importSpotData"><div id="importPreview" class="actions" hidden><span id="importText"></span><button class="primary" id="importGo">Import entries</button><button id="importCancel">Cancel</button></div></div>
 </section>
 </div>
 
@@ -532,6 +540,19 @@ function parseCsvRows(text){
   if(cell!==""||row.length){row.push(cell);rows.push(row)}
   return rows.filter(r=>r.some(v=>v!==""));
 }
+/* Spreadsheets often rewrite dates as 30/05/2022 and times as 09:00:00; turn them back */
+function csvTidy(col,v){
+  v=v.trim();
+  if(col==="date"){
+    let m=v.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/);
+    if(m)return(m[3].length===2?"20"+m[3]:m[3])+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+    m=v.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})\.?$/);
+    if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");
+    return v;
+  }
+  const m=v.match(/^(\d{1,4}):(\d{2}):00$/);
+  return m?m[1]+":"+m[2]:v;
+}
 /* All or nothing: one bad row stops the whole import */
 function fromCsv(text){
   const rows=parseCsvRows(text);
@@ -540,7 +561,7 @@ function fromCsv(text){
   if(!head.includes("type")||!head.includes("date"))return{error:"This is not a CSV from this app. The first row must contain the column names."};
   const entries=[];
   for(let i=1;i<rows.length;i++){
-    const o={};head.forEach((h,j)=>o[h]=String(rows[i][j]||"").replace(/^'(?=[=+\-@\t\r'])/,""));
+    const o={};head.forEach((h,j)=>o[h]=csvTidy(h,String(rows[i][j]||"").replace(/^'(?=[=+\-@\t\r'])/,"")));
     const type=o.type.trim().toUpperCase();
     if(type!=="FLIGHT"&&type!=="FSTD")return{error:"Row "+(i+1)+": type must be FLIGHT or FSTD."};
     const map=type==="FSTD"?SESSION_MAP:FLIGHT_MAP,raw={};
@@ -647,7 +668,7 @@ let col=null,ready=false,months={},profile={opening:{}},entries=[],editing={f:nu
 
 function status(text,s){$("status").textContent=text;$("status").dataset.s=s||""}
 function notice(text,s){const n=$("notice");n.hidden=!text;n.textContent=text||"";n.dataset.s=s||""}
-function setReady(v){ready=v;$("photoPick").disabled=!v;scanState();["saveFlight","saveSession","saveProfile"].forEach(i=>$(i).disabled=!v);$("importFile").disabled=!v;["xPrint","xCsv","xJson"].forEach(i=>$(i).disabled=!v)}
+function setReady(v){ready=v;$("upCsv").disabled=$("downCsv").disabled=!v;$("photoPick").disabled=!v;scanState();["saveFlight","saveSession","saveProfile"].forEach(i=>$(i).disabled=!v);$("importFile").disabled=!v;["xPrint","xCsv","xJson"].forEach(i=>$(i).disabled=!v)}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function explain(err){
   const c=err&&err.code;
@@ -1051,7 +1072,7 @@ let reader=null,scanImgs=[],scanRowsData=[],scanBusy=false;
 function scanState(){
   const can=!!reader&&ready;
   $("scanOff").hidden=!!reader;$("scanOff").textContent=reader?"":SCAN_OFF_TEXT;
-  $("scanChoose").disabled=!can||scanBusy||scanImgs.length>=4;
+  $("scanChoose").disabled=!ready||scanBusy||scanImgs.length>=4;
   $("scanRead").disabled=!can||scanBusy||!scanImgs.length;
   $("scanCount").textContent=scanImgs.length?scanImgs.length+" of 4 photos chosen.":"Up to 4 photos at a time.";
 }
@@ -1073,7 +1094,7 @@ function drawThumbs(){
     im.src=p.url;im.alt="Photo "+(i+1);x.type="button";x.textContent="×";x.setAttribute("aria-label","Remove photo "+(i+1));
     x.onclick=()=>{scanImgs.splice(i,1);drawThumbs();scanState()};f.append(im,x);box.append(f)});
 }
-$("scanChoose").addEventListener("click",()=>$("scanFile").click());
+$("scanChoose").addEventListener("click",()=>{if(!reader){$("scanError").textContent=SCAN_OFF_TEXT;$("scanOff").scrollIntoView({block:"center"});return}$("scanFile").click()});
 $("scanFile").addEventListener("change",async()=>{
   const files=[...$("scanFile").files];$("scanFile").value="";$("scanError").textContent="";
   for(const f of files){
@@ -1169,7 +1190,12 @@ async function download(filename,data){
   try{await downloads.save({filename,data})}
   catch(x){if(x&&x.code!=="declined")notice("The file was not downloaded. Try again in a moment.","bad")}
 }
-$("xCsv").addEventListener("click",()=>download("logbook-"+todayUTC()+".csv",toCsv(entries)));
+const csvOut=()=>download("logbook-"+todayUTC()+".csv",toCsv(entries));
+$("xCsv").addEventListener("click",csvOut);
+$("downCsv").addEventListener("click",csvOut);
+/* one preview, shown next to whichever upload was used */
+$("upCsv").addEventListener("click",()=>{$("importSpotLog").append($("importPreview"));$("importFile").click()});
+$("importFile").addEventListener("click",ev=>{if(ev.isTrusted)$("importSpotData").append($("importPreview"))});
 $("xJson").addEventListener("click",()=>download("logbook-backup-"+todayUTC()+".json",JSON.stringify({app:"flight-logbook",version:1,profile,entries:entries.map(e=>{const c=Object.assign({},e);delete c.month;return c})},null,1)));
 $("xPrint").addEventListener("click",()=>download("logbook-print-"+todayUTC()+".html",printable(entries,profile,$("ledgerStyle").textContent)));
 
