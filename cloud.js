@@ -289,7 +289,9 @@
     if (!pr || !pr.recaptchaSiteKey || pr.recaptchaSiteKey === "PASTE_HERE") return null;
     try {
       const [C, AI] = await Promise.all([import(SDK + "firebase-app-check.js"), import(SDK + "firebase-ai.js")]);
-      C.initializeAppCheck(app, { provider: new C.ReCaptchaV3Provider(pr.recaptchaSiteKey), isTokenAutoRefreshEnabled: true });
+      /* Google now issues reCAPTCHA keys through Fraud Defense (reCAPTCHA Enterprise); "v3" keeps older classic keys working */
+      const Provider = pr.provider === "v3" ? C.ReCaptchaV3Provider : C.ReCaptchaEnterpriseProvider;
+      C.initializeAppCheck(app, { provider: new Provider(pr.recaptchaSiteKey), isTokenAutoRefreshEnabled: true });
       const ai = AI.getAI(app, { backend: new AI.GoogleAIBackend() });
       const model = AI.getGenerativeModel(ai, { model: pr.model || "gemini-4-hydrogen", generationConfig: { responseMimeType: "application/json", temperature: 0 } });
       const part = blob => new Promise((ok, fail) => {
