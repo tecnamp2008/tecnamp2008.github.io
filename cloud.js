@@ -9,6 +9,41 @@
     addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   }
 
+  /* "Install app": Edge and Chrome offer their own install prompt; elsewhere the button shows the steps */
+  let installPrompt = null;
+  const installedNow = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; });
+  addEventListener("appinstalled", () => { installPrompt = null; document.querySelectorAll(".installBtn,.installLink").forEach(b => b.hidden = true); });
+  function installSteps() {
+    const ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
+      return ["Open this page in Safari.", "Tap the Share button (the square with an arrow).", "Tap Add to Home Screen, then Add."];
+    }
+    if (/Android/.test(ua)) return ["Open this page in Chrome.", "Tap the ⋮ menu at the top right.", "Tap Add to Home screen (or Install app), then Install."];
+    if (/Edg\//.test(ua)) return ["Click the ⋯ menu at the top right of Edge.", "Choose Apps, then Install this site as an app.", "Click Install. Tick Pin to taskbar if Edge offers it."];
+    if (/Chrome\//.test(ua)) return ["Click the ⋮ menu at the top right of Chrome.", "Choose Cast, save and share, then Install page as app.", "Click Install."];
+    return ["Open this page in Microsoft Edge or Google Chrome (this browser cannot install apps).", "In Edge: ⋯ menu, Apps, Install this site as an app.", "In Chrome: ⋮ menu, Cast, save and share, Install page as app."];
+  }
+  async function install() {
+    if (installPrompt) {
+      const p = installPrompt; installPrompt = null;
+      p.prompt();
+      try { await p.userChoice; } catch (e) {}
+      return;
+    }
+    let d = document.getElementById("installHelp");
+    if (!d) {
+      d = document.createElement("dialog");
+      d.id = "installHelp";
+      document.body.appendChild(d);
+    }
+    d.innerHTML = "<h3>Install Pilot Logbook as an app</h3><ol></ol><p style=\"margin:0 0 14px;color:#a9b3db;font-size:14px\">The app opens in its own window with its own icon and updates itself.</p><button type=\"button\">Close</button>";
+    installSteps().forEach(t => { const li = document.createElement("li"); li.textContent = t; d.querySelector("ol").appendChild(li); });
+    d.querySelector("button").onclick = () => d.close();
+    d.showModal();
+  }
+  const DL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
+
   const style = document.createElement("style");
   style.textContent = `
 #gate{position:fixed;inset:0;z-index:100;overflow:auto;background:#0b1433;color:#fff;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -43,18 +78,29 @@
 #gate .small{font-size:13px;color:#a9b3db;margin:12px 0 0}
 #gate [hidden]{display:none!important}
 @media (max-aspect-ratio:1/1){#gate .photos{position:absolute;inset:0 0 auto 0;height:50vh}#gate .photos img:nth-child(1){object-position:42% 64%}#gate .photos::after{background:linear-gradient(180deg,#0b143300 55%,#0b1433 100%)}#gate .wrap{align-items:flex-start;justify-content:center;padding:40vh 16px 24px}#gate .card{background:#0b1230e6}}
-/* logbook page: light mode uses the cloud photo, dark mode the sunset photo */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(hero-3.jpg) 50% 30%/cover no-repeat;opacity:.16;filter:saturate(.85)}
-.cover{position:relative;background:linear-gradient(90deg,#0d1838f2 0%,#0d1838d1 38%,#0d183873 70%,#0d183852 100%),linear-gradient(0deg,#0d1838 0,#0d183800 45%),url(hero-3.jpg) 50% 34%/cover no-repeat;box-shadow:0 8px 30px #0d183840}
-:root[data-theme=dark] body::before{background-image:url(hero-1.jpg);background-position:60% 62%;opacity:.16}
-:root[data-theme=dark] .cover{background-image:linear-gradient(90deg,#0d1838f5 0%,#0d1838d9 38%,#0d183873 70%,#0d183859 100%),linear-gradient(0deg,#0d1838 0,#0d183800 45%),url(hero-1.jpg);background-position:0 0,0 0,60% 62%}
-@media (prefers-color-scheme:dark){
-:root:not([data-theme=light]) body::before{background-image:url(hero-1.jpg);background-position:60% 62%}
-:root:not([data-theme=light]) .cover{background-image:linear-gradient(90deg,#0d1838f5 0%,#0d1838d9 38%,#0d183873 70%,#0d183859 100%),linear-gradient(0deg,#0d1838 0,#0d183800 45%),url(hero-1.jpg);background-position:0 0,0 0,60% 62%}}
+/* logbook page: the sunset Cessna photo as a banner at the top, blended into the navy on the left */
+body{background:linear-gradient(180deg,#cdd3e8 0,#e3e6f1 340px,#dde0ec 100%) fixed}
+:root[data-theme=dark] body{background:linear-gradient(180deg,#0d1532 0,#0a1023 340px) fixed}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body{background:linear-gradient(180deg,#0d1532 0,#0a1023 340px) fixed}}
+.cover{position:relative;overflow:hidden;background-color:#0d1838;background-image:linear-gradient(90deg,#0d1838 0%,#0d1838 43%,#0d1838c4 52%,#0d183866 66%,#0d183826 84%,#0d183814 100%),linear-gradient(0deg,#0d1838f2 0,#0d183899 22%,#0d183800 48%),url(hero-1.jpg),url(hero-1.jpg);background-size:auto,auto,58% auto,58% auto;background-position:0 0,0 0,right 0 top 62%,right 0 top 62%;background-repeat:no-repeat;box-shadow:0 10px 34px #0d183855}
+:root[data-theme=dark] .cover{background-image:linear-gradient(90deg,#0d1838 0%,#0d1838 43%,#0d1838c4 52%,#0d183866 66%,#0d183826 84%,#0d183814 100%),linear-gradient(0deg,#0d1838f2 0,#0d183899 22%,#0d183800 48%),url(hero-1.jpg),url(hero-1.jpg);background-position:0 0,0 0,right 0 top 62%,right 0 top 62%}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cover{background-image:linear-gradient(90deg,#0d1838 0%,#0d1838 43%,#0d1838c4 52%,#0d183866 66%,#0d183826 84%,#0d183814 100%),linear-gradient(0deg,#0d1838f2 0,#0d183899 22%,#0d183800 48%),url(hero-1.jpg),url(hero-1.jpg);background-position:0 0,0 0,right 0 top 62%,right 0 top 62%}}
+@media (max-width:900px){.cover{background-size:auto,auto,cover,cover;background-position:0 0,0 0,center 40%,center 55%}.cover{background-image:linear-gradient(180deg,#0d1838b3 0,#0d1838d9 55%,#0d1838 100%),linear-gradient(0deg,#0d1838 0,#0d183800 30%),url(hero-1.jpg),url(hero-1.jpg)}}
+@media (min-width:901px){.cover .in{padding-top:30px}.strip{margin-top:34px!important}}
 .strip{background:#ffffff1f!important;border-radius:10px;overflow:hidden;border:1px solid #ffffff2e!important}
-.strip div{background:#0b1230a8!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.strip div{background:#0b1230b3!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .strip b{text-shadow:0 1px 6px #0008}
-#account{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;max-width:1840px;margin:0 auto;padding:8px 16px 0;font-size:13px;color:#c9d1f2}
+.installBtn{font-size:14px;color:#101c3d;background:#d9bd78;border:0;border-radius:99px;padding:6px 14px;display:flex;align-items:center;gap:7px;font-weight:600}
+.installBtn:hover{background:#e6cd8f}
+.installBtn svg{width:15px;height:15px}
+#installHelp{max-width:440px;border:0;border-radius:14px;padding:22px 24px;background:#0b1230;color:#e6e9fb;box-shadow:0 20px 50px #0009;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#installHelp::backdrop{background:#050a1aa6}
+#installHelp h3{margin:0 0 10px;color:#d9bd78;font-size:18px}
+#installHelp ol{margin:0 0 14px;padding-left:20px}
+#installHelp li{margin:4px 0}
+#installHelp button{font:600 15px inherit;padding:9px 18px;border:0;border-radius:8px;background:#d9bd78;color:#101c3d;cursor:pointer}
+#gate .installLink{display:block;margin:14px auto 0;background:none;border:0;color:#d9bd78;font:14px inherit;text-decoration:underline;cursor:pointer}
+#account{text-shadow:0 1px 4px #000a;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;max-width:1840px;margin:0 auto;padding:8px 16px 0;font-size:13px;color:#c9d1f2}
 #account button{font-size:13px;padding:4px 10px;background:none;color:#fff;border-color:#ffffff55}`;
   document.head.appendChild(style);
 
@@ -101,6 +147,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <p id="verifyMsg" class="msg" role="alert" hidden></p>
   </div>
   <button type="button" class="go" id="gateButton" hidden></button>
+  <button type="button" class="installLink" id="gateInstall">Install as an app on this device</button>
 </div><p class="credit">Created by Nahin Sarker</p></div>`;
   document.body.appendChild(gate);
   const $g = id => gate.querySelector("#" + id);
@@ -118,6 +165,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     }, 7000);
   });
   const text = $g("gateText"), button = $g("gateButton");
+  $g("gateInstall").hidden = installedNow();
+  $g("gateInstall").onclick = install;
 
   function screen(which) {
     gate.hidden = false;
@@ -296,6 +345,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       out.onclick = () => U.signOut(auth);
       bar.append(who, out);
       document.querySelector(".cover").prepend(bar);
+      const right = document.querySelector(".headR");
+      if (right && !installedNow()) {
+        const ib = document.createElement("button");
+        ib.type = "button"; ib.className = "installBtn"; ib.innerHTML = DL_ICON + "<span>Install app</span>";
+        ib.title = "Install the logbook as an app on this device";
+        ib.onclick = install;
+        right.prepend(ib);
+      }
       ready({ uid: user.uid, store, F, reader });
     }
     U.onAuthStateChanged(auth, user => {
