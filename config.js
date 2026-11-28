@@ -11,6 +11,6 @@ window.FIREBASE_CONFIG = {
 // Optional: reading entries from photos of a paper logbook (setup guide, Part 8).
 // Leave PASTE_HERE to keep it switched off.
 window.PHOTO_READING = {
-  recaptchaSiteKey: "PASTE_HERE",
+  recaptchaSiteKey: "6LcHlzcuAAAAAJppzoKlgEx3JD4JvNj_JgKqbtlm",
   model: "gemini-4-hydrogen"
 };
