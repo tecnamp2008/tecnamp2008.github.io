@@ -1,4 +1,4 @@
-# Emails the whole logbook as a CSV file at midnight (Budapest time) on the 1st of every month.
+# Emails the whole logbook as a PDF at midnight (Budapest time) on the 1st of every month.
 # It runs late on the last days of the month (UTC) and sends only when it is already the 1st in Budapest.
 # To send one now: Actions, Monthly logbook email, Run workflow.
 name: Monthly logbook email
@@ -15,8 +15,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: .github/scripts
       - name: Email the logbook
         env:
           LOGBOOK_KEY: ${{ secrets.LOGBOOK_KEY }}
