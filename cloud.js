@@ -188,18 +188,19 @@
     card.className = "card";
     card.id = "emailCard";
     card.innerHTML =
-      "<p style=\"margin-top:0\">At midnight (Budapest time) on the 1st of every month, your whole logbook is emailed to you as a CSV file, with your totals and any documents that expire within 60 days. It is sent from a Gmail account by a schedule in this website's GitHub repository. Set it up once on a computer:</p>" +
+      "<p style=\"margin-top:0\">At midnight (Budapest time) on the 1st of every month, your whole logbook is emailed to <b></b> as a PDF: a summary page with your totals, the month's flights, aircraft and documents, then every logbook page laid out like the paper book (A4 landscape, ready to print). It is sent from a Gmail account by a schedule in this website's GitHub repository. Set it up once on a computer:</p>" +
       "<ol class=\"widgetSteps\">" +
-      "<li>In the Google account that will send the email, turn on 2-Step Verification, then make an app password at <a href=\"https://myaccount.google.com/apppasswords\" target=\"_blank\" rel=\"noopener\">myaccount.google.com/apppasswords</a> (name it <b>Logbook</b>). Google shows a 16-letter password once; keep it for step 2.</li>" +
-      "<li>Open " + link("/settings/secrets/actions", "the repository's Actions secrets") + " (Settings &gt; Secrets and variables &gt; Actions) and add four with <b>New repository secret</b>:" +
+      "<li>In the Google account that will send the email (it can be your own Gmail), turn on 2-Step Verification, then make an app password at <a href=\"https://myaccount.google.com/apppasswords\" target=\"_blank\" rel=\"noopener\">myaccount.google.com/apppasswords</a> (name it <b>Logbook</b>). Google shows a 16-letter password once; keep it for step 2.</li>" +
+      "<li>Open " + link("/settings/secrets/actions", "the repository's Actions secrets") + " (Settings &gt; Secrets and variables &gt; Actions) and add three with <b>New repository secret</b>:" +
       "<br><b>LOGBOOK_KEY</b>: tap <b>Copy logbook key</b> below and paste it." +
-      "<br><b>MAIL_TO</b>: the email address that should receive the logbook." +
       "<br><b>SMTP_USER</b>: the Gmail address that sends it." +
-      "<br><b>SMTP_PASSWORD</b>: the app password from step 1.</li>" +
-      "<li>To test it, open " + link("/actions/workflows/monthly-logbook-email.yml", "Monthly logbook email") + " under Actions and choose <b>Run workflow</b>. The email arrives within a minute or two.</li>" +
+      "<br><b>SMTP_PASSWORD</b>: the app password from step 1." +
+      "<br>To send it to another address than your account's, also add <b>MAIL_TO</b>.</li>" +
+      "<li>To test it, open " + link("/actions/workflows/monthly-logbook-email.yml", "Monthly logbook email") + " under Actions and choose <b>Run workflow</b>. The email arrives within a few minutes.</li>" +
       "</ol>" +
       "<div class=\"actions\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:center\"><button type=\"button\" id=\"copyMailKey\">Copy logbook key</button><span id=\"mailMsg\" role=\"status\"></span></div>" +
       "<p class=\"hint\">The logbook key is the same as the widget key. GitHub keeps secrets encrypted and never shows them again, and the schedule's public run log prints no addresses or entries. Only this account's logbook is sent.</p>";
+    card.querySelector("p b").textContent = user.email || "your account's email address";
     tab.append(h, card);
     const msg = card.querySelector("#mailMsg");
     card.querySelector("#copyMailKey").onclick = () => {
