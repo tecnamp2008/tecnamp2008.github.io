@@ -674,6 +674,7 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
       <div><label for="f_toN">Night takeoffs</label><input id="f_toN" class="num" type="number" min="0" step="1" value="0"></div>
       <div><label for="f_ldgD">Day landings</label><input id="f_ldgD" class="num" type="number" min="0" step="1" value="1"></div>
       <div><label for="f_ldgN">Night landings</label><input id="f_ldgN" class="num" type="number" min="0" step="1" value="0"></div>
+      <p class="hint" id="toHint" role="status" hidden style="grid-column:1/-1;margin:0;color:var(--warn)"></p>
       <div><label for="f_night">Night time</label><input id="f_night" class="num" placeholder="0:00"></div>
       <div><label for="f_ifr">IFR time</label><input id="f_ifr" class="num" placeholder="0:00"></div>
     </div></fieldset>
@@ -730,6 +731,7 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
   <div class="cols">
     <div class="panel"><h3>All time, including brought forward</h3><table id="tAll"></table></div>
     <div class="panel"><h3>By aircraft type, entries in this app</h3><div class="scroll"><table id="tType"></table></div></div>
+    <div class="panel" id="toCheckPanel"><h3>Takeoffs and landings check</h3><div id="toCheck"></div></div>
     <div class="panel"><h3>Takeoffs and landings, last 90 days</h3><div class="scroll"><table id="tRecent"></table></div><p class="hint">This counts takeoffs and landings only. It does not check approaches, class or type rating grouping, or your night privileges, so it does not show that you are current. Check FCL.060 before carrying passengers.</p></div>
   </div>
 </section>
@@ -1049,6 +1051,13 @@ function addTo(t,e){
   return t;
 }
 function totals(list,start){return list.reduce(addTo,Object.assign(emptyTotals(),start||{}))}
+/* flights whose takeoffs and landings differ, and where the totals come from */
+function toCheck(list,opening){
+  const fl=list.filter(e=>e.t==="f"),f=totals(fl),o=Object.assign({toD:0,toN:0,ldgD:0,ldgN:0},opening||{});
+  const odd=fl.filter(e=>(+e.toD||0)+(+e.toN||0)!==(+e.ldgD||0)+(+e.ldgN||0)||(+e.toN||0)!==(+e.ldgN||0));
+  return{flTo:f.toD+f.toN,flLdg:f.ldgD+f.ldgN,flToN:f.toN,flLdgN:f.ldgN,opTo:(+o.toD||0)+(+o.toN||0),opLdg:(+o.ldgD||0)+(+o.ldgN||0),odd};
+}
+
 const signature=e=>(e.t==="s"?[e.t,e.date,e.dev,e.qual,e.dur,e.rem]:[e.t,e.date,e.dep,e.off,e.arr,e.on,e.reg]).join("|").toUpperCase();
 
 function csvCell(v){
@@ -1765,7 +1774,7 @@ $("spread").addEventListener("mouseover",ev=>{const tr=ev.target.closest("tr[dat
 function table(head,rows){return(head?"<thead><tr>"+head.map((h,i)=>`<th${i?' class="num"':""}>${h}</th>`).join("")+"</tr></thead>":"")+"<tbody>"+rows.map(r=>"<tr>"+r.map((v,i)=>`<td${i?' class="num"':""}>${esc(v)}</td>`).join("")+"</tr>").join("")+"</tbody>"}
 function renderTotals(){
   if(!ready)return;
-  const t=totals(entries,profile.opening);
+  const t=totals(entries,profile.opening);renderToCheck();
   $("tAll").innerHTML=table(null,OPENING.map(o=>[o[1],o[2]?fmtDur(t[o[0]]):t[o[0]]]));
   const since=new Date(Date.parse(todayUTC())-89*864e5).toISOString().slice(0,10),by={},recent={};
   entries.filter(e=>e.t==="f").forEach(e=>{
@@ -1802,7 +1811,7 @@ const F=["date","dep","off","arr","on","make","reg","cls","total","toD","toN","l
 let autoTotal=true;
 function toggleSplit(){const v=$("f_fn").value;document.querySelectorAll(".split").forEach(x=>x.hidden=v!=="SPLIT");$("signHint").hidden=!(v==="SPIC"||v==="PICUS")}
 function resetFlight(){
-  $("flightForm").reset();editing.f=null;autoTotal=true;toggleSplit();$("formError").textContent="";
+  $("flightForm").reset();editing.f=null;autoTotal=true;toggleSplit();$("formError").textContent="";if(typeof toTouched!=="undefined"){toTouched.D=toTouched.N=false;toHint()}
   $("f_date").value=todayUTC();$("flightTitle").textContent="Add flight";$("saveFlight").textContent="Save flight";$("cancelFlight").textContent="Clear form";
 }
 function resetSession(){
@@ -1995,7 +2004,7 @@ function editEntry(){
   flight?resetFlight():resetSession();
   editing[flight?"f":"s"]=e;
   fields.forEach(k=>$(p+k).value=DUR_KEYS.includes(k)?fmtDur(e[k]):(e[k]==null?"":e[k]));
-  if(flight){autoTotal=e.total===blockMinutes(e.off,e.on);toggleSplit()}
+  if(flight){autoTotal=e.total===blockMinutes(e.off,e.on);toggleSplit();toTouched.D=toTouched.N=true;toHint()}
   $(flight?"flightTitle":"sessionTitle").textContent="Edit "+(flight?"flight":"simulator session")+" of "+bookDate(e.date);
   $(flight?"saveFlight":"saveSession").textContent="Save changes";
   $(flight?"cancelFlight":"cancelSession").textContent="Cancel editing";
@@ -3269,6 +3278,28 @@ ${regs.length?`<p class="k hgsec">Registrations</p><div class="hgregs">${regs.ma
   if(window.IntersectionObserver)new IntersectionObserver(es=>{HG.seen=es[0].isIntersecting;HG.seen?hgStart():hgStop()}).observe(v);
   document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"?hgStart():hgStop());
 })();
+
+function renderToCheck(){
+  const box=$("toCheck");if(!box)return;
+  const c=toCheck(entries,profile.opening),allTo=c.flTo+c.opTo,allLdg=c.flLdg+c.opLdg;
+  const row=(l,a,b)=>`<tr><th scope="row">${l}</th><td>${a}</td><td>${b}</td><td>${a===b?"✓":`<b style="color:var(--bad)">${a>b?"+":""}${a-b}</b>`}</td></tr>`;
+  let h=`<table><thead><tr><th></th><th>Takeoffs</th><th>Landings</th><th>Difference</th></tr></thead><tbody>${row("Your flights",c.flTo,c.flLdg)}${row("of which at night",c.flToN,c.flLdgN)}${c.opTo||c.opLdg?row("Brought forward",c.opTo,c.opLdg):""}${row("Total",allTo,allLdg)}</tbody></table>`;
+  if(!c.odd.length&&c.opTo===c.opLdg)h+=`<p class="hint" style="color:var(--ok)">Every flight has as many takeoffs as landings.</p>`;
+  if(c.opTo!==c.opLdg)h+=`<p class="hint">The brought-forward takeoffs and landings in Pilot details differ by ${Math.abs(c.opTo-c.opLdg)}. <button type="button" class="link" data-go-data>Check them in Pilot details</button></p>`;
+  if(c.odd.length)h+=`<p class="hint">${c.odd.length} flight${c.odd.length===1?" has":"s have"} a different number of takeoffs and landings (or a different night split). That can be right, but is often a typing slip. Choose Edit to correct one.</p><div class="scroll"><table><thead><tr><th>Date</th><th>Route</th><th>Aircraft</th><th>T/O day</th><th>T/O night</th><th>Ldg day</th><th>Ldg night</th><th></th></tr></thead><tbody>${c.odd.slice().reverse().map(e=>`<tr><td>${esc(bookDate(e.date))}</td><td>${esc((e.dep||"")+" – "+(e.arr||""))}</td><td>${esc(e.reg||e.make||"")}</td><td>${+e.toD||0}</td><td>${+e.toN||0}</td><td>${+e.ldgD||0}</td><td>${+e.ldgN||0}</td><td><button type="button" class="link" data-edit-id="${esc(e.id)}">Edit</button></td></tr>`).join("")}</tbody></table></div>`;
+  box.innerHTML=h;
+}
+$("toCheck").addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-edit-id]");if(b){selected=b.dataset.editId;editEntry();return}
+  if(ev.target.closest("[data-go-data]")){notice("");showTab("data");window.scrollTo(0,0)}
+});
+/* takeoffs follow landings in the flight form until you change takeoffs yourself */
+var toTouched={D:false,N:false};
+["D","N"].forEach(k=>{
+  $("f_to"+k).addEventListener("input",()=>{toTouched[k]=true;toHint()});
+  $("f_ldg"+k).addEventListener("input",()=>{if(!toTouched[k])$("f_to"+k).value=$("f_ldg"+k).value;toHint()});
+});
+function toHint(){const h=$("toHint");if(!h)return;const n=v=>+$(v).value||0,d=n("f_toD")+n("f_toN")-n("f_ldgD")-n("f_ldgN");h.hidden=!d;h.textContent=d?`Takeoffs and landings differ by ${Math.abs(d)}. Check this is right (every takeoff normally has a landing).`:""}
 })();
 </script>
 </body>
