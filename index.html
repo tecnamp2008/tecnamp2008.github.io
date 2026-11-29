@@ -104,9 +104,6 @@ input.num{font-family:var(--mono)}
 .leaf{width:880px;flex:none;background:var(--paper);padding:14px 10px}
 .leaf.l{border-radius:5px 0 0 5px;box-shadow:inset -22px 0 24px -18px #060b2066}
 .leaf.r{border-radius:0 5px 5px 0;box-shadow:inset 22px 0 24px -18px #060b2066;border-left:1px solid #060b2055}
-.turn{animation:turn .28s ease-out}
-@keyframes turn{from{opacity:.35;transform:translateX(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.turn{animation:none}}
 #picked{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-top:12px}
 #picked p{margin:0;flex:1 1 260px;overflow-wrap:anywhere}
 #empty{margin:12px 0 0}
@@ -140,6 +137,230 @@ legend i{font:500 12px var(--mono);font-style:normal;background:var(--cover);col
 #cellError{color:var(--bad);font-size:14px;font-weight:600;margin:4px 0 0}
 #cellError:empty{margin:0}
 </style>
+<style id="cockpitStyle">
+/* Tabs as a pill bar on the cover. On narrow screens it scrolls sideways. */
+nav{flex-wrap:nowrap;gap:3px;width:max-content;max-width:100%;overflow-x:auto;margin:18px 0 16px;padding:4px;background:#ffffff10;border:1px solid #ffffff22;border-radius:999px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border-radius:999px;padding:9px 15px;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+nav button[aria-selected="true"]{background:var(--foil);color:#0b1430}
+nav button svg{width:15px;height:15px}
+nav button.add:not([aria-selected="true"]){color:var(--foil)}
+/* Cockpit: the dashboard and map are dark instrument panels in both light and dark mode */
+.ck{--ck-bg:#070d22;--ck-panel:#0e1734;--ck-panel2:#121d40;--ck-edge:#ffffff14;--ck-gold:#d9bd78;--ck-gold2:#f0d79a;--ck-text:#e7eaf7;--ck-dim:#9fa9cf;--ck-blue:#8fa8ff;--ck-sim:#5b6fc0;--ck-green:#62d6a2;--ck-amber:#f0bd55;color:var(--ck-text)}
+.ck .pnl{position:relative;background:linear-gradient(180deg,var(--ck-panel2),var(--ck-panel));border:1px solid var(--ck-edge);border-radius:18px;padding:22px;min-width:0;box-shadow:0 1px 0 #ffffff0d inset,0 14px 30px #050a1a40}
+/* four small screws in the corners of each panel */
+.ck .pnl::before{content:"";position:absolute;inset:9px;pointer-events:none;background:radial-gradient(circle at 3px 3px,#ffffff26 1.5px,#0000 2.2px),radial-gradient(circle at calc(100% - 3px) 3px,#ffffff26 1.5px,#0000 2.2px),radial-gradient(circle at 3px calc(100% - 3px),#ffffff26 1.5px,#0000 2.2px),radial-gradient(circle at calc(100% - 3px) calc(100% - 3px),#ffffff26 1.5px,#0000 2.2px)}
+.ck h2,.ck h3{color:var(--ck-text)}
+.ck h3{font:600 17px var(--display);margin:0 0 14px;letter-spacing:.02em}
+.ck .lbl{margin:0 0 10px;font-size:12px;color:var(--ck-dim);text-transform:uppercase;letter-spacing:.12em}
+.ck .big{margin:0;font:600 36px/1.05 var(--mono);color:#fff;letter-spacing:-.02em}
+.ck .sub{margin:10px 0 0;font-size:13px;color:var(--ck-dim)}
+.ck .meter{margin-top:14px;height:5px;border-radius:5px;background:#ffffff14;overflow:hidden}
+.ck .meter i{display:block;height:100%;border-radius:5px;background:var(--ck-gold)}
+.ck a,.ck .link{color:var(--ck-gold);background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ck button.gold{background:var(--ck-gold);border:0;color:#0b1430;font-weight:600;border-radius:10px;padding:11px 18px;display:inline-flex;align-items:center;gap:8px}
+.ck button.gold:hover{background:var(--ck-gold2)}
+.ck button.ghost{background:#ffffff0f;border:1px solid #ffffff2e;color:var(--ck-text);border-radius:10px;padding:10px 16px;display:inline-flex;align-items:center;gap:8px}
+.ck button.ghost:hover{background:#ffffff1c}
+.ck button svg{width:16px;height:16px}
+.dash{display:flex;flex-direction:column;gap:16px;margin-top:4px}
+.dhero{display:flex;flex-wrap:wrap;align-items:center;gap:22px 40px;padding:30px 34px;background:radial-gradient(120% 140% at 100% 0,#1c2a5a 0,#0e1734 46%,#081029 100%);overflow:hidden}
+.dhero::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;background:linear-gradient(#ffffff08 1px,#0000 1px) 0 0/100% 28px,linear-gradient(90deg,#ffffff06 1px,#0000 1px) 0 0/28px 100%;mask:linear-gradient(90deg,#0000 30%,#000)}
+.dhero .who{flex:1 1 340px;min-width:0;position:relative;z-index:1}
+.dhero .hi{margin:0;color:var(--ck-dim);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.dhero .name{margin:6px 0 2px;font:600 34px/1.1 var(--display);color:#fff;letter-spacing:.02em;overflow-wrap:anywhere}
+.dhero .lic{margin:0;color:var(--ck-dim);font-size:15px}
+.dhero .tot{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:20px 0 4px}
+.dhero .tot b{font:600 64px/1 var(--mono);color:#fff;letter-spacing:-.03em}
+.dhero .tot span{font:500 18px var(--display);color:var(--ck-gold)}
+.dhero .line{margin:0;color:#c3cbea}
+.dhero .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.dhero .gauge{flex:none;width:250px;max-width:100%;position:relative;z-index:1;margin:0 auto}
+.dhero .gauge svg{width:100%;height:auto;display:block}
+.dhero .utc{position:absolute;top:16px;right:20px;z-index:1;font:500 13px var(--mono);color:var(--ck-green);letter-spacing:.08em;padding:4px 10px;border:1px solid #62d6a24d;border-radius:6px;background:#04140e8c}
+.dphoto{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.dgrid{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:520px){.dgrid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:980px){.dgrid{grid-template-columns:repeat(3,1fr)}}
+.drow{display:flex;flex-wrap:wrap;gap:16px}
+.drow>.wide2{flex:999 1 540px}
+.drow>.side{flex:1 1 320px}
+.split2{display:flex;gap:10px;margin-top:4px}
+.split2>div{flex:1;background:#ffffff08;border:1px solid #ffffff0d;border-radius:12px;padding:12px 14px;min-width:0}
+.split2 p{margin:0}
+.split2 .k{font-size:12px;color:var(--ck-dim)}
+.split2 .v{font:600 26px/1.2 var(--mono);color:#fff}
+.split2 .s{font-size:12px;color:var(--ck-dim);margin-top:2px}
+.bars{display:grid;gap:14px;align-items:end;height:210px;margin-top:20px;border-bottom:1px solid #ffffff1f;padding:0 6px}
+.bars>div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.bars span{font:600 12.5px var(--mono);text-align:center;margin-bottom:6px;color:var(--ck-text);white-space:nowrap}
+.bars i{display:block;background:var(--ck-gold)}
+.bars i.sim{background:var(--ck-sim)}
+.bars i:first-of-type{border-radius:7px 7px 0 0}
+.yrs{display:grid;gap:14px;padding:9px 6px 0;text-align:center;color:var(--ck-dim);font-size:13px}
+.key{font-size:13px;color:var(--ck-dim)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 6px 0 12px;vertical-align:-1px}
+.hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px}
+.hd h3{margin:0}
+.ann{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px}
+.ann span{display:block;text-align:center;font:600 12px/1.2 var(--mono);letter-spacing:.1em;padding:10px 6px;border-radius:6px;border:1px solid #ffffff1f;color:#ffffff4d;background:#00000033}
+.ann span.on{color:#062417;background:var(--ck-green);border-color:var(--ck-green);box-shadow:0 0 16px #62d6a259}
+.ann span.warn{color:#2a1a00;background:var(--ck-amber);border-color:var(--ck-amber);box-shadow:0 0 16px #f0bd5559}
+.dtable{width:100%;border-collapse:collapse;font-size:14px}
+.dtable th{padding:8px;text-align:left;font-weight:500;font-size:12px;color:var(--ck-dim);text-transform:uppercase;letter-spacing:.08em}
+.dtable td{padding:11px 8px;border-top:1px solid #ffffff12;color:var(--ck-text)}
+.dtable td.t{text-align:right;font-family:var(--mono)}
+.dtable tr.go{cursor:pointer}
+.dtable tr.go:hover td{background:#ffffff08}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;background:#8fa8ff22;color:#b4c4ff;white-space:nowrap}
+.pill.pic{background:#d9bd7826;color:#e8cf93}
+.pill.sim{background:#5b6fc033;color:#b7c3f5}
+.types>div{margin-bottom:14px}
+.types .row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.types .row b{font:500 14px var(--mono)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #ffffff12;padding-top:14px}
+.chips button{padding:6px 10px;border-radius:8px;background:#ffffff0d;border:1px solid #ffffff12;color:var(--ck-text);font:500 13px var(--mono)}
+.chips button:hover{background:#ffffff1a}
+.firsts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.firsts li{background:#ffffff08;border:1px solid #ffffff0d;border-radius:12px;padding:12px 14px}
+.firsts b{display:block;font:600 15px var(--mono);color:#fff;margin:3px 0}
+.firsts span{font-size:12px;color:var(--ck-dim)}
+.docAnn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.docAnn button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;border-radius:8px;background:#00000040;border:1px solid #ffffff1f;color:var(--ck-dim)}
+.docAnn b{font:600 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ck-text);overflow-wrap:anywhere}
+.docAnn span{font-size:13px}
+.docAnn .ok{border-color:#62d6a266}.docAnn .ok b{color:var(--ck-green)}
+.docAnn .soon{background:var(--ck-amber);border-color:var(--ck-amber);color:#2a1a00;box-shadow:0 0 16px #f0bd5559}.docAnn .soon b{color:#2a1a00}
+.docAnn .bad{background:#ff6b5b;border-color:#ff6b5b;color:#2a0600;box-shadow:0 0 16px #ff6b5b59}.docAnn .bad b{color:#2a0600}
+/* Type-ahead lists under the airport and aircraft boxes */
+.cbwrap{position:relative}
+.combo{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:330px;overflow-y:auto;background:var(--sheet);border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 34px #0b132e55;padding:4px;min-width:min(330px,88vw)}
+.combo div{padding:7px 10px;border-radius:7px;cursor:pointer;line-height:1.3}
+.combo div[aria-selected="true"],.combo div:hover{background:var(--band)}
+.combo b{font:600 14px var(--mono);color:var(--ink);margin-right:8px}
+.combo span{font-size:14px;color:var(--ink)}
+.combo small{display:block;font-size:12px;color:var(--muted)}
+.apName{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;min-height:1.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addRow{display:flex;flex-wrap:wrap;gap:8px}
+/* Map */
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media (max-width:900px){.mapgrid{grid-template-columns:1fr}}
+.mapbox{padding:0;overflow:hidden;height:min(640px,72vh);min-height:380px}
+#mapCanvas{position:absolute;inset:0;background:#0b1430;border-radius:18px}
+#mapMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--ck-dim);z-index:2}
+.mapside{display:flex;flex-direction:column;gap:16px}
+.mstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mstats div{background:#ffffff08;border:1px solid #ffffff0d;border-radius:10px;padding:10px 12px}
+.mstats span{display:block;font-size:11px;color:var(--ck-dim);text-transform:uppercase;letter-spacing:.1em}
+.mstats b{font:600 20px var(--mono);color:#fff}
+.flist{max-height:420px;overflow-y:auto;margin:0 -8px;padding:0 4px}
+.flist button{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;color:var(--ck-text);font-size:14px}
+.flist button:hover{background:#ffffff0d}
+.flist button[aria-pressed="true"]{background:#d9bd7824;box-shadow:inset 3px 0 var(--ck-gold)}
+.flist .d{grid-column:1;grid-row:1/3;font:500 12.5px var(--mono);color:var(--ck-dim);padding-top:2px}
+.flist .r{grid-column:2;grid-row:1;font:600 14px var(--mono)}
+.flist .tm{grid-column:3;grid-row:1;font:500 13px var(--mono);color:var(--ck-dim)}
+.flist .x{grid-column:2/4;grid-row:2;font-size:12px;color:var(--ck-dim)}
+.flist .nomap{opacity:.55}
+.fdetail dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+.fdetail dt{color:var(--ck-dim)}
+.fdetail dd{margin:0;overflow-wrap:anywhere}
+.fdetail .route{font:600 22px var(--mono);color:#fff;margin:0 0 4px}
+.fdetail .names{margin:0 0 14px;color:var(--ck-dim);font-size:13px}
+.mapsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mapsel select{width:auto;background:#ffffff0d;color:var(--ck-text);border-color:#ffffff2e}
+.mapsel select option{color:#000}
+.leaflet-container{font:13px var(--body)!important;background:#0b1430!important}
+.leaflet-tooltip.ap{background:#0b1430;color:#e7eaf7;border:1px solid #d9bd7880;box-shadow:none;font:500 12px var(--body)}
+.leaflet-tooltip.ap::before{display:none}
+.planeIcon{color:#f0d79a;filter:drop-shadow(0 0 6px #000)}
+.planeIcon svg{width:26px;height:26px;display:block}
+path.routeSel{stroke-dasharray:10 8;animation:march 1.2s linear infinite}
+@keyframes march{to{stroke-dashoffset:-18}}
+@media (prefers-reduced-motion:reduce){path.routeSel{animation:none}}
+.leaflet-control-attribution{background:#0b1430cc!important;color:#9fa9cf!important}
+.leaflet-control-attribution a{color:#d9bd78!important}
+/* Turning a logbook page: the sheet lifts at the spine and lands on the other side */
+.spread{position:relative;perspective:3200px}
+.flipLayer{position:absolute;top:0;bottom:0;width:880px;pointer-events:none;z-index:3}
+.flipLayer .leaf{position:absolute;inset:0;width:auto}
+.under.l{left:0}.under.r{left:880px;z-index:2}.under.l{z-index:2}
+.sheet{transform-style:preserve-3d;will-change:transform}
+.sheet.fwd{left:880px;transform-origin:0 50%;animation:flipF .8s cubic-bezier(.45,.05,.25,1) forwards}
+.sheet.back{left:0;transform-origin:100% 50%;animation:flipB .8s cubic-bezier(.45,.05,.25,1) forwards}
+.sheet .face{backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.sheet .face.backf{transform:rotateY(180deg)}
+.sheet .face::after{content:"";position:absolute;inset:0;opacity:0;animation:shade .8s ease-in-out}
+.sheet.fwd .front::after,.sheet.back .backf::after{background:linear-gradient(90deg,#060b2088,#060b2000 60%)}
+.sheet.fwd .backf::after,.sheet.back .front::after{background:linear-gradient(270deg,#060b2088,#060b2000 60%)}
+@keyframes flipF{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes flipB{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+@keyframes shade{50%{opacity:1}}
+</style>
+<style id="docStyle">
+/* Bell in the header and the alert bar under the cover */
+.bell{position:relative;font-size:14px;color:#e4e8fb;background:#ffffff14;border:1px solid #ffffff38;border-radius:99px;padding:5px 12px;display:flex;align-items:center;gap:6px}
+.bell:hover{background:#ffffff26}
+.bell svg{width:16px;height:16px}
+.bell b{min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#ff8a7a;color:#2a0600;font:700 12px/19px var(--mono);text-align:center}
+.bell b.soon{background:#f0bd55;color:#2a1a00}
+#alertBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:11px 16px;border-radius:10px;background:#3a2a06;color:#ffe6ad;border:1px solid #f0bd5580;box-shadow:0 8px 20px #0b132e33}
+#alertBar.bad{background:#3d0f0a;color:#ffd2cb;border-color:#ff8a7a80}
+#alertBar svg{width:20px;height:20px;flex:none}
+#alertBar p{margin:0;flex:1 1 300px}
+#alertBar button{background:#ffffff1a;border:1px solid #ffffff40;color:inherit;font-size:14px;padding:6px 12px}
+/* Documents */
+.docHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:28px 0 12px}
+.docHead h2{margin:0}
+.docGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.docCard{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0;position:relative;overflow:hidden}
+.docCard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--line)}
+.docCard.ok::before{background:#2fa874}.docCard.soon::before{background:#e0a32e}.docCard.bad::before{background:#d6493c}
+.docCard .kind{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.docCard h3{margin:0;font-size:19px;overflow-wrap:anywhere}
+.docCard dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:14px}
+.docCard dt{color:var(--muted)}
+.docCard dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono);font-size:13.5px}
+.docCard .thumb{height:120px;border-radius:8px;border:1px solid var(--line);background:var(--band) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;cursor:pointer;width:100%;padding:0}
+.docCard .actions{margin-top:auto;padding-top:4px}
+.docCard .actions button{padding:6px 12px;font-size:14px}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;width:max-content;background:var(--band);color:var(--ink)}
+.state::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.state.ok{background:#2fa87422;color:var(--ok)}.state.soon{background:#e0a32e2b;color:var(--warn)}.state.bad{background:#d6493c22;color:var(--bad)}
+#docForm .card{margin-bottom:10px}
+#docFileInfo{font-size:14px;color:var(--muted)}
+.docEmpty{padding:26px;text-align:center;border:2px dashed var(--line);border-radius:12px;color:var(--muted)}
+dialog.sheetDlg{width:min(860px,calc(100% - 20px));max-height:calc(100% - 30px);border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 24px 60px #000a}
+dialog.sheetDlg::backdrop{background:#050a1aa6}
+.dlgHead{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--cover);color:#fff}
+.dlgHead h2{margin:0;font-size:20px;color:var(--foil)}
+.dlgHead button{background:#ffffff1a;border-color:#ffffff40;color:#fff}
+.dlgBody{padding:16px 18px 20px}
+#viewBody img{max-width:100%;display:block;margin:0 auto;border-radius:8px}
+#viewBody iframe{width:100%;height:70vh;border:0;border-radius:8px;background:#fff}
+/* History of changes */
+.foot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 18px;max-width:1180px;margin:0 auto;padding:6px 16px 40px;color:var(--muted);font-size:13px;letter-spacing:.04em}
+.foot button{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.foot svg{width:16px;height:16px}
+.hFilter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.hFilter button{border-radius:99px;padding:5px 13px;font-size:14px}
+.hFilter button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.hDay{margin:18px 0 8px;font:600 13px var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.hItem{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.hTop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.hTop time{font:500 13px var(--mono);color:var(--muted)}
+.hTop .what{flex:1 1 220px;font-size:15px}
+.act{font:600 11px var(--display);text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:5px;background:var(--band);color:var(--ink)}
+.act.add{background:#2fa87426;color:var(--ok)}.act.del{background:#d6493c26;color:var(--bad)}.act.edit{background:#24449f22;color:var(--accent)}
+.fig{margin-top:8px;overflow-x:auto}
+.fig table{border-collapse:collapse;font:500 12px var(--mono);color:var(--pen);background:var(--paper);min-width:100%}
+.fig th{font:500 9.5px var(--display);text-transform:uppercase;color:var(--print);padding:3px 6px;border:1px solid var(--rule);white-space:nowrap;background:var(--band)}
+.fig td{padding:4px 6px;border:1px solid var(--rule);white-space:nowrap;text-align:center}
+.fig tr.was td{text-decoration:line-through;color:var(--muted)}
+.fig td.chg{background:#efbd5b4d;font-weight:700}
+.fig .lab{font:600 10px var(--display);text-transform:uppercase;color:var(--muted);text-decoration:none;text-align:left}
+.hItem .restore{margin-left:auto;padding:4px 12px;font-size:13px}
+</style>
 <style id="ledgerStyle">
 table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px solid var(--rule);color:var(--print);font-family:var(--display)}
 .ledger th,.ledger td{border:1px solid var(--rule);padding:0 2px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -163,26 +384,73 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
 </style>
 <script>try{var t=localStorage.getItem("logbook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
-<body class="wide-book">
+<body>
 <div class="cover"><div class="in">
 <header>
   <div class="pilot"><button type="button" id="avatar" class="avatar" title="Add your photo" aria-label="Add your photo"><img id="avatarImg" alt="" hidden><span id="avatarText" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z"/></svg></span></button><div><h1 id="title">Pilot Logbook</h1><p id="holder">EASA flight crew record. All times in UTC.</p></div></div>
-  <div class="headR"><button type="button" id="themeBtn" class="themeBtn" aria-pressed="false"></button><div id="status" role="status">Connecting to cloud storage</div></div>
+  <div class="headR"><button type="button" id="bellBtn" class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Reminders</span><b id="bellCount" hidden></b></button><button type="button" id="themeBtn" class="themeBtn" aria-pressed="false"></button><div id="status" role="status">Connecting to cloud storage</div></div>
 </header>
 <div class="strip" id="strip"></div>
 <nav role="tablist">
-  <button role="tab" data-tab="log" aria-selected="true">Logbook</button>
-  <button role="tab" data-tab="flight" aria-selected="false">Add flight</button>
-  <button role="tab" data-tab="fstd" aria-selected="false">Add simulator session</button>
+  <button role="tab" data-tab="dash" aria-selected="true">Dashboard</button>
+  <button role="tab" data-tab="log" aria-selected="false">Logbook</button>
+  <button role="tab" data-tab="flight" aria-selected="false" class="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add flight</button>
+  <button role="tab" data-tab="fstd" aria-selected="false" class="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add simulator session</button>
+  <button role="tab" data-tab="map" aria-selected="false">Map</button>
+  <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
   <button role="tab" data-tab="scan" aria-selected="false">Scan photos</button>
   <button role="tab" data-tab="totals" aria-selected="false">Totals</button>
-  <button role="tab" data-tab="data" aria-selected="false">Pilot and data</button>
+  <button role="tab" data-tab="data" aria-selected="false">Pilot details</button>
 </nav>
 </div></div>
 <div class="wrap">
+<div id="alertBar" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><p id="alertText"></p><button type="button" id="alertOpen">Open documents</button><button type="button" id="alertDismiss">Hide for today</button></div>
 <div id="notice" role="alert" hidden></div>
 
-<section id="tab-log">
+<section id="tab-dash" class="ck">
+  <h2 hidden>Dashboard</h2>
+  <div id="dash" class="dash"></div>
+</section>
+
+<section id="tab-map" class="ck" hidden>
+  <div class="mapgrid">
+    <div class="pnl mapbox"><div id="mapCanvas" role="region" aria-label="Map of your flights"></div><p id="mapMsg" role="status" hidden></p></div>
+    <div class="mapside">
+      <div class="pnl fdetail" id="mapDetail" hidden></div>
+      <div class="pnl"><div class="hd"><h3>Where you have flown</h3><div class="mapsel"><select id="mapYear" aria-label="Show flights from"></select></div></div>
+        <div class="mstats" id="mapStats"></div>
+        <p class="sub" id="mapMissing"></p>
+        <div class="flist" id="mapList" style="margin-top:12px"></div>
+        <p class="sub">Choose a flight to see its route. Routes are rhumb lines: straight on this map, at a constant true course. Airports from OurAirports.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-docs" hidden>
+  <div class="docHead"><h2>Documents</h2><button type="button" class="primary" id="docAdd" disabled>+ Add document</button></div>
+  <p class="hint">Keep your licence, ratings, medical certificate, passport and other papers here with their dates and a photo or PDF. From 60 days before a document expires, a reminder shows at the top of every page and on the bell.</p>
+  <form id="docForm" novalidate hidden><div class="card">
+    <h3 id="docFormTitle">Add document</h3>
+    <div class="grid">
+      <div><label for="d_kind">Kind of document</label><select id="d_kind"></select></div>
+      <div><label for="d_title">Name</label><input id="d_title" maxlength="80"></div>
+      <div><label for="d_num">Number</label><input id="d_num" maxlength="40" autocapitalize="characters"></div>
+      <div><label for="d_auth">Issued by (optional)</label><input id="d_auth" maxlength="80" placeholder="Authority"></div>
+      <div><label for="d_issued">Issue date</label><input id="d_issued" type="date"></div>
+      <div><label for="d_expires">Expiry date</label><input id="d_expires" type="date"></div>
+      <div class="wide"><label for="d_note">Note (optional)</label><input id="d_note" maxlength="300"></div>
+    </div>
+    <p class="hint" style="margin-top:0">Leave the expiry date empty if the document does not expire.</p>
+    <div class="actions"><input id="d_file" type="file" accept="image/*,application/pdf,.pdf" hidden><button type="button" id="docPick">Add photo or PDF</button><button type="button" id="docFileRemove" hidden>Remove file</button><span id="docFileInfo"></span></div>
+    <div id="docError" role="alert" class="hint"></div>
+    <div class="actions"><button class="primary" type="submit" id="docSave">Save document</button><button type="button" id="docCancel">Cancel</button></div>
+  </div></form>
+  <div id="docList" class="docGrid"></div>
+  <div class="card" style="margin-top:16px"><h3>Notifications on this device</h3><p class="hint" id="notifyText"></p><button type="button" id="notifyBtn">Turn on notifications</button></div>
+</section>
+
+<section id="tab-log" hidden>
   <div class="filebar" id="fileBar">
     <button type="button" id="upCsv" disabled>Upload entries (CSV)</button>
     <button type="button" id="downCsv" disabled>Download entries (CSV)</button>
@@ -194,6 +462,7 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
     <div><label for="fromDate">From</label><input id="fromDate" type="date"></div>
     <div><label for="toDate">To</label><input id="toDate" type="date"></div>
   </div>
+  <div class="addRow" style="margin:0 0 12px"><button type="button" class="primary" data-add="flight">+ Add flight</button><button type="button" data-add="fstd">+ Add simulator session</button></div>
   <div class="pager">
     <button id="pFirst">First</button><button id="pPrev">Previous page</button><b id="pageNo" role="status">Page 1 of 1</b><button id="pNext">Next page</button><button id="pLast">Latest</button>
     <button id="editBtn" class="primary" aria-pressed="false" disabled>Edit pages</button><button id="undoBtn" hidden>Undo last change</button>
@@ -203,7 +472,7 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
   <p id="editHelp" class="hint" hidden>Click any entry on the pages to change it. Press Enter or Save to keep the change, or Esc to cancel, and Tab moves to the next cell. Clicking an SE, ME or multi-pilot cell sets the operation straight away.</p>
   <div class="board"><div class="scroll" id="bookScroll"><div class="spread" id="spread"><div class="leaf l" id="leafL"></div><div class="leaf r" id="leafR"></div></div></div></div>
   <p id="empty" class="hint">Loading your entries</p>
-  <div id="picked" hidden><p id="pickedText"></p><button id="pEdit">Edit entry</button><button id="pDelete" class="danger">Delete entry</button></div>
+  <div id="picked" hidden><p id="pickedText"></p><button id="pEdit">Edit entry</button><button id="pMap" hidden>Show on map</button><button id="pDelete" class="danger">Delete entry</button></div>
   <p class="hint">Choose Edit pages to type straight into the book. Select a row to read it in full, edit it in the form or delete it.</p>
 </section>
 <input id="cellInput" aria-describedby="cellError" autocomplete="off" spellcheck="false" hidden>
@@ -217,13 +486,13 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
   <form id="flightForm" novalidate>
     <fieldset><legend><i>1–3</i>Date and route</legend><div class="grid">
       <div><label for="f_date">Date of departure</label><input id="f_date" type="date"></div>
-      <div><label for="f_dep">Departure place</label><input id="f_dep" maxlength="30" placeholder="ICAO code or name" autocapitalize="characters"></div>
+      <div><label for="f_dep">Departure place</label><input id="f_dep" maxlength="30" placeholder="ICAO code or name" autocapitalize="characters"><small class="apName" id="f_dep_name"></small></div>
       <div><label for="f_off">Departure time (UTC)</label><input id="f_off" class="num" placeholder="HH:MM" inputmode="numeric" maxlength="5"></div>
-      <div><label for="f_arr">Arrival place</label><input id="f_arr" maxlength="30" placeholder="ICAO code or name" autocapitalize="characters"></div>
+      <div><label for="f_arr">Arrival place</label><input id="f_arr" maxlength="30" placeholder="ICAO code or name" autocapitalize="characters"><small class="apName" id="f_arr_name"></small></div>
       <div><label for="f_on">Arrival time (UTC)</label><input id="f_on" class="num" placeholder="HH:MM" inputmode="numeric" maxlength="5"></div>
     </div></fieldset>
     <fieldset><legend><i>4–5</i>Aircraft</legend><div class="grid">
-      <div><label for="f_make">Make, model, variant</label><input id="f_make" maxlength="40" list="typeList"></div>
+      <div><label for="f_make">Make, model, variant</label><input id="f_make" maxlength="40" list="typeList" placeholder="Type, for example C-172" autocapitalize="characters"></div>
       <div><label for="f_reg">Registration</label><input id="f_reg" maxlength="12" list="regList" autocapitalize="characters"></div>
       <div><label for="f_cls">Operation</label><select id="f_cls"><option value="SE">Single-pilot, single-engine</option><option value="ME">Single-pilot, multi-engine</option><option value="MP">Multi-pilot</option></select></div>
     </div><datalist id="typeList"></datalist><datalist id="regList"></datalist></fieldset>
@@ -324,6 +593,12 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
   <div id="importSpotData"><div id="importPreview" class="actions" hidden><span id="importText"></span><button class="primary" id="importGo">Import entries</button><button id="importCancel">Cancel</button></div></div>
 </section>
 </div>
+<footer class="foot"><button type="button" id="historyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History of changes</button><span>Created by Nahin Sarker</span></footer>
+<dialog id="historyDlg" class="sheetDlg" aria-labelledby="historyTitle"><div class="dlgHead"><h2 id="historyTitle">History of changes</h2><button type="button" id="historyClose">Close</button></div>
+<div class="dlgBody"><p class="hint" style="margin-top:0">Everything added, changed or deleted in your logbook and documents, newest first. A deleted entry can be put back with Restore.</p>
+<div class="hFilter" id="historyFilter"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="add" aria-pressed="false">Added</button><button type="button" data-f="edit" aria-pressed="false">Changed</button><button type="button" data-f="del" aria-pressed="false">Deleted</button><button type="button" data-f="doc" aria-pressed="false">Documents</button></div>
+<div id="historyList"></div><button type="button" id="historyMore" hidden>Show older changes</button></div></dialog>
+<dialog id="viewDlg" class="sheetDlg" aria-labelledby="viewTitle"><div class="dlgHead"><h2 id="viewTitle"></h2><button type="button" id="viewClose">Close</button></div><div class="dlgBody" id="viewBody"></div></dialog>
 
 <script id="core">
 const CSV_COLS=["type","date","dep_place","dep_time_utc","arr_place","arr_time_utc","aircraft_type","registration","operation","total_time","pic_name","takeoffs_day","takeoffs_night","landings_day","landings_night","night","ifr","pic_time","copilot_time","dual_time","instructor_time","function","fstd_type","fstd_qualification","fstd_time","remarks"];
@@ -332,6 +607,96 @@ const SESSION_MAP={date:"date",fstd_type:"dev",fstd_qualification:"qual",fstd_ti
 const DUR_KEYS=["total","night","ifr","pt","cop","dual","instr","dur"];
 const FUNCTIONS=["PIC","SOLO","SPIC","PICUS","COP","DUAL","SPLIT"];
 const OPENING=[["total","Total flight time",1],["se","Single-engine",1],["me","Multi-engine",1],["mp","Multi-pilot",1],["night","Night",1],["ifr","IFR",1],["pt","PIC",1],["cop","Co-pilot",1],["dual","Dual",1],["instr","Instructor",1],["toD","Day takeoffs",0],["toN","Night takeoffs",0],["ldgD","Day landings",0],["ldgN","Night landings",0],["fstd","Simulator (FSTD)",1]];
+
+/* Aircraft types: the code you log (as in an EASA logbook, for example C-172), the full name, and other ways it is written (ICAO type designator, model names). A list of common types, not every type there is. */
+const TYPES=[
+["C-150","Cessna 150","C150"],["C-152","Cessna 152","C152 Aerobat"],["C-162","Cessna 162 Skycatcher","C162"],["C-170","Cessna 170","C170"],["C-172","Cessna 172 Skyhawk","C172 C172S C172R C172P C172N F172 Reims"],["C-172RG","Cessna 172RG Cutlass","C72R"],["C-175","Cessna 175 Skylark","C175"],["C-177","Cessna 177 Cardinal","C177"],["C-177RG","Cessna 177RG Cardinal RG","C77R"],["C-180","Cessna 180 Skywagon","C180"],["C-182","Cessna 182 Skylane","C182 T182"],["C-182RG","Cessna R182 Skylane RG","C82R"],["C-185","Cessna 185 Skywagon","C185"],["C-206","Cessna 206 Stationair","C206 T206 U206"],["C-207","Cessna 207 Skywagon","C207"],["C-208","Cessna 208 Caravan","C208 Grand Caravan"],["C-210","Cessna 210 Centurion","C210 T210"],["C-310","Cessna 310","C310"],["C-337","Cessna 337 Skymaster","C337"],["C-340","Cessna 340","C340"],["C-402","Cessna 402","C402"],["C-414","Cessna 414 Chancellor","C414"],["C-421","Cessna 421 Golden Eagle","C421"],["C-500","Cessna Citation I","C500"],["C-510","Cessna Citation Mustang","C510"],["C-525","Cessna CitationJet CJ1","C525"],["C-525A","Cessna Citation CJ2","C25A"],["C-525B","Cessna Citation CJ3","C25B"],["C-525C","Cessna Citation CJ4","C25C"],["C-560XL","Cessna Citation Excel","C56X"],["C-680A","Cessna Citation Latitude","C68A"],
+["PA-18","Piper PA-18 Super Cub","PA18"],["J-3","Piper J-3 Cub","J3"],["PA-22","Piper PA-22 Tri-Pacer","PA22"],["PA-24","Piper PA-24 Comanche","PA24"],["PA-28","Piper PA-28 Cherokee, Warrior, Archer","P28A PA28 PA-28-161 PA-28-181 Warrior Archer Cherokee"],["PA-28-201T","Piper PA-28 Dakota, Turbo Dakota","P28B Dakota"],["PA-28R","Piper PA-28R Arrow","P28R Arrow"],["PA-28RT","Piper PA-28RT Arrow IV","P28T"],["PA-30","Piper PA-30 Twin Comanche","PA30"],["PA-31","Piper PA-31 Navajo","PA31"],["PA-32","Piper PA-32 Cherokee Six, Saratoga","PA32 Saratoga"],["PA-32R","Piper PA-32R Lance, Saratoga RG","P32R Lance"],["PA-34","Piper PA-34 Seneca","PA34 Seneca"],["PA-38","Piper PA-38 Tomahawk","PA38 Tomahawk"],["PA-44","Piper PA-44 Seminole","PA44 Seminole"],["PA-46","Piper PA-46 Malibu, Mirage, M350","PA46 Malibu Mirage M350"],["PA-46T","Piper PA-46 Meridian, M500, M600","P46T Meridian M500 M600"],["PA-23","Piper PA-23 Apache","PA23"],["PA-27","Piper PA-27 Aztec","PA27 Aztec"],
+["P-208","Tecnam P2008","P208 P2008 Tecnam"],["P-2002","Tecnam P2002 Sierra","P2002 Sierra Tecnam"],["P-2010","Tecnam P2010","P2010 Tecnam"],["P-2006T","Tecnam P2006T","P06T P2006 Tecnam"],["P-2012","Tecnam P2012 Traveller","P212 Traveller Tecnam"],["P-92","Tecnam P92 Echo","P92 Echo Tecnam"],
+["DA-20","Diamond DA20 Katana, Eclipse","DV20 DA20 Katana"],["DA-40","Diamond DA40 Diamond Star","DA40 DA40NG"],["DA-42","Diamond DA42 Twin Star","DA42 TwinStar"],["DA-50","Diamond DA50 RG","DA50"],["DA-62","Diamond DA62","DA62"],["HK-36","Diamond HK36 Super Dimona","DIMO Dimona"],
+["SR-20","Cirrus SR20","SR20"],["SR-22","Cirrus SR22","SR22"],["SR-22T","Cirrus SR22T","S22T"],["SF-50","Cirrus SF50 Vision Jet","SF50 Vision"],
+["DR-400","Robin DR400","DR40 DR400 Robin"],["HR-200","Robin HR200","R200 Robin"],["R-2160","Robin R2160","R2160 Robin"],["TB-9","Socata TB 9 Tampico","TAMP Tampico"],["TB-10","Socata TB 10 Tobago","TOBA Tobago"],["TB-20","Socata TB 20 Trinidad","TB20 Trinidad"],["TB-21","Socata TB 21 Trinidad TC","TB21"],["MS-893","Socata Rallye","RALL Rallye"],["TBM-700","Daher TBM 700","TBM7"],["TBM-850","Daher TBM 850","TBM8"],["TBM-900","Daher TBM 900, 930, 940, 960","TBM9"],
+["G-115","Grob G 115","G115 Tutor"],["G-120","Grob G 120","G120"],["G-109","Grob G 109","G109"],["G-103","Grob G 103 Twin Astir","G103"],["ASK-21","Schleicher ASK 21","AS21 ASK21"],
+["BE-23","Beechcraft Musketeer, Sundowner","BE23 Sundowner Musketeer"],["BE-33","Beechcraft Bonanza 33","BE33 Debonair"],["BE-35","Beechcraft Bonanza 35","BE35"],["BE-36","Beechcraft Bonanza 36","BE36 Bonanza"],["BE-55","Beechcraft Baron 55","BE55"],["BE-58","Beechcraft Baron 58","BE58 Baron"],["BE-76","Beechcraft Duchess","BE76 Duchess"],["BE-77","Beechcraft Skipper","BE77 Skipper"],["BE-90","Beechcraft King Air 90","BE9L C90"],["BE-200","Beechcraft King Air 200","BE20 B200"],["BE-350","Beechcraft King Air 350","B350"],["BE-1900","Beechcraft 1900","B190"],
+["M-20","Mooney M20","M20P M20J M20K M20T Mooney"],["E-300","Extra 300","E300 Extra"],["E-200","Extra 200","E200"],["Z-142","Zlin Z 142","Z42 Z242"],["Z-143","Zlin Z 143","Z43"],["Z-526","Zlin Z 526","Z26"],["YAK-52","Yakovlev Yak-52","YK52"],["YAK-18T","Yakovlev Yak-18T","YK18"],["T-67","Slingsby T67 Firefly","T67 Firefly"],["A-210","Aquila A210","AT01 Aquila"],["CT-LS","Flight Design CTLS","CTLS CTSW"],["C-42","Comco Ikarus C42","IKC42 Ikarus"],["A-22","Aeroprakt A22 Foxbat","A22 Foxbat"],["SW-121","Pipistrel Virus SW","VIRU Virus"],["ALPHA","Pipistrel Alpha Trainer","ALPT Pipistrel"],["VELIS","Pipistrel Velis Electro","Pipistrel"],["PS-28","Czech Sport Aircraft PS-28 Cruiser","PS28 Cruiser"],["SPORTSTAR","Evektor SportStar","EV97 Eurostar"],["B-23","Bristell B23","BRIS Bristell"],["CAP-10","Mudry CAP 10","CP10"],["CAP-232","Mudry CAP 232","CP23"],["DHC-1","de Havilland Canada DHC-1 Chipmunk","DHC1 Chipmunk"],["DHC-2","de Havilland Canada DHC-2 Beaver","DHC2 Beaver"],["DHC-6","de Havilland Canada DHC-6 Twin Otter","DHC6 Twin Otter"],["P-68","Vulcanair P68","P68 Partenavia"],["BN-2","Britten-Norman Islander","BN2P Islander"],
+["PC-6","Pilatus PC-6 Porter","PC6T Porter"],["PC-7","Pilatus PC-7","PC7"],["PC-9","Pilatus PC-9","PC9"],["PC-12","Pilatus PC-12","PC12"],["PC-21","Pilatus PC-21","PC21"],["PC-24","Pilatus PC-24","PC24"],["P-180","Piaggio P.180 Avanti","P180 Avanti"],["L-410","Let L-410 Turbolet","L410"],["EMB-500","Embraer Phenom 100","E50P Phenom"],["EMB-505","Embraer Phenom 300","E55P Phenom"],
+["A-318","Airbus A318","A318"],["A-319","Airbus A319","A319"],["A-320","Airbus A320","A320"],["A-321","Airbus A321","A321"],["A-320N","Airbus A320neo","A20N neo"],["A-321N","Airbus A321neo","A21N neo"],["A-220","Airbus A220","BCS1 BCS3 CS300"],["A-330","Airbus A330","A332 A333 A339"],["A-350","Airbus A350","A359 A35K"],["A-380","Airbus A380","A388"],["B-737","Boeing 737","B733 B734 B735 B736 B737 B738 B739"],["B-737MAX","Boeing 737 MAX","B38M B39M MAX"],["B-757","Boeing 757","B752 B753"],["B-767","Boeing 767","B763 B764"],["B-777","Boeing 777","B772 B77W B77L"],["B-787","Boeing 787 Dreamliner","B788 B789 B78X"],["B-747","Boeing 747","B744 B748"],["E-170","Embraer 170, 175","E170 E175 E-Jet"],["E-190","Embraer 190, 195","E190 E195 E290 E295 E-Jet"],["CRJ","Bombardier CRJ","CRJ2 CRJ7 CRJ9 CRJX"],["ATR-42","ATR 42","AT45 AT46"],["ATR-72","ATR 72","AT72 AT75 AT76"],["DHC-8","De Havilland Dash 8, Q400","DH8A DH8B DH8C DH8D Q400"],["SF-340","Saab 340","SF34"],["F-100","Fokker 70, 100","F70 F100"],["SSJ-100","Sukhoi Superjet 100","SU95"],
+["R-22","Robinson R22","R22"],["R-44","Robinson R44","R44"],["R-66","Robinson R66","R66"],["G-2","Guimbal Cabri G2","G2CA Cabri"],["EC-120","Airbus Helicopters H120","EC20 H120 Colibri"],["AS-350","Airbus Helicopters H125, AS350","AS50 H125 Ecureuil"],["EC-135","Airbus Helicopters H135","EC35 H135"],["EC-145","Airbus Helicopters H145","EC45 H145"],["B-206","Bell 206 JetRanger","B06 JetRanger"],["B-407","Bell 407","B407"],["B-429","Bell 429","B429"],["A-109","Leonardo AW109","A109"],["AW-139","Leonardo AW139","A139"],["S-76","Sikorsky S-76","S76"]
+];
+const typeKey=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const TYPE_INDEX=(()=>{const m={};TYPES.forEach(t=>{const own=typeKey(t[0]);if(!(own in m))m[own]=t;t[2].split(" ").forEach(k=>{k=typeKey(k);if(k&&/\d/.test(k)&&!(k in m))m[k]=t})});return m})();
+/* the type behind a logged make or model, or null */
+function typeOf(make){const k=typeKey(make);if(!k)return null;if(TYPE_INDEX[k])return TYPE_INDEX[k];const n=typeKey(String(make).split(/[\s,(]/)[0]);return TYPE_INDEX[n]||null}
+function typeName(make){const t=typeOf(make);return t?t[1]:String(make||"").trim()}
+const COMMON_TYPES=new Set(["C-152","C-172","C-182","PA-28","DA-20","DA-40","DA-42","P-208","SR-20","SR-22","PA-44","A-320","B-737","R-22","R-44"]);
+/* type suggestions for what has been typed, types already in the logbook first */
+function typeSearch(q,used){
+  const k=typeKey(q),words=String(q||"").toLowerCase().split(/\s+/).filter(Boolean);
+  const mine=new Set((used||[]).map(u=>{const t=typeOf(u);return t?t[0]:null}).filter(Boolean));
+  const score=t=>{
+    const codes=[t[0]].concat(t[2].split(" ")).map(typeKey),hay=(t[0]+" "+t[1]+" "+t[2]).toLowerCase();
+    let s=-1;
+    if(!words.length)s=mine.has(t[0])?1:-1;
+    else if(codes.some(c=>c===k))s=4;
+    else if(k&&codes.some(c=>c.startsWith(k)))s=3;
+    else if(words.every(w=>hay.includes(w)))s=2;
+    return s<0?s:s+(mine.has(t[0])?5:0)+(COMMON_TYPES.has(t[0])?.5:0);
+  };
+  return TYPES.map(t=>[score(t),t]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).slice(0,8).map(x=>x[1]);
+}
+
+/* Airports: rows of [icao, name, lat, lon, country, city, iata] from airports.json (OurAirports, public domain) */
+function airportIndex(rows){const by={},iata={};rows.forEach(r=>{const a={icao:r[0],name:r[1],lat:r[2],lon:r[3],cc:r[4],city:r[5],iata:r[6]};by[a.icao]=a;if(a.iata&&!iata[a.iata])iata[a.iata]=a});return{list:Object.values(by),by,iata}}
+/* the airport behind a place written in the logbook: ICAO code, IATA code, or the airport's or town's name */
+function findAirport(db,place){
+  if(!db)return null;const s=String(place||"").trim().toUpperCase();if(!s)return null;
+  if(db.by[s])return db.by[s];
+  if(/^[A-Z]{3}$/.test(s)&&db.iata[s])return db.iata[s];
+  const m=s.match(/\b([A-Z]{2}[A-Z0-9]{2})\b/);if(m&&db.by[m[1]])return db.by[m[1]];
+  return db.list.find(a=>a.name.toUpperCase()===s)||db.list.find(a=>a.city&&a.city.toUpperCase()===s&&/airport|airfield|aerodrome|repülőtér/i.test(a.name))||null;
+}
+/* airport suggestions: places already in the logbook first, then codes, then names and towns */
+function airportSearch(db,q,used){
+  if(!db)return[];
+  const s=String(q||"").trim().toUpperCase();
+  const mine=[...new Set((used||[]).map(p=>findAirport(db,p)).filter(Boolean))];
+  if(!s)return mine.slice(0,8);
+  const out=[],seen=new Set(),add=a=>{if(a&&!seen.has(a.icao)&&out.length<8){seen.add(a.icao);out.push(a)}};
+  mine.filter(a=>a.icao.startsWith(s)||a.name.toUpperCase().includes(s)||(a.city||"").toUpperCase().includes(s)).forEach(add);
+  add(db.by[s]);if(s.length===3)add(db.iata[s]);
+  if(s.length>=2)for(const a of db.list){if(out.length>=8)break;if(a.icao.startsWith(s))add(a)}
+  if(s.length>=3){const words=s.split(/\s+/);for(const a of db.list){if(out.length>=8)break;const h=(a.name+" "+(a.city||"")).toUpperCase();if(words.every(w=>h.includes(w)))add(a)}}
+  return out;
+}
+/* rhumb line (constant true course, a straight line on the map) between two airports: distance in nautical miles and true course */
+function rhumb(a,b){
+  const r=Math.PI/180,p1=a.lat*r,p2=b.lat*r,dp=p2-p1;let dl=(b.lon-a.lon)*r;
+  if(Math.abs(dl)>Math.PI)dl=dl>0?-(2*Math.PI-dl):2*Math.PI+dl;
+  const dq=Math.log(Math.tan(Math.PI/4+p2/2)/Math.tan(Math.PI/4+p1/2)),q=Math.abs(dq)>1e-12?dp/dq:Math.cos(p1);
+  return{nm:Math.sqrt(dp*dp+q*q*dl*dl)*3440.065,crs:(Math.atan2(dl,dq)/r+360)%360};
+}
+/* the next round number of hours to reach */
+function nextMilestone(min){const h=min/60,steps=[10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000];return steps.find(x=>x>h)||Math.ceil((h+1)/5000)*5000}
+
+/* Documents: licence, ratings, medical, passport and the like, each with its dates and an optional scan */
+const DOC_KINDS=[["licence","Pilot licence","PPL(A)"],["rating","Class or type rating","SEP (land) class rating"],["medical","Medical certificate","Class 2 medical"],["elp","Language proficiency","English language proficiency"],["radio","Radio licence","Radiotelephony licence"],["passport","Passport","Passport"],["id","Identity card","Identity card"],["other","Other document",""]];
+const ALERT_DAYS=60,DOC_MAX=900000;
+const goodFileData=v=>typeof v==="string"&&v.length<=DOC_MAX&&/^data:(image\/jpeg|image\/png|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(v);
+function cleanDoc(m){
+  m=m||{};const kind=DOC_KINDS.some(k=>k[0]===m.kind)?m.kind:"other",d=s=>validDate(String(s||""))?String(s):"";
+  const f=m.file&&typeof m.file==="object"&&/^(image\/jpeg|image\/png|application\/pdf)$/.test(m.file.type)?{name:clean(m.file.name,120)||"document",type:m.file.type,size:Math.max(0,Math.round(+m.file.size||0))}:null;
+  return{kind,title:clean(m.title,80)||DOC_KINDS.find(k=>k[0]===kind)[1],num:clean(m.num,40),auth:clean(m.auth,80),issued:d(m.issued),expires:d(m.expires),note:clean(m.note,300),file:f,at:typeof m.at==="string"?m.at.slice(0,30):""};
+}
+/* how a document stands on a given day: ok, soon (within 60 days), bad (expired) or none (no expiry date) */
+function docState(m,today){
+  if(!m.expires)return{s:"none",days:null};
+  const days=Math.round((Date.parse(m.expires)-Date.parse(today))/864e5);
+  return{s:days<0?"bad":days<=ALERT_DAYS?"soon":"ok",days};
+}
+function docStateText(st){
+  const d=st.days;
+  return st.s==="none"?"No expiry date":st.s==="bad"?(d===-1?"Expired yesterday":"Expired "+(-d)+" days ago"):d===0?"Expires today":d===1?"Expires tomorrow":st.s==="soon"?"Expires in "+d+" days":"Valid, "+d+" days left";
+}
 
 function parseDur(s){
   s=String(s==null?"":s).trim().replace(",",".");
@@ -590,7 +955,9 @@ function fromBackup(text){
     if(/^[A-Za-z0-9]{4,40}$/.test(raw.id||""))res.entry.id=raw.id;
     entries.push(res.entry);
   }
-  return{entries,profile:b.profile||null};
+  const docs=[];
+  if(b.documents&&typeof b.documents==="object")for(const[id,m]of Object.entries(b.documents)){if(!/^[A-Za-z0-9]{4,40}$/.test(id)||!m||!m.title)continue;const f=b.files&&b.files[id]&&goodFileData(b.files[id].data)?{name:clean(b.files[id].name,120)||"document",type:b.files[id].data.slice(5,b.files[id].data.indexOf(";")),size:+b.files[id].size||0,data:b.files[id].data}:null;const c=cleanDoc(Object.assign({},m,{file:f?{name:f.name,type:f.type,size:f.size}:null}));docs.push([id,c,f])}
+  return{entries,profile:b.profile||null,docs};
 }
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -673,7 +1040,7 @@ let col=null,ready=false,months={},profile={opening:{}},entries=[],editing={f:nu
 
 function status(text,s){$("status").textContent=text;$("status").dataset.s=s||""}
 function notice(text,s){const n=$("notice");n.hidden=!text;n.textContent=text||"";n.dataset.s=s||""}
-function setReady(v){ready=v;$("upCsv").disabled=$("downCsv").disabled=!v;$("photoPick").disabled=!v;scanState();["saveFlight","saveSession","saveProfile"].forEach(i=>$(i).disabled=!v);$("importFile").disabled=!v;["xPrint","xCsv","xJson"].forEach(i=>$(i).disabled=!v)}
+function setReady(v){ready=v;$("upCsv").disabled=$("downCsv").disabled=!v;$("photoPick").disabled=!v;scanState();["saveFlight","saveSession","saveProfile","docAdd","docSave"].forEach(i=>$(i).disabled=!v);$("importFile").disabled=!v;["xPrint","xCsv","xJson"].forEach(i=>$(i).disabled=!v)}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function explain(err){
   const c=err&&err.code;
@@ -723,7 +1090,7 @@ function renderTheme(){const d=isDark(),b=$("themeBtn");b.innerHTML=(d?SUN:MOON)
 $("themeBtn").addEventListener("click",()=>{const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("logbook-theme",t)}catch(e){}renderTheme()});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",renderTheme);
 renderTheme();
-function render(){renderPilot();$("holder").textContent=(profile.lic?"Licence "+profile.lic+" · ":"")+"EASA flight crew record. All times in UTC.";renderStrip();renderRows();renderTotals();renderLists()}
+function render(){renderDash();renderDocs();renderAlerts();if($("historyDlg").open)renderHistory();if(!$("tab-map").hidden)renderMap();renderPilot();$("holder").textContent=(profile.lic?"Licence "+profile.lic+" · ":"")+"EASA flight crew record. All times in UTC.";renderStrip();renderRows();renderTotals();renderLists()}
 function renderStrip(){
   const t=totals(entries,profile.opening);
   $("strip").innerHTML=[["Total time",fmtDur(t.total)],["PIC",fmtDur(t.pt)],["Dual",fmtDur(t.dual)],["Night",fmtDur(t.night)],["IFR",fmtDur(t.ifr)],["Takeoffs",t.toD+t.toN],["Landings",t.ldgD+t.ldgN],["Simulator",fmtDur(t.fstd)]].map(x=>`<div><span>${x[0]}</span><b>${ready?x[1]:"–"}</b></div>`).join("");
@@ -747,7 +1114,7 @@ function renderRows(){
   if(cell){if(findCell(cell.id,cell.field))place();else closeCell()}
   const at=page===null?pages.length-1:Math.min(page,pages.length-1),off=filtering();
   $("pFirst").disabled=$("pPrev").disabled=off||at<=0;$("pNext").disabled=$("pLast").disabled=off||at>=pages.length-1;
-  const msg=!ready?(col?"Loading your entries":$("empty").textContent):!entries.length?"Your logbook is empty. Choose Add flight to make the first entry, or add paper-logbook totals under Pilot and data.":filtering()&&!count?"No entries match your search or dates.":"";
+  const msg=!ready?(col?"Loading your entries":$("empty").textContent):!entries.length?"Your logbook is empty. Choose Add flight to make the first entry, or add paper-logbook totals under Pilot details.":filtering()&&!count?"No entries match your search or dates.":"";
   $("empty").textContent=msg;$("empty").hidden=!msg;
   renderPicked();
 }
@@ -755,7 +1122,7 @@ function renderPicked(){
   const e=entries.find(x=>x.id===selected),shown=!!e&&[...$("leafL").querySelectorAll("tr[data-id]")].some(r=>r.dataset.id===selected);
   $("picked").hidden=!shown;if(!shown)return;
   $("pickedText").textContent=(e.t==="s"?bookDate(e.date)+"  Simulator "+[e.qual,e.dev].filter(Boolean).join(" ")+", "+fmtDur(e.dur):bookDate(e.date)+"  "+e.dep+" to "+e.arr+", "+e.reg+", "+fmtDur(e.total)+", PIC "+e.pic)+(e.rem?". "+e.rem:"");
-  $("pDelete").textContent=pendingDelete===selected?"Confirm delete":"Delete entry";
+  $("pDelete").textContent=pendingDelete===selected?"Confirm delete":"Delete entry";$("pMap").hidden=e.t==="s";
 }
 function applyFit(){
   const box=$("bookScroll").clientWidth;if(!box)return;
@@ -766,8 +1133,9 @@ function applyFit(){
 }
 function turn(to){
   dropCell();
+  const before=current(),oldL=$("leafL").innerHTML,oldR=$("leafR").innerHTML;
   page=to;selected=pendingDelete=null;renderRows();
-  const s=$("spread");s.classList.remove("turn");void s.offsetWidth;s.classList.add("turn");
+  const after=current();if(after!==before&&!filtering())flip(after>before,oldL,oldR);
 }
 const current=()=>{const last=paginate(entries,profile.opening).length-1;return page===null?last:Math.min(page,last)};
 $("pFirst").addEventListener("click",()=>turn(0));
@@ -778,7 +1146,6 @@ $("fit").addEventListener("click",()=>{fit=$("fit").getAttribute("aria-pressed")
 $("goLeft").addEventListener("click",()=>$("bookScroll").scrollTo({left:0,behavior:"smooth"}));
 $("goRight").addEventListener("click",()=>$("bookScroll").scrollTo({left:$("bookScroll").scrollWidth,behavior:"smooth"}));
 window.addEventListener("resize",applyFit);
-$("spread").addEventListener("animationend",()=>$("spread").classList.remove("turn"));
 function pick(tr){if(!tr)return;selected=tr.dataset.id;pendingDelete=null;document.querySelectorAll("#spread tr[data-id]").forEach(r=>r.classList.toggle("on",r.dataset.id===selected));renderPicked()}
 $("spread").addEventListener("click",ev=>pick(ev.target.closest("tr[data-id]")));
 $("spread").addEventListener("keydown",ev=>{if(!editMode&&(ev.key==="Enter"||ev.key===" ")){const tr=ev.target.closest("tr[data-id]");if(tr){ev.preventDefault();pick(tr)}}});
@@ -808,8 +1175,12 @@ function dropCell(){if(cell&&!cell.saving){const typed=box.value!==cell.start;cl
 function showTab(name){
   if(name!=="log")dropCell();
   document.body.classList.toggle("wide-book",name==="log"||name==="scan");
-  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name));
-  ["log","flight","fstd","scan","totals","data"].forEach(t=>$("tab-"+t).hidden=t!==name);
+  document.querySelectorAll("nav button").forEach(b=>{const on=b.dataset.tab===name;b.setAttribute("aria-selected",on);if(on&&b.scrollIntoView)b.parentNode.scrollTo({left:b.offsetLeft-b.parentNode.clientWidth/2+b.clientWidth/2,behavior:"smooth"})});
+  ["dash","log","flight","fstd","map","docs","scan","totals","data"].forEach(t=>$("tab-"+t).hidden=t!==name);
+  $("strip").hidden=name==="dash";
+  if(name==="map")renderMap();
+  if(name==="docs"){renderDocs();notifyState()}
+  if(name==="flight"){apNames();if(!airports)loadAirports().catch(()=>{})}
   if(name==="log")applyFit();
 }
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b){notice("");showTab(b.dataset.tab)}});
@@ -851,6 +1222,7 @@ async function save(kind,fields,prefix,build,errorBox,button,reset){
   try{
     const{id,leftover}=await store(old,e);
     if(leftover){reset();showTab("log");notice(LEFTOVER+explain(leftover),"bad");status("Check your logbook","bad");return}
+    logChange(old?"edit":"add",(old?"Changed the ":"Added a ")+entryWhat(e),{e,was:old?strip_(old):undefined});
     reset();status("Saved to the cloud","ok");$("search").value=$("fromDate").value=$("toDate").value="";
     const at=entries.findIndex(x=>x.id===id);page=at<0?null:Math.floor(at/ROWS);selected=id;renderRows();showTab("log");notice((e.t==="s"?"Session":"Flight")+" on "+e.date+" saved.","ok");
   }catch(x){status("Not saved","bad");$(errorBox).textContent="Not saved. "+explain(x)+" Your typing is still here."}
@@ -935,6 +1307,7 @@ async function change(id,field,value){
   try{
     const done=await store(old,e);
     undo={id:done.id,before:strip_(old),when:bookDate(e.date)};
+    logChange("edit","Changed the "+entryWhat(e)+" on the page",{e,was:strip_(old)});
     follow(old,e,done.id);
     if(done.leftover){status("Check your logbook","bad");notice(LEFTOVER+explain(done.leftover),"bad");return null}
     status("Saved to the cloud","ok");
@@ -956,6 +1329,7 @@ async function undoLast(){
   $("undoBtn").disabled=true;
   try{
     const done=await store(now,last.before);undo=null;follow(now,last.before,done.id);
+    logChange("edit","Undid a change to the "+entryWhat(last.before),{e:last.before,was:strip_(now)});
     if(done.leftover){notice(LEFTOVER+explain(done.leftover),"bad");return}
     status("Saved to the cloud","ok");notice("Last change undone.","ok");
   }catch(x){notice("Not undone. "+explain(x),"bad")}
@@ -1021,6 +1395,7 @@ async function deleteEntry(){
   pendingDelete=null;$("pDelete").disabled=true;
   try{
     await writeMonth(e.month,{[id]:erased(e)});
+    logChange("del","Deleted the "+entryWhat(e),{e:strip_(e)});
     if(editing.f&&editing.f.id===id)resetFlight();
     if(editing.s&&editing.s.id===id)resetSession();
     status("Saved to the cloud","ok");notice("Entry deleted.","ok");
@@ -1048,7 +1423,7 @@ $("profileForm").addEventListener("submit",async ev=>{
     p.opening[o[0]]=v;
   }
   $("profileError").textContent="";$("saveProfile").disabled=true;
-  try{await serial(()=>col.doc("profile").set(p));profile=p;profileDirty=false;photoDraft=undefined;$("photoError").textContent="";render();status("Saved to the cloud","ok");notice("Pilot details saved.","ok")}
+  try{await serial(()=>col.doc("profile").set(p));logChange("profile","Pilot details saved"+(p.name?" for "+p.name:""));profile=p;profileDirty=false;photoDraft=undefined;$("photoError").textContent="";render();status("Saved to the cloud","ok");notice("Pilot details saved.","ok")}
   catch(x){$("profileError").textContent="Not saved. "+explain(x)}
   finally{$("saveProfile").disabled=!ready}
 });
@@ -1191,7 +1566,7 @@ $("scanAdd").addEventListener("click",async()=>{
   $("scanAdd").disabled=true;let done=0;
   try{
     for(const k of Object.keys(groups).sort()){await writeMonth(k,groups[k]);done+=Object.keys(groups[k]).length}
-    status("Saved to the cloud","ok");notice("Added "+done+" entries from your photos.","ok");
+    status("Saved to the cloud","ok");notice("Added "+done+" entries from your photos.","ok");logChange("add","Added "+done+" "+(done===1?"entry":"entries")+" read from photos",{n:done});
     clearScan();scanImgs=[];drawThumbs();scanState();
   }catch(x){notice("Stopped after "+done+" entries. "+explain(x),"bad");scanRowsData.forEach(checkScan);drawScan()}
 });
@@ -1208,7 +1583,11 @@ $("downCsv").addEventListener("click",csvOut);
 /* one preview, shown next to whichever upload was used */
 $("upCsv").addEventListener("click",()=>{$("importSpotLog").append($("importPreview"));$("importFile").click()});
 $("importFile").addEventListener("click",ev=>{if(ev.isTrusted)$("importSpotData").append($("importPreview"))});
-$("xJson").addEventListener("click",()=>download("logbook-backup-"+todayUTC()+".json",JSON.stringify({app:"flight-logbook",version:1,profile,entries:entries.map(e=>{const c=Object.assign({},e);delete c.month;return c})},null,1)));
+$("xJson").addEventListener("click",async()=>{
+  const documents={},docFiles={};
+  for(const m of liveDocs()){const c=Object.assign({},m);delete c.id;delete c.st;documents[m.id]=c;if(m.file){try{const f=await fileData(m.id);docFiles[m.id]={name:f.name,type:f.type,size:f.size,data:f.data}}catch(x){}}}
+  download("logbook-backup-"+todayUTC()+".json",JSON.stringify({app:"flight-logbook",version:1,profile,entries:entries.map(e=>{const c=Object.assign({},e);delete c.month;return c}),documents,files:docFiles},null,1));
+});
 $("xPrint").addEventListener("click",()=>download("logbook-print-"+todayUTC()+".html",printable(entries,profile,$("ledgerStyle").textContent)));
 
 function clearImport(){pendingImport=null;$("importPreview").hidden=true;$("importFile").value=""}
@@ -1222,9 +1601,10 @@ $("importFile").addEventListener("change",async()=>{
   const fresh=[];
   res.entries.forEach(e=>{const s=signature(e);if(have.has(s))return;have.add(s);if(!e.id||ids.has(e.id))e.id=newId();ids.add(e.id);fresh.push(e)});
   const prof=res.profile&&!profile.name&&!profile.photo&&!Object.values(profile.opening||{}).some(Boolean)?res.profile:null;
-  pendingImport={fresh,prof};
-  $("importText").textContent=fresh.length+" new entries found, "+(res.entries.length-fresh.length)+" already in your logbook."+(prof?" Pilot details will be restored too.":"");
-  $("importGo").hidden=!fresh.length&&!prof;
+  const docs=(res.docs||[]).filter(([id])=>!docsMap[id]||docsMap[id].del);
+  pendingImport={fresh,prof,docs};
+  $("importText").textContent=fresh.length+" new entries found, "+(res.entries.length-fresh.length)+" already in your logbook."+(prof?" Pilot details will be restored too.":"")+(docs.length?" "+docs.length+" document"+(docs.length===1?"":"s")+" will be restored too.":"");
+  $("importGo").hidden=!fresh.length&&!prof&&!docs.length;
   $("importPreview").hidden=false;
 });
 $("importCancel").addEventListener("click",clearImport);
@@ -1241,14 +1621,483 @@ $("importGo").addEventListener("click",async()=>{
       if(goodPhoto(prof.photo))p.photo=prof.photo;
       await serial(()=>col.doc("profile").set(p));profile=p;profileDirty=false;fillProfile();render();
     }
-    status("Saved to the cloud","ok");notice("Imported "+done+" entries.","ok");clearImport();
+    if(pendingImport.docs&&pendingImport.docs.length){
+      for(const[id,m,f]of pendingImport.docs){if(f)await serial(()=>col.doc("zf-"+id).set(f));await writeDocs({[id]:m})}
+    }
+    if(done)logChange("import","Imported "+done+" "+(done===1?"entry":"entries")+" from a file",{n:done});
+    (pendingImport.docs||[]).forEach(([id,m])=>logChange("doc-add","Document restored from a backup: "+m.title,{d:m}));
+    status("Saved to the cloud","ok");notice("Imported "+done+" entries"+(pendingImport.docs&&pendingImport.docs.length?" and "+pendingImport.docs.length+" documents":"")+".","ok");clearImport();
   }catch(x){status("Import stopped","bad");notice("Import stopped after "+done+" entries. "+explain(x)+" Choose the file again to import the rest.","bad");clearImport()}
   finally{$("importGo").disabled=false}
 });
 
-function offline(text){status("Cloud storage unavailable","bad");notice(text,"bad");$("empty").textContent="Your entries cannot be shown here.";$("empty").hidden=false}
+/* ---------- airports, loaded once when first needed ---------- */
+let airports=null,airportsP=null;
+function loadAirports(){
+  if(airports)return Promise.resolve(airports);
+  if(!airportsP)airportsP=fetch("airports.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{airports=airportIndex(j.airports||[]);afterAirports();return airports}).catch(err=>{airportsP=null;throw err});
+  return airportsP;
+}
+function afterAirports(){renderDash();apNames();if(!$("tab-map").hidden)renderMap()}
+const usedPlaces=()=>{const c={};entries.forEach(e=>{if(e.t==="f")[e.dep,e.arr].forEach(p=>{if(p)c[p]=(c[p]||0)+1})});return Object.keys(c).sort((a,b)=>c[b]-c[a])};
+
+/* ---------- type-ahead under a text box ---------- */
+function combo(input,source,onPick){
+  const list=document.createElement("div");
+  list.className="combo";list.id=input.id+"_list";list.setAttribute("role","listbox");list.hidden=true;
+  input.setAttribute("role","combobox");input.setAttribute("aria-autocomplete","list");input.setAttribute("aria-expanded","false");input.setAttribute("aria-controls",list.id);input.autocomplete="off";
+  input.parentNode.classList.add("cbwrap");input.insertAdjacentElement("afterend",list);
+  let items=[],active=-1;
+  const close=()=>{list.hidden=true;input.setAttribute("aria-expanded","false");input.removeAttribute("aria-activedescendant");active=-1};
+  const draw=()=>{
+    if(!items.length||document.activeElement!==input){close();return}
+    list.innerHTML=items.map((it,i)=>`<div role="option" id="${list.id}_${i}" aria-selected="${i===active}" data-i="${i}"><b>${esc(it.value)}</b><span>${esc(it.main)}</span>${it.sub?`<small>${esc(it.sub)}</small>`:""}</div>`).join("");
+    list.hidden=false;input.setAttribute("aria-expanded","true");
+    if(active>=0){input.setAttribute("aria-activedescendant",list.id+"_"+active);list.children[active].scrollIntoView({block:"nearest"})}else input.removeAttribute("aria-activedescendant");
+  };
+  const show=()=>{Promise.resolve(source(input.value)).then(r=>{items=r||[];active=-1;draw()})};
+  const pick=i=>{const it=items[i];if(!it)return;input.value=it.value;close();if(onPick)onPick(it)};
+  input.addEventListener("input",show);
+  input.addEventListener("focus",show);
+  input.addEventListener("blur",()=>setTimeout(close,120));
+  input.addEventListener("keydown",ev=>{
+    if(list.hidden&&ev.key!=="ArrowDown")return;
+    if(ev.key==="ArrowDown"){ev.preventDefault();if(list.hidden){show();return}active=Math.min(items.length-1,active+1);draw()}
+    else if(ev.key==="ArrowUp"){ev.preventDefault();active=Math.max(-1,active-1);draw()}
+    else if(ev.key==="Enter"&&active>=0){ev.preventDefault();pick(active)}
+    else if(ev.key==="Escape"){ev.preventDefault();close()}
+  });
+  list.addEventListener("mousedown",ev=>ev.preventDefault());
+  list.addEventListener("click",ev=>{const o=ev.target.closest("[data-i]");if(o)pick(+o.dataset.i)});
+}
+const apItem=a=>({value:a.icao,main:a.name,sub:[a.city,a.cc].filter(Boolean).join(", ")+(a.iata?" · "+a.iata:"")});
+function apSource(q){return loadAirports().then(db=>airportSearch(db,q,usedPlaces()).map(apItem)).catch(()=>[])}
+function apNames(){["f_dep","f_arr"].forEach(id=>{const a=findAirport(airports,$(id).value);$(id+"_name").textContent=a?a.name+(a.city?", "+a.city:""):""})}
+combo($("f_dep"),apSource,apNames);combo($("f_arr"),apSource,apNames);
+$("f_dep").addEventListener("input",apNames);$("f_arr").addEventListener("input",apNames);
+combo($("f_make"),q=>typeSearch(q,entries.filter(e=>e.t==="f").map(e=>e.make)).map(t=>({value:t[0],main:t[1],sub:"ICAO "+t[2].split(" ")[0]})));
+$("f_make").removeAttribute("list");
+
+/* ---------- dashboard ---------- */
+const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const longDate=s=>s?(+s.slice(8,10))+" "+MONTHS[+s.slice(5,7)-1]+" "+s.slice(0,4):"";
+const PIC_FN=["PIC","SOLO","SPIC","PICUS"];
+function fnLabel(e){return e.fn==="SOLO"?"Solo":e.fn==="DUAL"?"Dual":e.fn==="COP"?"Co-pilot":e.fn==="SPLIT"?"Split":e.fn||(e.pt?"PIC":"Dual")}
+function routeText(e){return e.dep&&e.arr&&e.dep.toUpperCase()===e.arr.toUpperCase()?e.dep+" local":(e.dep||"?")+" – "+(e.arr||"?")}
+function gauge(min){
+  const goal=nextMilestone(min),f=Math.max(0,Math.min(1,min/60/goal)),a0=135,sweep=270,cx=125,cy=125,R=100;
+  const pt=(deg,r)=>{const t=deg*Math.PI/180;return[(cx+r*Math.cos(t)).toFixed(1),(cy+r*Math.sin(t)).toFixed(1)]};
+  const arc=(from,to,r)=>{const[a,b]=pt(from,r),[c,d]=pt(to,r);return`M${a} ${b}A${r} ${r} 0 ${to-from>180?1:0} 1 ${c} ${d}`};
+  let ticks="";for(let i=0;i<=50;i++){const d=a0+sweep*i/50,big=i%5===0,[x1,y1]=pt(d,R-2),[x2,y2]=pt(d,R-(big?14:7));ticks+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${big?"#e7eaf7":"#ffffff59"}" stroke-width="${big?2:1}"/>`}
+  let nums="";for(let i=0;i<=5;i++){const d=a0+sweep*i/5,[x,y]=pt(d,R-28);nums+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" fill="#9fa9cf" font-size="11" font-family="IBM Plex Mono,monospace">${Math.round(goal*i/5)}</text>`}
+  const end=a0+sweep*f,[nx,ny]=pt(end,R-20),[bx,by]=pt(end+180,14);
+  const left=Math.max(0,goal*60-min);
+  return`<svg viewBox="0 0 250 250" role="img" aria-label="${fmtDur(min)} of ${goal} hours, ${fmtDur(left)} to go">
+<defs><linearGradient id="gArc" x1="0" x2="1"><stop offset="0" stop-color="#b8954a"/><stop offset="1" stop-color="#f0d79a"/></linearGradient><radialGradient id="gFace"><stop offset=".6" stop-color="#0a1230"/><stop offset="1" stop-color="#050a1c"/></radialGradient></defs>
+<circle cx="125" cy="125" r="118" fill="url(#gFace)" stroke="#ffffff1f" stroke-width="2"/><circle cx="125" cy="125" r="111" fill="none" stroke="#00000066" stroke-width="4"/>
+<path d="${arc(a0,a0+sweep,R+6)}" fill="none" stroke="#ffffff14" stroke-width="5" stroke-linecap="round"/>
+${f>0?`<path d="${arc(a0,Math.max(a0+0.5,end),R+6)}" fill="none" stroke="url(#gArc)" stroke-width="5" stroke-linecap="round"/>`:""}
+${ticks}${nums}
+<text x="125" y="84" text-anchor="middle" fill="#9fa9cf" font-size="9" letter-spacing="2.5" font-family="Jost,sans-serif">FLIGHT HOURS</text>
+<rect x="85" y="194" width="80" height="22" rx="4" fill="#04140e" stroke="#62d6a24d"/><text x="125" y="209" text-anchor="middle" fill="#62d6a2" font-size="12" font-family="IBM Plex Mono,monospace">${fmtDur(left)}</text>
+<text x="125" y="232" text-anchor="middle" fill="#9fa9cf" font-size="9" letter-spacing="1.5" font-family="Jost,sans-serif">TO ${goal} HOURS</text>
+<path d="M${bx} ${by}L${nx} ${ny}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="125" cy="125" r="8" fill="#1b2a5c" stroke="#d9bd78" stroke-width="2"/></svg>`;
+}
+function greet(){const h=new Date().getHours();return h<5?"Good night":h<12?"Good morning":h<18?"Good afternoon":"Good evening"}
+function utcNow(){const d=new Date();return two(d.getUTCHours())+":"+two(d.getUTCMinutes())+" UTC"}
+setInterval(()=>{const u=$("dUtc");if(u)u.textContent=utcNow()},15000);
+function renderDash(){
+  const box=$("dash");if(!box)return;
+  if(!ready){box.innerHTML=`<div class="pnl"><p class="sub" style="margin:0">${esc($("empty").textContent||"Loading your entries")}</p></div>`;return}
+  const t=totals(entries,profile.opening),fl=entries.filter(e=>e.t==="f"),sims=entries.filter(e=>e.t==="s"),name=(profile.name||"").trim(),first=name.split(/\s+/)[0]||"";
+  const today=todayUTC(),done=fl.filter(e=>e.date<=today),pct=n=>t.total?Math.round(100*n/t.total):0;
+  const since=entries.length?longDate(entries[0].date):"";
+  /* hero */
+  let h=`<section class="pnl dhero"><span class="utc" id="dUtc">${utcNow()}</span><div class="who"><p class="hi">${esc(greet())}${first?", "+esc(first):""}</p>
+<p class="name">${esc(name||"Your logbook")}</p><p class="lic">${esc(profile.lic?"Licence "+profile.lic:"EASA flight crew record")}</p>
+<div class="tot"><b>${fmtDur(t.total)}</b><span>total flight hours</span></div>
+<p class="line">${fl.length} flight${fl.length===1?"":"s"} · ${sims.length} simulator session${sims.length===1?"":"s"}${since?" · logging since "+since:""}</p>
+${goodPhoto(profile.photo)&&name?"":`<p class="dphoto"><button type="button" class="link" data-go="data">${name?"Add your photo":"Add your name and photo"}</button> in Pilot details to show them at the top.</p>`}
+<div class="acts"><button type="button" class="gold" data-go="flight">${PLUS}Add flight</button><button type="button" class="ghost" data-go="fstd">${PLUS}Add simulator session</button><button type="button" class="ghost" data-go="map">Map of my flights</button></div></div>
+<div class="gauge">${gauge(t.total)}</div></section>`;
+  /* instrument tiles */
+  const tile=(l,v,sub,bar,color)=>`<div class="pnl"><p class="lbl">${l}</p><p class="big">${v}</p>${bar!=null?`<div class="meter"><i style="width:${Math.min(100,bar)}%;background:${color||"var(--ck-gold)"}"></i></div>`:""}<p class="sub">${sub}</p></div>`;
+  const nightFl=done.filter(e=>e.night>0).length,lastSim=sims.length?sims[sims.length-1].date:"";
+  h+=`<div class="dgrid">${tile("Pilot in command",fmtDur(t.pt),pct(t.pt)+"% of all flight time",pct(t.pt))}${tile("Dual instruction",fmtDur(t.dual),pct(t.dual)+"% of all flight time",pct(t.dual),"var(--ck-blue)")}${tile("Night",fmtDur(t.night),nightFl+" flight"+(nightFl===1?"":"s")+" with night time")}${tile("Simulator (FSTD)",fmtDur(t.fstd),sims.length+" session"+(sims.length===1?"":"s")+(lastSim?" · last on "+longDate(lastSim):""))}${tile("Takeoffs",t.toD+t.toN,t.toD+" by day · "+t.toN+" at night")}${tile("Landings",t.ldgD+t.ldgN,t.ldgD+" by day · "+t.ldgN+" at night")}</div>`;
+  /* takeoffs and landings, and the last 90 days */
+  const from90=new Date(Date.parse(today)-89*864e5).toISOString().slice(0,10),r90={},all90={to:0,ldg:0,toN:0,ldgN:0};
+  done.filter(e=>e.date>=from90).forEach(e=>{const k=typeName(e.make),r=r90[k]=r90[k]||{to:0,ldg:0,toN:0,ldgN:0};[r,all90].forEach(x=>{x.to+=(e.toD||0)+(e.toN||0);x.ldg+=(e.ldgD||0)+(e.ldgN||0);x.toN+=e.toN||0;x.ldgN+=e.ldgN||0})});
+  const types90=Object.values(r90),day=types90.some(r=>r.to>=3&&r.ldg>=3),night=types90.some(r=>r.to>=3&&r.ldg>=3&&r.toN>=1&&r.ldgN>=1);
+  const last=done.length?done[done.length-1]:null,ago=last?Math.round((Date.parse(today)-Date.parse(last.date))/864e5):0;
+  const need=Math.max(0,3-Math.max(0,...types90.map(r=>Math.min(r.to,r.ldg))));
+  const days90=`<div class="pnl side"><h3>Last 90 days</h3><div class="split2"><div><p class="k">Takeoffs</p><p class="v">${all90.to}</p></div><div><p class="k">Landings</p><p class="v">${all90.ldg}</p></div></div>
+<div class="ann" role="list"><span role="listitem" class="${day?"on":"warn"}">DAY PAX ${day?"OK":"—"}</span><span role="listitem" class="${night?"on":day?"warn":""}">NIGHT PAX ${night?"OK":"—"}</span></div>
+<p class="sub" style="margin:0">${day?"3 takeoffs and 3 landings in one type in the last 90 days.":need<3?need+" more takeoff"+(need===1?"":"s")+" and landing"+(need===1?"":"s")+" in one type before carrying passengers.":"3 takeoffs and landings in one type are needed before carrying passengers."} Counts by aircraft type only; check FCL.060 for your class or type rating.</p>
+${last?`<p class="sub">Last flight ${longDate(last.date)}${ago>0?" · "+ago+" day"+(ago===1?"":"s")+" ago":" · today"}</p>`:""}</div>`;
+  /* hours per year */
+  const yrs={};done.forEach(e=>{const y=e.date.slice(0,4);(yrs[y]=yrs[y]||{a:0,s:0}).a+=e.total||0});sims.filter(e=>e.date<=today).forEach(e=>{const y=e.date.slice(0,4);(yrs[y]=yrs[y]||{a:0,s:0}).s+=e.dur||0});
+  const ys=Object.keys(yrs).sort().slice(-8),top=Math.max(60,...ys.map(y=>yrs[y].a+yrs[y].s)),gc=`grid-template-columns:repeat(${Math.max(ys.length,1)},minmax(0,1fr))`;
+  const bars=ys.map(y=>{const v=yrs[y];return`<div title="${y}: aircraft ${fmtDur(v.a)}, simulator ${fmtDur(v.s)}"><span>${fmtDur(v.a+v.s)}</span>${v.s?`<i class="sim" style="height:${(85*v.s/top).toFixed(1)}%"></i>`:""}${v.a?`<i style="height:${(85*v.a/top).toFixed(1)}%"></i>`:""}</div>`}).join("");
+  /* firsts */
+  const firstOf=f=>done.find(f);
+  const firsts=[["First flight",firstOf(()=>true)],["First cross-country",firstOf(e=>e.dep&&e.arr&&e.dep.toUpperCase()!==e.arr.toUpperCase())],["First solo",firstOf(e=>e.fn==="SOLO")],["First PIC time",firstOf(e=>e.pt>0)],["First night flight",firstOf(e=>e.night>0)]].filter(x=>x[1]);
+  h+=`<div class="drow"><div class="pnl wide2"><div class="hd"><h3>Hours per year</h3><span class="key"><i style="background:var(--ck-gold)"></i>Aircraft<i style="background:var(--ck-sim)"></i>Simulator</span></div>
+${ys.length?`<div class="bars" style="${gc}">${bars}</div><div class="yrs" style="${gc}">${ys.map(y=>`<span>${y}</span>`).join("")}</div>`:`<p class="sub">No flights yet.</p>`}</div>${days90}</div>`;
+  const firstsHtml=firsts.length?`<div class="pnl"><h3>Logbook firsts</h3><ul class="firsts">${firsts.map(([l,e])=>`<li><span>${l}</span><b>${longDate(e.date)}</b><span>${esc(routeText(e))} · ${esc(e.reg||typeName(e.make))}</span></li>`).join("")}</ul></div>`:"";
+  /* recent entries */
+  const recent=done.slice(-6).reverse();
+  const rows=recent.map(e=>e.t==="s"?`<tr><td>${longDate(e.date)}</td><td>${esc([e.dev,e.qual].filter(Boolean).join(" · ")||"Simulator")}</td><td>Simulator session</td><td><span class="pill sim">FSTD</span></td><td class="t">${fmtDur(e.dur)}</td></tr>`
+    :`<tr class="go" data-flight="${esc(e.id)}" tabindex="0" title="Show this flight on the map"><td>${longDate(e.date)}</td><td>${esc(typeName(e.make))}${e.reg?" · "+esc(e.reg):""}</td><td>${esc(routeText(e))}</td><td><span class="pill${PIC_FN.includes(e.fn)?" pic":""}">${esc(fnLabel(e))}</span></td><td class="t">${fmtDur(e.total)}</td></tr>`).join("");
+  /* aircraft and airfields */
+  const by={};fl.forEach(e=>{const k=typeName(e.make)||"Unknown type",x=by[k]=by[k]||{name:k,n:0,time:0,regs:{}};x.n++;x.time+=e.total||0;if(e.reg)x.regs[e.reg]=(x.regs[e.reg]||0)+1});
+  const types=Object.values(by).sort((a,b)=>b.time-a.time),tmax=types.length?types[0].time||1:1;
+  const moves={};fl.forEach(e=>[e.dep,e.arr].forEach(p=>{p=String(p||"").trim().toUpperCase();if(p)moves[p]=(moves[p]||0)+1}));
+  const fields=Object.entries(moves).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  h+=`<div class="drow"><div class="pnl wide2"><div class="hd"><h3>Recent flights</h3><button type="button" class="link" data-go="log">Open logbook</button></div>
+${rows?`<div style="overflow-x:auto"><table class="dtable" style="min-width:540px"><thead><tr><th>Date</th><th>Aircraft</th><th>Route</th><th>Function</th><th style="text-align:right">Time</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="sub">Nothing logged yet. Choose Add flight to make the first entry.</p>`}</div>
+<div class="pnl side"><h3>Aircraft flown</h3><div class="types">${types.slice(0,5).map(x=>`<div><div class="row"><span>${esc(x.name)}</span><b>${fmtDur(x.time)}</b></div><div class="meter" style="margin-top:6px"><i style="width:${(100*x.time/tmax).toFixed(1)}%"></i></div><p class="sub" style="margin-top:6px">${x.n} flight${x.n===1?"":"s"}${Object.keys(x.regs).length?" · "+esc(Object.keys(x.regs).sort((a,b)=>x.regs[b]-x.regs[a]).slice(0,3).join(", ")):""}</p></div>`).join("")||`<p class="sub">No flights yet.</p>`}</div>
+${fields.length?`<div class="chips">${fields.map(([p,n])=>{const a=findAirport(airports,p);return`<button type="button" data-ap="${esc(p)}" title="${esc(a?a.name+(a.city?", "+a.city:""):p)} · show on the map">${esc(p)} · ${n}</button>`}).join("")}</div><p class="sub">Airfield movements: departures and arrivals</p>`:""}</div></div>`;
+  const dl=liveDocs().map(m=>Object.assign(m,{st:docState(m,today)})),rank={bad:0,soon:1,ok:2,none:3};dl.sort((a,b)=>rank[a.st.s]-rank[b.st.s]||(a.st.days??1e9)-(b.st.days??1e9));
+  h+=`<div class="pnl"><div class="hd"><h3>Documents</h3><button type="button" class="link" data-go="docs">${dl.length?"Open documents":"Add documents"}</button></div>${dl.length?`<div class="docAnn">${dl.map(m=>`<button type="button" data-go="docs" class="${m.st.s}"><b>${esc(m.title)}</b><span>${esc(m.st.s==="none"?"No expiry":m.st.s==="ok"?"Valid to "+longDate(m.expires):docStateText(m.st))}</span></button>`).join("")}</div>`:`<p class="sub" style="margin:0">Add your licence, medical certificate and passport with their expiry dates to be reminded ${ALERT_DAYS} days before they run out.</p>`}</div>`+firstsHtml;
+  box.innerHTML=h;
+}
+$("dash").addEventListener("click",ev=>{
+  const go=ev.target.closest("[data-go]");if(go){const tab=go.dataset.go;notice("");if(tab==="flight")resetFlight();if(tab==="fstd")resetSession();showTab(tab);if(tab==="data")$("photoPick").focus();window.scrollTo(0,0);return}
+  const tr=ev.target.closest("[data-flight]");if(tr){openMap(tr.dataset.flight);return}
+  const ap=ev.target.closest("[data-ap]");if(ap)openMap(null,ap.dataset.ap);
+});
+$("dash").addEventListener("keydown",ev=>{const tr=ev.target.closest("[data-flight]");if(tr&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();openMap(tr.dataset.flight)}});
+
+/* ---------- map of flights ---------- */
+let leaflet=null,leafletP=null,lmap=null,lroutes=null,lsel=null,mapFlight=null,mapAirport=null,mapYear="";
+const LEAFLET="https://unpkg.com/leaflet@1.9.4/dist/leaflet.";
+function loadLeaflet(){
+  if(window.L&&window.L.map)return Promise.resolve(window.L);
+  if(!leafletP)leafletP=new Promise((ok,fail)=>{
+    const css=document.createElement("link");css.rel="stylesheet";css.href=LEAFLET+"css";css.integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=";css.crossOrigin="";document.head.append(css);
+    const js=document.createElement("script");js.src=LEAFLET+"js";js.integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";js.crossOrigin="";
+    const timer=setTimeout(()=>fail(new Error("timeout")),20000);
+    js.onload=()=>{clearTimeout(timer);window.L?ok(window.L):fail(new Error("no L"))};js.onerror=()=>{clearTimeout(timer);fail(new Error("load"))};
+    document.head.append(js);
+  }).catch(err=>{leafletP=null;throw err});
+  return leafletP;
+}
+function openMap(flightId,airport){mapFlight=flightId||null;mapAirport=airport||null;if(flightId){const e=entries.find(x=>x.id===flightId);if(e&&mapYear&&e.date.slice(0,4)!==mapYear)mapYear=""}notice("");showTab("map");window.scrollTo(0,0)}
+function mapMsg(text){$("mapMsg").textContent=text||"";$("mapMsg").hidden=!text}
+const PLANE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5z"/></svg>';
+function flightGeo(e){const a=findAirport(airports,e.dep),b=findAirport(airports,e.arr);return a&&b?{a,b,local:a.icao===b.icao,...(a.icao===b.icao?{nm:0,crs:null}:rhumb(a,b))}:null}
+async function renderMap(){
+  if($("tab-map").hidden)return;
+  const fl=entries.filter(e=>e.t==="f").slice().reverse();
+  const years=[...new Set(fl.map(e=>e.date.slice(0,4)))].sort().reverse();
+  $("mapYear").innerHTML=`<option value="">All years</option>`+years.map(y=>`<option${y===mapYear?" selected":""}>${y}</option>`).join("");
+  if(!ready){mapMsg($("empty").textContent||"Loading your entries");return}
+  if(!airports){mapMsg("Loading the airport list");try{await loadAirports()}catch(x){mapMsg("The airport list could not be loaded, so the map cannot place your flights. Check your connection and open Map again.");return}}
+  const shown=fl.filter(e=>!mapYear||e.date.startsWith(mapYear));
+  const geo=new Map(shown.map(e=>[e.id,flightGeo(e)]));
+  /* list of flights */
+  $("mapList").innerHTML=shown.length?shown.map(e=>{const g=geo.get(e.id);return`<button type="button" data-id="${esc(e.id)}" aria-pressed="${e.id===mapFlight}"${g?"":' class="nomap" title="This place is not in the airport list"'}><span class="d">${bookDate(e.date)}</span><span class="r">${esc(routeText(e))}</span><span class="tm">${fmtDur(e.total)}</span><span class="x">${esc(typeName(e.make))}${e.reg?" · "+esc(e.reg):""}${g&&!g.local?" · "+Math.round(g.nm)+" nm":""}</span></button>`}).join(""):`<p class="sub">No flights${mapYear?" in "+mapYear:""}.</p>`;
+  /* numbers */
+  const aps=new Set(),missing=new Set();let dist=0,longest=null;
+  shown.forEach(e=>{const g=geo.get(e.id);if(!g){[e.dep,e.arr].forEach(p=>{if(p&&!findAirport(airports,p))missing.add(p)});return}aps.add(g.a.icao);aps.add(g.b.icao);if(!g.local){dist+=g.nm;if(!longest||g.nm>longest.g.nm)longest={e,g}}});
+  const countries=new Set([...aps].map(i=>airports.by[i].cc));
+  $("mapStats").innerHTML=`<div><span>Airfields</span><b>${aps.size}</b></div><div><span>Countries</span><b>${countries.size}</b></div><div><span>Route distance</span><b>${Math.round(dist).toLocaleString("en")} nm</b></div><div><span>Longest leg</span><b>${longest?Math.round(longest.g.nm)+" nm":"–"}</b></div>`;
+  $("mapMissing").textContent=missing.size?"Not on the map, because the place is not in the airport list: "+[...missing].slice(0,8).join(", ")+(missing.size>8?" and more":"")+".":"";
+  /* selected flight */
+  const sel=mapFlight&&entries.find(x=>x.id===mapFlight),sg=sel&&flightGeo(sel);
+  $("mapDetail").hidden=!sel;
+  if(sel){
+    const ap=a=>a?a.name+(a.city&&!a.name.includes(a.city)?", "+a.city:""):"";
+    $("mapDetail").innerHTML=`<div class="hd"><h3>Flight on ${longDate(sel.date)}</h3><button type="button" class="link" id="mapAll">All flights</button></div><p class="route">${esc(sg&&sg.local?sel.dep+" local":sel.dep+" → "+sel.arr)}</p>
+<p class="names">${esc(sg?(sg.local?ap(sg.a):ap(sg.a)+" to "+ap(sg.b)):"The airports are not in the airport list.")}</p>
+<dl>${sg&&!sg.local?`<dt>Rhumb line</dt><dd>${Math.round(sg.nm)} nm, true course ${String(Math.round(sg.crs)%360).padStart(3,"0")}°</dd>`:""}<dt>Aircraft</dt><dd>${esc(typeName(sel.make))}${sel.reg?" · "+esc(sel.reg):""}</dd>${sel.off||sel.on?`<dt>Times (UTC)</dt><dd>${esc(sel.off||"?")} – ${esc(sel.on||"?")}</dd>`:""}<dt>Flight time</dt><dd>${fmtDur(sel.total)}${sel.night?" · night "+fmtDur(sel.night):""}</dd><dt>Function</dt><dd>${esc(fnLabel(sel))}${sel.pic&&sel.pic.toUpperCase()!=="SELF"?" · PIC "+esc(sel.pic):""}</dd><dt>Landings</dt><dd>${(sel.ldgD||0)+(sel.ldgN||0)}${sel.ldgN?" ("+sel.ldgN+" at night)":""}</dd>${sel.rem?`<dt>Remarks</dt><dd>${esc(sel.rem)}</dd>`:""}</dl>`;
+  }
+  let L;
+  try{mapMsg(lmap?"":"Loading the map");L=await loadLeaflet()}catch(x){mapMsg("The map could not be loaded. Check your connection and open Map again. Your flights are still listed here.");return}
+  mapMsg("");
+  if(!lmap){
+    lmap=L.map("mapCanvas",{worldCopyJump:true,zoomSnap:.5,attributionControl:true}).setView([47.5,19.5],6);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(lmap);
+    lroutes=L.layerGroup().addTo(lmap);lsel=L.layerGroup().addTo(lmap);
+  }
+  lmap.invalidateSize();
+  lroutes.clearLayers();lsel.clearLayers();
+  /* every route once, thicker when flown more often; airfields sized by movements */
+  const pairs={},moves={};
+  shown.forEach(e=>{const g=geo.get(e.id);if(!g)return;const k=[g.a.icao,g.b.icao].sort().join("-");(pairs[k]=pairs[k]||{g,n:0}).n++;[g.a,g.b].forEach(a=>{moves[a.icao]=(moves[a.icao]||0)+1})});
+  const dim=!!sel;
+  Object.values(pairs).forEach(({g,n})=>{
+    if(g.local)L.circle([g.a.lat,g.a.lon],{radius:9000,color:"#d9bd78",weight:1.2,opacity:dim?.25:.55,fill:false,dashArray:"4 6",interactive:false}).addTo(lroutes);
+    else L.polyline([[g.a.lat,g.a.lon],[g.b.lat,g.b.lon]],{color:"#d9bd78",weight:Math.min(6,1.5+Math.log2(n)),opacity:dim?.25:.75,interactive:false}).addTo(lroutes);
+  });
+  Object.entries(moves).forEach(([icao,n])=>{const a=airports.by[icao];L.circleMarker([a.lat,a.lon],{radius:Math.min(13,4+Math.sqrt(n)),color:"#f0d79a",weight:1.5,fillColor:"#d9bd78",fillOpacity:.85}).bindTooltip(`<b>${esc(icao)}</b> ${esc(a.name)}<br>${n} movement${n===1?"":"s"}`,{className:"ap",direction:"top"}).on("click",()=>{mapAirport=icao;mapFlight=null;renderMap()}).addTo(lroutes)});
+  if(sg){
+    const A=[sg.a.lat,sg.a.lon],B=[sg.b.lat,sg.b.lon];
+    if(sg.local){L.circle(A,{radius:9000,color:"#62d6a2",weight:2.5,fill:false,className:"routeSel"}).addTo(lsel);lmap.setView(A,10)}
+    else{
+      L.polyline([A,B],{color:"#62d6a2",weight:4,opacity:1,className:"routeSel"}).addTo(lsel);
+      [[A,sg.a],[B,sg.b]].forEach(([p,a])=>L.circleMarker(p,{radius:7,color:"#fff",weight:2,fillColor:"#62d6a2",fillOpacity:1}).bindTooltip(a.icao,{permanent:true,className:"ap",direction:"top",offset:[0,-6]}).addTo(lsel));
+      const mid=lmap.unproject(lmap.project(A,8).add(lmap.project(B,8)).divideBy(2),8);
+      L.marker(mid,{interactive:false,icon:L.divIcon({className:"planeIcon",html:`<div style="transform:rotate(${Math.round(sg.crs)}deg)">${PLANE}</div>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(lsel);
+      lmap.fitBounds([A,B],{padding:[70,70],maxZoom:10});
+    }
+  }else if(mapAirport&&findAirport(airports,mapAirport)){const a=findAirport(airports,mapAirport);lmap.setView([a.lat,a.lon],9);mapAirport=null}
+  else{const pts=Object.keys(moves).map(i=>[airports.by[i].lat,airports.by[i].lon]);if(pts.length>1)lmap.fitBounds(pts,{padding:[50,50],maxZoom:10});else if(pts.length)lmap.setView(pts[0],9)}
+  const pressed=$("mapList").querySelector('[aria-pressed="true"]');if(pressed)pressed.scrollIntoView({block:"nearest"});
+}
+$("mapList").addEventListener("click",ev=>{const b=ev.target.closest("button[data-id]");if(!b)return;mapFlight=mapFlight===b.dataset.id?null:b.dataset.id;renderMap()});
+$("mapDetail").addEventListener("click",ev=>{if(ev.target.id==="mapAll"){mapFlight=null;renderMap()}});
+$("mapYear").addEventListener("change",()=>{mapYear=$("mapYear").value;mapFlight=null;renderMap()});
+$("pMap").addEventListener("click",()=>{const e=entries.find(x=>x.id===selected);if(e)openMap(e.id)});
+
+/* ---------- turning pages ---------- */
+function flip(forward,oldL,oldR){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const s=$("spread");s.querySelectorAll(".flipLayer").forEach(x=>x.remove());
+  const plain=h=>h.replace(/ (data-id|tabindex|id)="[^"]*"/g,"").replace(/ class="on"/g,"");
+  const under=document.createElement("div"),sheet=document.createElement("div");
+  under.className="flipLayer under "+(forward?"l":"r");under.setAttribute("aria-hidden","true");
+  under.innerHTML=`<div class="leaf ${forward?"l":"r"}">${plain(forward?oldL:oldR)}</div>`;
+  sheet.className="flipLayer sheet "+(forward?"fwd":"back");sheet.setAttribute("aria-hidden","true");
+  sheet.innerHTML=`<div class="leaf face front ${forward?"r":"l"}">${plain(forward?oldR:oldL)}</div><div class="leaf face backf ${forward?"l":"r"}">${plain(forward?$("leafL").innerHTML:$("leafR").innerHTML)}</div>`;
+  s.append(under,sheet);
+  const done=()=>{under.remove();sheet.remove()};
+  sheet.addEventListener("animationend",ev=>{if(ev.target===sheet)done()});
+  setTimeout(done,1500);
+}
+
+
+/* ---------- documents ---------- */
+let docsMap={},files={},logs={},docEditing=null,docDraft=undefined,docPendingDelete=null;
+const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const liveDocs=()=>Object.entries(docsMap).filter(([,m])=>m&&!m.del&&m.title).map(([id,m])=>Object.assign({id},m));
+function docAlerts(){const t=todayUTC();return liveDocs().map(m=>Object.assign(m,{st:docState(m,t)})).filter(m=>m.st.s==="bad"||m.st.s==="soon").sort((a,b)=>a.st.days-b.st.days)}
+const kindLabel=k=>(DOC_KINDS.find(x=>x[0]===k)||DOC_KINDS[DOC_KINDS.length-1])[1];
+async function writeDocs(map){
+  return serial(async()=>{const ref=col.doc("docs"),s=await ref.get();if(s.exists)await ref.update({items:map});else await ref.set({items:map})});
+}
+async function fileData(id){
+  if(files[id]&&files[id].data)return files[id];
+  const s=await col.doc("zf-"+id).get();const d=s&&typeof s.data==="function"?s.data():null;
+  if(d&&goodFileData(d.data)){files[id]=d;return d}
+  throw new Error("missing");
+}
+/* a photo is made smaller until it fits; a PDF is kept as it is if small enough */
+function readFile(file){
+  return new Promise((ok,fail)=>{
+    const isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
+    const r=new FileReader();r.onerror=()=>fail(new Error("read"));
+    r.onload=()=>{
+      if(isPdf){const data=String(r.result).replace(/^data:[^;]*;/,"data:application/pdf;");if(data.length>DOC_MAX){fail(new Error("big"));return}ok({name:file.name,type:"application/pdf",size:file.size,data});return}
+      const img=new Image();img.onerror=()=>fail(new Error("type"));
+      img.onload=()=>{
+        let w=img.naturalWidth,h=img.naturalHeight;if(!w||!h){fail(new Error("type"));return}
+        let side=2000,q=.85,data="";
+        for(let n=0;n<12;n++){
+          const s=Math.min(1,side/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);
+          const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+          data=c.toDataURL("image/jpeg",q);if(data.length<=DOC_MAX*.8)break;
+          if(q>.6)q-=.1;else side*=.8;
+        }
+        if(!goodFileData(data)){fail(new Error("big"));return}
+        ok({name:file.name.replace(/\.[^.]+$/,"")+".jpg",type:"image/jpeg",size:Math.round(data.length*.75),data});
+      };
+      img.src=r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+const kb=n=>n>=1e6?(n/1e6).toFixed(1)+" MB":Math.max(1,Math.round(n/1e3))+" KB";
+function docFileInfo(){
+  const m=docEditing&&docsMap[docEditing],f=docDraft===undefined?(m&&m.file):docDraft;
+  $("docFileInfo").textContent=f?"File: "+f.name+" ("+kb(f.size||0)+")"+(docDraft?" — not saved yet":""):"No file attached. You can add a photo or a PDF of the document.";
+  $("docFileRemove").hidden=!f;
+}
+function openDocForm(id){
+  docEditing=id||null;docDraft=undefined;$("docError").textContent="";
+  const m=id?docsMap[id]:{kind:"licence"};
+  $("d_kind").value=m.kind||"other";$("d_title").value=m.title||"";$("d_num").value=m.num||"";$("d_auth").value=m.auth||"";$("d_issued").value=m.issued||"";$("d_expires").value=m.expires||"";$("d_note").value=m.note||"";
+  $("d_title").placeholder=(DOC_KINDS.find(k=>k[0]===$("d_kind").value)||[])[2]||"";
+  $("docFormTitle").textContent=id?"Edit "+m.title:"Add document";$("docSave").textContent=id?"Save changes":"Save document";
+  $("docForm").hidden=false;docFileInfo();$("d_kind").focus();$("docForm").scrollIntoView({block:"start",behavior:"smooth"});
+}
+function closeDocForm(){$("docForm").hidden=true;docEditing=null;docDraft=undefined;$("docForm").reset()}
+$("d_kind").innerHTML=DOC_KINDS.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join("");
+$("d_kind").addEventListener("change",()=>{$("d_title").placeholder=(DOC_KINDS.find(k=>k[0]===$("d_kind").value)||[])[2]||""});
+$("docAdd").addEventListener("click",()=>{if(ready)openDocForm(null)});
+$("docCancel").addEventListener("click",closeDocForm);
+$("docPick").addEventListener("click",()=>$("d_file").click());
+$("docFileRemove").addEventListener("click",()=>{docDraft=null;docFileInfo()});
+$("d_file").addEventListener("change",async()=>{
+  const f=$("d_file").files[0];$("d_file").value="";if(!f)return;
+  $("docError").textContent="Preparing the file…";
+  try{docDraft=await readFile(f);$("docError").textContent=""}
+  catch(x){$("docError").textContent=x.message==="big"?"That file is too large. A PDF can be up to about 650 KB; a photo of the document always fits.":"That file could not be opened. Choose a photo (JPEG or PNG) or a PDF."}
+  docFileInfo();
+});
+$("docForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();if(!ready)return;
+  const issued=$("d_issued").value,expires=$("d_expires").value;
+  if(issued&&!validDate(issued)||expires&&!validDate(expires)){$("docError").textContent="Check the dates.";return}
+  if(issued&&expires&&expires<issued){$("docError").textContent="The expiry date is before the issue date.";return}
+  const id=docEditing||newId(),old=docEditing?docsMap[docEditing]:null;
+  const kind=$("d_kind").value,f=docDraft===undefined?(old&&old.file)||null:docDraft?{name:docDraft.name,type:docDraft.type,size:docDraft.size}:null;
+  const m=cleanDoc({kind,title:$("d_title").value||$("d_title").placeholder,num:$("d_num").value,auth:$("d_auth").value,issued,expires,note:$("d_note").value,file:f,at:new Date().toISOString()});
+  $("docSave").disabled=true;$("docError").textContent="";status("Saving to the cloud");
+  try{
+    if(docDraft)await serial(()=>col.doc("zf-"+id).set({name:docDraft.name,type:docDraft.type,size:docDraft.size,data:docDraft.data}));
+    else if(docDraft===null&&old&&old.file)await serial(()=>col.doc("zf-"+id).set({del:true}));
+    await writeDocs({[id]:m});
+    if(docDraft)files[id]=docDraft;else if(docDraft===null)delete files[id];
+    docsMap[id]=m;closeDocForm();render();status("Saved to the cloud","ok");notice((old?"Changes to ":"")+m.title+" saved.","ok");
+    logChange(old?"doc-edit":"doc-add",(old?"Document changed: ":"Document added: ")+m.title,{d:m,dw:old?cleanDoc(old):undefined});
+  }catch(x){status("Not saved","bad");$("docError").textContent="Not saved. "+explain(x)}
+  finally{$("docSave").disabled=!ready}
+});
+const thumbWant=new Set();
+function renderDocs(){
+  const list=liveDocs(),today=todayUTC();
+  const order={bad:0,soon:1,ok:2,none:3};
+  list.forEach(m=>m.st=docState(m,today));list.sort((a,b)=>order[a.st.s]-order[b.st.s]||(a.st.days??1e9)-(b.st.days??1e9)||a.title.localeCompare(b.title));
+  $("docList").innerHTML=list.length?list.map(m=>{
+    const f=m.file,img=f&&/^image\//.test(f.type)&&files[m.id]&&files[m.id].data;
+    if(f&&/^image\//.test(f.type)&&!img&&!thumbWant.has(m.id)){thumbWant.add(m.id);fileData(m.id).then(renderDocs).catch(()=>{})}
+    return`<article class="docCard ${m.st.s}" data-id="${esc(m.id)}"><span class="kind">${esc(kindLabel(m.kind))}</span><h3>${esc(m.title)}</h3><span class="state ${m.st.s}">${esc(docStateText(m.st))}</span>
+<dl>${m.num?`<dt>Number</dt><dd>${esc(m.num)}</dd>`:""}${m.auth?`<dt>Issued by</dt><dd>${esc(m.auth)}</dd>`:""}${m.issued?`<dt>Issued</dt><dd>${esc(longDate(m.issued))}</dd>`:""}<dt>Expires</dt><dd>${m.expires?esc(longDate(m.expires)):"–"}</dd>${m.note?`<dt>Note</dt><dd style="font-family:var(--body)">${esc(m.note)}</dd>`:""}</dl>
+${f?`<button type="button" class="thumb" data-view="${esc(m.id)}"${img?` style="background-image:url('${img}')" aria-label="Open the photo of ${esc(m.title)}"`:""}>${img?"":(f.type==="application/pdf"?"PDF · ":"Photo · ")+esc(f.name)}</button>`:""}
+<div class="actions">${f?`<button type="button" data-view="${esc(m.id)}">Open file</button>`:""}<button type="button" data-edit="${esc(m.id)}">Edit</button><button type="button" class="danger" data-del="${esc(m.id)}">${docPendingDelete===m.id?"Confirm delete":"Delete"}</button></div></article>`}).join("")
+  :`<div class="docEmpty" style="grid-column:1/-1">No documents yet. Choose Add document to keep your licence, medical certificate or passport here with its expiry date.</div>`;
+}
+$("docList").addEventListener("click",async ev=>{
+  const v=ev.target.closest("[data-view]"),e=ev.target.closest("[data-edit]"),d=ev.target.closest("[data-del]");
+  if(v)viewFile(v.dataset.view);
+  else if(e)openDocForm(e.dataset.edit);
+  else if(d){
+    const id=d.dataset.del,m=docsMap[id];if(!m)return;
+    if(docPendingDelete!==id){docPendingDelete=id;renderDocs();return}
+    docPendingDelete=null;d.disabled=true;
+    try{
+      if(m.file)await serial(()=>col.doc("zf-"+id).set({del:true}));
+      await writeDocs({[id]:erased(m)});delete files[id];docsMap[id]={del:true};render();status("Saved to the cloud","ok");notice(m.title+" deleted.","ok");
+      logChange("doc-del","Document deleted: "+m.title,{d:cleanDoc(m)});
+    }catch(x){notice("Not deleted. "+explain(x),"bad");renderDocs()}
+  }
+});
+async function viewFile(id){
+  const m=docsMap[id];if(!m||!m.file)return;
+  $("viewTitle").textContent=m.title;$("viewBody").innerHTML=`<p class="hint">Opening the file…</p>`;$("viewDlg").showModal();
+  try{
+    const f=await fileData(id),pdf=f.type==="application/pdf";
+    const blob=await (await fetch(f.data)).blob(),url=URL.createObjectURL(blob);
+    $("viewBody").innerHTML=(pdf?`<iframe src="${url}" title="${esc(m.title)}"></iframe>`:`<img src="${url}" alt="${esc(m.title)}">`)+`<p class="actions" style="margin-top:12px"><a href="${url}" target="_blank" rel="noopener">Open in a new tab</a><a href="${url}" download="${esc(f.name||"document")}">Download</a></p>`;
+  }catch(x){$("viewBody").innerHTML=`<p class="hint">The file could not be opened. Check your connection and try again.</p>`}
+}
+$("viewClose").addEventListener("click",()=>$("viewDlg").close());
+
+/* ---------- reminders: the bell, the bar under the cover, and device notifications ---------- */
+function renderAlerts(){
+  const al=ready?docAlerts():[],bad=al.some(m=>m.st.s==="bad");
+  $("bellCount").hidden=!al.length;$("bellCount").textContent=al.length;$("bellCount").className=bad?"":"soon";
+  $("bellBtn").title=al.length?al.length+" document"+(al.length===1?"":"s")+" expired or expiring within "+ALERT_DAYS+" days":"No documents expiring within "+ALERT_DAYS+" days";
+  const sig=todayUTC()+"|"+al.map(m=>m.id+m.st.s).join(",");
+  let hidden=false;try{hidden=localStorage.getItem("logbook-alert-hide")===sig}catch(x){}
+  const bar=$("alertBar");bar.hidden=!al.length||hidden;
+  if(al.length){
+    const one=m=>m.title+" "+docStateText(m.st).toLowerCase()+(m.st.days!==0&&m.st.days!==1&&m.st.days!==-1?" ("+longDate(m.expires)+")":"");
+    bar.className=bad?"bad":"";
+    $("alertText").textContent=one(al[0])+"."+(al.length>1?" "+(al.length-1)+" more document"+(al.length>2?"s need":" needs")+" attention.":"");
+  }
+  bar.dataset.sig=sig;
+  notifyDevice(al);
+}
+$("alertDismiss").addEventListener("click",()=>{try{localStorage.setItem("logbook-alert-hide",$("alertBar").dataset.sig)}catch(x){}$("alertBar").hidden=true});
+$("alertOpen").addEventListener("click",()=>{notice("");showTab("docs");window.scrollTo(0,0)});
+$("bellBtn").addEventListener("click",()=>{notice("");showTab("docs");window.scrollTo(0,0)});
+const canNotify=()=>"Notification" in window;
+function notifyState(){
+  let on=false;try{on=localStorage.getItem("logbook-notify")==="on"}catch(x){}
+  if(!canNotify()){$("notifyText").textContent="This browser cannot show notifications. On an iPhone, add the logbook to your Home Screen first (Get the app), open it from there, then turn notifications on.";$("notifyBtn").hidden=true;return}
+  const p=Notification.permission;
+  $("notifyBtn").hidden=p==="denied";
+  $("notifyText").textContent=p==="denied"?"Notifications are blocked for this website. Allow them in your browser's site settings to turn them on.":on&&p==="granted"?"On. When you open the logbook on this device, it notifies you once a day about documents that have expired or expire within "+ALERT_DAYS+" days.":"Get a notification on this device, once a day when you open the logbook, about documents that have expired or expire within "+ALERT_DAYS+" days.";
+  $("notifyBtn").textContent=on&&p==="granted"?"Turn off notifications":"Turn on notifications";
+}
+$("notifyBtn").addEventListener("click",async()=>{
+  let on=false;try{on=localStorage.getItem("logbook-notify")==="on"}catch(x){}
+  if(on&&Notification.permission==="granted"){try{localStorage.setItem("logbook-notify","off")}catch(x){}notifyState();return}
+  const p=await Notification.requestPermission();
+  if(p==="granted"){try{localStorage.setItem("logbook-notify","on");localStorage.removeItem("logbook-notified")}catch(x){}notifyDevice(docAlerts(),true)}
+  notifyState();
+});
+function notifyDevice(al,test){
+  if(!ready||!canNotify()||Notification.permission!=="granted")return;
+  let on=false,last="";try{on=localStorage.getItem("logbook-notify")==="on";last=localStorage.getItem("logbook-notified")||""}catch(x){}
+  if(!on||(!test&&(!al.length||last===todayUTC())))return;
+  try{localStorage.setItem("logbook-notified",todayUTC())}catch(x){}
+  const title=al.length?al.length===1?al[0].title+": "+docStateText(al[0].st).toLowerCase():al.length+" documents need attention":"Document reminders are on";
+  const body=al.length?al.map(m=>m.title+" — "+docStateText(m.st).toLowerCase()).join("\n"):"You will be told here when a document expires within "+ALERT_DAYS+" days.";
+  const opts={body,tag:"logbook-documents",icon:"icon-192.png"};
+  const sw=navigator.serviceWorker&&navigator.serviceWorker.controller?navigator.serviceWorker.ready:null;
+  (sw?sw.then(r=>r.showNotification(title,opts)):Promise.reject()).catch(()=>{try{new Notification(title,opts)}catch(x){}});
+}
+
+/* ---------- history of changes ---------- */
+function logChange(act,what,extra){
+  if(!col)return;
+  const at=new Date().toISOString(),id=newId(),key="log-"+at.slice(0,7),item=JSON.parse(JSON.stringify(Object.assign({at,act,what},extra||{})));
+  logs[id]=item;if($("historyDlg").open)renderHistory();
+  serial(async()=>{const ref=col.doc(key),s=await ref.get();if(s.exists)await ref.update({items:{[id]:item}});else await ref.set({items:{[id]:item}})}).catch(()=>{});
+}
+const entryWhat=e=>e.t==="s"?"simulator session of "+longDate(e.date)+(e.dur?", "+fmtDur(e.dur):""):"flight of "+longDate(e.date)+", "+routeText(e)+(e.reg?", "+e.reg:"");
+const FIG_F=[["Date",e=>bookDate(e.date)],["From",e=>e.dep],["Off",e=>e.off],["To",e=>e.arr],["On",e=>e.on],["Type",e=>e.make],["Reg",e=>e.reg],["Time",e=>fmtDur(e.total)],["Night",e=>e.night?fmtDur(e.night):""],["PIC name",e=>e.pic],["Function",e=>e.fn],["T/O",e=>(e.toD||0)+(e.toN||0)],["Ldg",e=>(e.ldgD||0)+(e.ldgN||0)],["Remarks",e=>e.rem]];
+const FIG_S=[["Date",e=>bookDate(e.date)],["Device",e=>e.dev],["Qualification",e=>e.qual],["Time",e=>fmtDur(e.dur)],["Remarks",e=>e.rem]];
+function figure(e,was){
+  const cols=e.t==="s"?FIG_S:FIG_F,v=(x,c)=>{const r=c[1](x);return r==null?"":String(r)};
+  const row=(x,cls,lab)=>`<tr${cls?` class="${cls}"`:""}>${lab!=null?`<td class="lab">${lab}</td>`:""}${cols.map(c=>`<td${!cls&&was&&v(was,c)!==v(x,c)?' class="chg"':""}>${esc(v(x,c))}</td>`).join("")}</tr>`;
+  return`<div class="fig"><table><thead><tr>${was?"<th></th>":""}${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${was?row(was,"was","Before")+row(e,"","After"):row(e)}</tbody></table></div>`;
+}
+function docFigure(d,was){
+  const cols=[["Document",m=>m.title],["Kind",m=>kindLabel(m.kind)],["Number",m=>m.num],["Issued",m=>m.issued?bookDate(m.issued):""],["Expires",m=>m.expires?bookDate(m.expires):""],["File",m=>m.file?m.file.name:""]];
+  const v=(x,c)=>String(c[1](x)||"");
+  const row=(x,cls,lab)=>`<tr${cls?` class="${cls}"`:""}>${lab!=null?`<td class="lab">${lab}</td>`:""}${cols.map(c=>`<td${!cls&&was&&v(was,c)!==v(x,c)?' class="chg"':""}>${esc(v(x,c))}</td>`).join("")}</tr>`;
+  return`<div class="fig"><table><thead><tr>${was?"<th></th>":""}${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${was?row(was,"was","Before")+row(d,"","After"):row(d)}</tbody></table></div>`;
+}
+const ACTS={add:["Added","add"],import:["Imported","add"],restore:["Restored","add"],"doc-add":["Document added","add"],edit:["Changed","edit"],"doc-edit":["Document changed","edit"],profile:["Pilot details","edit"],del:["Deleted","del"],"doc-del":["Document deleted","del"]};
+let histFilter="all",histShown=60;
+function renderHistory(){
+  const pass=a=>histFilter==="all"||(histFilter==="add"?["add","import","restore"].includes(a):histFilter==="edit"?["edit","profile"].includes(a):histFilter==="del"?a==="del":a.startsWith("doc-"));
+  const items=Object.entries(logs).filter(([,x])=>x&&x.at&&ACTS[x.act]&&pass(x.act)).sort((a,b)=>b[1].at.localeCompare(a[1].at));
+  const have=new Set(entries.map(signature));let day="",h="";
+  items.slice(0,histShown).forEach(([id,x])=>{
+    const d=new Date(x.at),ds=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    if(ds!==day){day=ds;h+=`<p class="hDay">${esc(ds)}</p>`}
+    const[label,cls]=ACTS[x.act],canRestore=x.act==="del"&&x.e&&x.e.date&&!have.has(signature(x.e));
+    h+=`<div class="hItem"><div class="hTop"><time datetime="${esc(x.at)}">${two(d.getHours())}:${two(d.getMinutes())}</time><span class="act ${cls}">${label}</span><span class="what">${esc(x.what||"")}</span>${canRestore?`<button type="button" class="restore" data-restore="${esc(id)}">Restore</button>`:""}</div>${x.e&&x.e.date?figure(x.e,x.was&&x.was.date?x.was:null):x.d&&x.d.title?docFigure(x.d,x.dw&&x.dw.title?x.dw:null):""}</div>`;
+  });
+  $("historyList").innerHTML=h||`<p class="hint">${Object.keys(logs).length?"Nothing of this kind yet.":"No changes recorded yet. From now on, every entry or document you add, change or delete is listed here."}</p>`;
+  $("historyMore").hidden=items.length<=histShown;
+}
+$("historyBtn").addEventListener("click",()=>{histShown=60;renderHistory();$("historyDlg").showModal()});
+$("historyClose").addEventListener("click",()=>$("historyDlg").close());
+$("historyMore").addEventListener("click",()=>{histShown+=100;renderHistory()});
+$("historyFilter").addEventListener("click",ev=>{const b=ev.target.closest("[data-f]");if(!b)return;histFilter=b.dataset.f;$("historyFilter").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderHistory()});
+$("historyList").addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-restore]");if(!b||!ready)return;
+  const x=logs[b.dataset.restore];if(!x||!x.e)return;
+  const raw=Object.assign({},x.e);DUR_KEYS.forEach(k=>{if(typeof raw[k]==="number")raw[k]=fmtDur(raw[k])});
+  const res=raw.t==="s"?buildSession(raw):buildFlight(raw);
+  if(res.error){b.textContent="Cannot restore";b.disabled=true;return}
+  b.disabled=true;b.textContent="Restoring…";
+  try{await store(null,res.entry);status("Saved to the cloud","ok");logChange("restore","Restored the "+entryWhat(res.entry),{e:res.entry});renderHistory()}
+  catch(e){b.disabled=false;b.textContent="Restore";notice("Not restored. "+explain(e),"bad")}
+});
+
+document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{notice("");const k=b.dataset.add;k==="flight"?resetFlight():resetSession();showTab(k);window.scrollTo(0,0)}));
+
+function offline(text){status("Cloud storage unavailable","bad");notice(text,"bad");$("empty").textContent="Your entries cannot be shown here.";$("empty").hidden=false;renderDash()}
 async function start(){
-  resetFlight();resetSession();setReady(false);renderStrip();renderRows();applyFit();
+  resetFlight();resetSession();setReady(false);renderStrip();renderRows();renderDash();applyFit();
   const use=async n=>{try{return window.claude&&window.claude.use?await window.claude.use(n):null}catch(x){return null}};
   const[db,user,dl]=await Promise.all([use("db"),use("user"),use("downloads")]);
   downloads=dl;
@@ -1258,12 +2107,13 @@ async function start(){
   col=db.collection("data/users/"+uid);
   const timer=setTimeout(()=>{status("Still waiting for the cloud","bad");notice("Your entries cannot be reached yet. Check your connection. This page keeps trying.")},10000);
   col.limit(1000).onSnapshot(snap=>{
-    const m={};let p={opening:{}};
-    snap.docs.forEach(doc=>{const d=doc.data()||{};if(doc.id==="profile")p=d;else if(doc.id.startsWith("m-"))m[doc.id.slice(2)]=d.entries||{}});
-    months=m;profile=p;
+    const m={},lg={},fl={};let p={opening:{}},dm={};
+    snap.docs.forEach(doc=>{const d=doc.data()||{};if(doc.id==="profile")p=d;else if(doc.id.startsWith("m-"))m[doc.id.slice(2)]=d.entries||{};else if(doc.id==="docs")dm=d.items||{};else if(doc.id.startsWith("log-"))Object.assign(lg,d.items||{});else if(doc.id.startsWith("zf-")&&goodFileData(d.data))fl[doc.id.slice(3)]=d});
+    months=m;profile=p;docsMap=dm;logs=lg;Object.assign(files,fl);
     const confirmed=!(snap.metadata&&snap.metadata.fromCache);
     if(confirmed){clearTimeout(timer);if(!ready){notice("");status("Connected to the cloud","ok")}setReady(true)}
     entries=flatten(months);fillProfile();render();
+    if(ready&&!airports&&!airportsP)setTimeout(()=>loadAirports().catch(()=>{}),1200);
   },err=>{clearTimeout(timer);setReady(false);offline(explain(err))});
 }
 start();
