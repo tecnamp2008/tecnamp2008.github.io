@@ -271,6 +271,8 @@ nav button.add:not([aria-selected="true"]){color:var(--foil)}
 .mapsel select{width:auto;background:#ffffff0d;color:var(--ck-text);border-color:#ffffff2e}
 .mapsel select option{color:#000}
 .leaflet-container{font:13px var(--body)!important;background:#0b1430!important}
+/* the OpenStreetMap map turned into a night map */
+#mapCanvas .leaflet-tile-pane{filter:invert(1) hue-rotate(200deg) brightness(.82) contrast(.92) saturate(.6)}
 .leaflet-tooltip.ap{background:#0b1430;color:#e7eaf7;border:1px solid #d9bd7880;box-shadow:none;font:500 12px var(--body)}
 .leaflet-tooltip.ap::before{display:none}
 .planeIcon{color:#f0d79a;filter:drop-shadow(0 0 6px #000)}
@@ -1818,7 +1820,7 @@ async function renderMap(){
   mapMsg("");
   if(!lmap){
     lmap=L.map("mapCanvas",{worldCopyJump:true,zoomSnap:.5,attributionControl:true}).setView([47.5,19.5],6);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(lmap);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(lmap);
     lroutes=L.layerGroup().addTo(lmap);lsel=L.layerGroup().addTo(lmap);
   }
   lmap.invalidateSize();
