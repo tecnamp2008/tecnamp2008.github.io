@@ -102,6 +102,112 @@
       copy(user.refreshToken, "Widget key");
     };
   }
+  /* Sign-in with a password as well as Google: a Google account can add a password; a password account can change it */
+  function passwordCard(user, U) {
+    const form = document.getElementById("profileForm");
+    if (!form || document.getElementById("passCard")) return;
+    const h = document.createElement("h2");
+    h.textContent = "Sign-in and password";
+    const card = document.createElement("form");
+    card.className = "card";
+    card.id = "passCard";
+    card.noValidate = true;
+    form.after(h, card);
+    const email = user.email || "";
+    function draw(note) {
+      const auth = U.getAuth(), u = auth.currentUser || user;
+      const has = usesPassword(u), google = (u.providerData || []).some(p => p && p.providerId === "google.com");
+      const ways = [google && "Google", has && "email and password"].filter(Boolean).join(" or ");
+      card.innerHTML =
+        "<p style=\"margin-top:0\">You sign in as <b></b>" + (ways ? " with " + ways : "") + ".</p>" +
+        (has ? "<p class=\"hint\">Change the password you use with this email address. You need the current one.</p>"
+             : "<p class=\"hint\">Choose a password to also sign in with this email address and a password, for example on a computer where you are not signed in to Google. Google sign-in keeps working too.</p>") +
+        "<div class=\"grid\">" +
+        (has ? "<div><label for=\"pwOld\">Current password</label><input id=\"pwOld\" type=\"password\" autocomplete=\"current-password\"></div>" : "") +
+        "<input type=\"email\" autocomplete=\"username\" hidden id=\"pwUser\">" +
+        "<div><label for=\"pwNew\">" + (has ? "New password" : "Choose a password") + "</label><input id=\"pwNew\" type=\"password\" autocomplete=\"new-password\" minlength=\"8\"></div>" +
+        "<div><label for=\"pwAgain\">Type it again</label><input id=\"pwAgain\" type=\"password\" autocomplete=\"new-password\"></div></div>" +
+        "<label style=\"display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px\"><input type=\"checkbox\" id=\"pwShow\" style=\"width:auto\"> Show passwords</label>" +
+        "<div class=\"actions\"><button class=\"primary\" type=\"submit\" id=\"pwSave\">" + (has ? "Change password" : "Set password") + "</button><span id=\"pwMsg\" role=\"status\"></span></div>";
+      card.querySelector("b").textContent = email;
+      card.querySelector("#pwUser").value = email;
+      card.querySelector("#pwShow").onchange = e => card.querySelectorAll("input[type=password],input[data-pw]").forEach(i => { i.dataset.pw = 1; i.type = e.target.checked ? "text" : "password"; });
+      if (note) say(note[0], note[1]);
+    }
+    const say = (text, good) => { const m = card.querySelector("#pwMsg"); m.textContent = text; m.style.color = good ? "var(--ok)" : "var(--bad)"; m.style.fontWeight = "600"; };
+    card.onsubmit = async ev => {
+      ev.preventDefault();
+      const auth = U.getAuth(), u = auth.currentUser;
+      if (!u || !email) { say("Sign out and in again, then try once more."); return; }
+      const has = usesPassword(u), val = id => (card.querySelector(id) || {}).value || "";
+      const pass = val("#pwNew");
+      if (pass.length < 8) { say("Choose a password of at least 8 characters."); return; }
+      if (pass !== val("#pwAgain")) { say("The two passwords are not the same."); return; }
+      if (has && !val("#pwOld")) { say("Enter your current password."); return; }
+      const btn = card.querySelector("#pwSave");
+      btn.disabled = true; say("Saving…", true);
+      const google = async () => { const p = new U.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account", login_hint: email }); await U.reauthenticateWithPopup(u, p); };
+      try {
+        if (has) {
+          await U.reauthenticateWithCredential(u, U.EmailAuthProvider.credential(email, val("#pwOld")));
+          await U.updatePassword(u, pass);
+          draw(["Password changed. Use it next time you sign in with " + email + ".", true]);
+        } else {
+          const cred = () => U.EmailAuthProvider.credential(email, pass);
+          try { await U.linkWithCredential(u, cred()); }
+          catch (error) {
+            if (error && error.code === "auth/requires-recent-login") { say("Confirm it is you in the Google window…", true); await google(); await U.linkWithCredential(u, cred()); }
+            else throw error;
+          }
+          await U.reload(u).catch(() => {});
+          draw(["Password set. You can now sign in with " + email + " and this password, or with Google.", true]);
+        }
+      } catch (error) {
+        const code = (error && error.code) || "";
+        say(code === "auth/requires-recent-login" ? "For your safety, sign out, sign in again, and then change the password." :
+            code === "auth/provider-already-linked" ? "This account already has a password. Reload the page to change it." :
+            code === "auth/credential-already-in-use" || code === "auth/email-already-in-use" ? "Another account already uses this email address with a password. Sign in to that one, or use Forgot password on the sign-in page." :
+            /wrong-password|invalid-credential|invalid-login-credentials/.test(code) ? "The current password is not right." :
+            code === "auth/password-does-not-meet-requirements" ? "Choose a stronger password: longer, with letters and numbers." :
+            authProblem(error) || "Cancelled. Nothing was changed.");
+      } finally { const b = card.querySelector("#pwSave"); if (b) b.disabled = false; }
+    };
+    draw();
+  }
+
+  /* Monthly email of the whole logbook: a GitHub Actions schedule in this website's repository sends it */
+  function emailCard(user) {
+    const tab = document.getElementById("tab-data");
+    if (!tab || document.getElementById("emailCard")) return;
+    const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+    const repo = m ? "https://github.com/" + m[1] + "/" + location.hostname : "";
+    const link = (path, text) => repo ? "<a href=\"" + repo + path + "\" target=\"_blank\" rel=\"noopener\">" + text + "</a>" : "<b>" + text + "</b>";
+    const h = document.createElement("h2");
+    h.textContent = "Monthly email of your logbook";
+    const card = document.createElement("div");
+    card.className = "card";
+    card.id = "emailCard";
+    card.innerHTML =
+      "<p style=\"margin-top:0\">At midnight (Budapest time) on the 1st of every month, your whole logbook is emailed to you as a CSV file, with your totals and any documents that expire within 60 days. It is sent from a Gmail account by a schedule in this website's GitHub repository. Set it up once on a computer:</p>" +
+      "<ol class=\"widgetSteps\">" +
+      "<li>In the Google account that will send the email, turn on 2-Step Verification, then make an app password at <a href=\"https://myaccount.google.com/apppasswords\" target=\"_blank\" rel=\"noopener\">myaccount.google.com/apppasswords</a> (name it <b>Logbook</b>). Google shows a 16-letter password once; keep it for step 2.</li>" +
+      "<li>Open " + link("/settings/secrets/actions", "the repository's Actions secrets") + " (Settings &gt; Secrets and variables &gt; Actions) and add four with <b>New repository secret</b>:" +
+      "<br><b>LOGBOOK_KEY</b>: tap <b>Copy logbook key</b> below and paste it." +
+      "<br><b>MAIL_TO</b>: the email address that should receive the logbook." +
+      "<br><b>SMTP_USER</b>: the Gmail address that sends it." +
+      "<br><b>SMTP_PASSWORD</b>: the app password from step 1.</li>" +
+      "<li>To test it, open " + link("/actions/workflows/monthly-logbook-email.yml", "Monthly logbook email") + " under Actions and choose <b>Run workflow</b>. The email arrives within a minute or two.</li>" +
+      "</ol>" +
+      "<div class=\"actions\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:center\"><button type=\"button\" id=\"copyMailKey\">Copy logbook key</button><span id=\"mailMsg\" role=\"status\"></span></div>" +
+      "<p class=\"hint\">The logbook key is the same as the widget key. GitHub keeps secrets encrypted and never shows them again, and the schedule's public run log prints no addresses or entries. Only this account's logbook is sent.</p>";
+    tab.append(h, card);
+    const msg = card.querySelector("#mailMsg");
+    card.querySelector("#copyMailKey").onclick = () => {
+      if (!user.refreshToken) { msg.textContent = "Sign out and in again, then try once more."; return; }
+      try { navigator.clipboard.writeText(user.refreshToken).then(() => { msg.textContent = "Logbook key copied."; }, () => { msg.textContent = "Copying is blocked here. Use Copy widget key above instead."; }); }
+      catch (e) { msg.textContent = "Copying is blocked here. Use Copy widget key above instead."; }
+    };
+  }
   const DL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
 
   const style = document.createElement("style");
@@ -430,7 +536,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
         right.prepend(ib);
       }
       ready({ uid: user.uid, store, F, reader });
+      passwordCard(user, U);
       widgetCard(user);
+      emailCard(user);
     }
     U.onAuthStateChanged(auth, user => {
       if (signedIn) {
@@ -500,7 +608,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
           doc(id) {
             const ref = F.doc(s.store, path, id);
             return {
-              get: () => send(async () => { const snap = await F.getDoc(ref); return { exists: snap.exists() }; }),
+              get: () => send(async () => { const snap = await F.getDoc(ref); return { exists: snap.exists(), data: () => snap.data() }; }),
               set: data => send(() => F.setDoc(ref, data)),
               /* merge keeps the other entries in the same month; updateDoc would replace them all */
               update: data => send(() => F.setDoc(ref, data, { merge: true }))
@@ -510,7 +618,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
             return {
               onSnapshot(next, fail) {
                 return F.onSnapshot(
-                  F.query(F.collection(s.store, path), F.limit(count)),
+                  /* scans of documents ("zf-" files) are left out here and fetched one at a time when opened */
+                  F.query(F.collection(s.store, path), F.where(F.documentId(), "<", "zf-"), F.limit(count)),
                   { includeMetadataChanges: true },
                   snap => next({ docs: snap.docs.map(d => ({ id: d.id, data: () => d.data() })), metadata: { fromCache: snap.metadata.fromCache } }),
                   error => fail(problem(error))
