@@ -136,6 +136,72 @@ legend i{font:500 12px var(--mono);font-style:normal;background:var(--cover);col
 #cellLabel{margin:0;font-size:15px;font-weight:600;color:var(--ink)}
 #cellError{color:var(--bad);font-size:14px;font-weight:600;margin:4px 0 0}
 #cellError:empty{margin:0}
+
+/* airport weather */
+.wxbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.wxbar .wxForm{flex:1 1 340px;max-width:560px;margin:0}.wxbar .wxchips{margin:0}.wxbar .wxstat{flex-basis:100%;margin:0}
+.wxcols{display:grid;gap:16px;margin-top:16px}@media (min-width:980px){.wxcols{grid-template-columns:1.25fr 1fr;align-items:start}}
+.wxhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wxwindbox{display:grid;grid-template-columns:1fr;gap:14px;align-items:start;margin:12px 0}@media (min-width:600px){.wxwindbox{grid-template-columns:250px 1fr}}
+.wxdial{width:100%;max-width:250px;height:auto;justify-self:center}
+.wx .v.big{font:600 18px/1.35 var(--body,inherit)}
+@media (min-width:600px){.wx .wxgrid{grid-template-columns:repeat(3,1fr)}.wx .wxrow.cl{display:grid;grid-template-columns:1fr 1fr;align-items:center}}
+.ck .wx{padding:18px}
+.wx .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wx h3{margin:0 0 10px}
+.wx .mono{font-family:var(--mono);color:var(--ck-dim)}
+.wxForm{display:flex;gap:6px;margin-bottom:10px}.wxForm .wxin{flex:1;min-width:0}
+.wxForm input{width:100%;font:600 15px var(--mono);text-transform:uppercase;background:#ffffff0d;color:#fff;border:1px solid #ffffff24;border-radius:10px;padding:8px 10px}
+.wxForm input::placeholder{text-transform:none;font:400 13px var(--body,inherit);color:var(--ck-dim)}
+.wxForm button{padding:8px 12px;border-radius:10px}
+.wxchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.wxchips button{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;background:#ffffff0d;border:1px solid #ffffff14;color:var(--ck-text);font:600 12px var(--mono);cursor:pointer}
+.wxchips button i{width:9px;height:9px;border-radius:50%;background:var(--rc)}
+.wxchips button.on{border-color:var(--rc);box-shadow:inset 0 0 0 1px var(--rc)}
+.wxrule{display:inline-block;background:var(--rc);color:#fff;font:700 12px var(--mono);letter-spacing:.06em;padding:3px 8px;border-radius:7px;margin-right:4px;text-shadow:0 1px 1px #0004}
+.wxrule.big{font-size:20px;padding:8px 14px;border-radius:12px;box-shadow:0 0 18px color-mix(in srgb,var(--rc) 45%,transparent)}
+.wxap{display:flex;flex-direction:column;margin-bottom:8px}.wxap b{font:700 22px var(--mono);color:#fff}.wxap span{color:var(--ck-dim);font-size:13px}
+.wxtop{display:flex;align-items:center;gap:12px;margin:6px 0 12px}.wxobs{margin:0;font-weight:600;color:#fff}.wxobs.old{color:var(--ck-amber)}
+.wxrow{display:flex;align-items:center;gap:12px;margin:8px 0}
+.wxrow.cl{flex-direction:column;align-items:stretch;gap:6px}.wxclouds{width:100%;height:auto;max-width:300px}
+.wx .k{margin:0;font-size:11px;color:var(--ck-dim);text-transform:uppercase;letter-spacing:.1em}
+.wx .v{margin:2px 0 0;font:600 15px var(--mono);color:#fff}.wx .v.wv{font:600 14px/1.35 var(--body,inherit)}.wxwind{min-width:0}.wx .v.sm{font:500 13px/1.4 var(--body,inherit);color:var(--ck-text)}
+.wxgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.wxgrid.three{grid-template-columns:repeat(3,1fr)}
+.wxgrid>div{background:#ffffff08;border:1px solid #ffffff0d;border-radius:10px;padding:7px 9px;min-width:0}.wxgrid .k{letter-spacing:.06em}
+.wxgrid .sub{margin:2px 0 0;font-size:11px}
+.wxrw{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}.wxrw th,.wxrw td{text-align:left;padding:4px 6px;border-bottom:1px solid #ffffff10}.wxrw th{color:var(--ck-dim);font-weight:500}
+.wxrw tr.best td{color:#62d6a2;font-weight:600}
+.wxraw{display:block;font:12px/1.5 var(--mono);color:#dfe6ff;background:#00000040;border-radius:8px;padding:8px 10px;margin-top:4px;overflow-wrap:anywhere}
+.wxtl{width:100%;height:auto;display:block;margin:4px 0 2px}
+.wxkey{display:flex;gap:2px;margin-bottom:8px}.wxkey .wxrule{font-size:10px;padding:2px 6px}
+.wxper{border-left:4px solid var(--rc);background:#ffffff07;border-radius:6px;padding:7px 10px;margin:6px 0}
+.wxper.tmp{border-left-style:dashed;margin-left:12px}
+.wxper .ph{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px}.wxper .ph b{font-size:13px;color:#fff}.wxper .ph .when{grid-column:1/-1;font:12px var(--mono);color:var(--ck-dim)}
+.wxper p{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--ck-text)}
+.wxsrc{font-size:11px;color:var(--ck-dim);margin:12px 0 0;line-height:1.4}
+.wxerr{color:var(--ck-amber)}
+/* airfield types on the map */
+.aplist{display:flex;flex-direction:column;gap:4px;max-height:340px;overflow:auto;margin-top:10px;scrollbar-width:thin}
+.aplist .ap{display:grid;grid-template-columns:52px 1fr auto;gap:2px 8px;align-items:center;padding:7px 8px;border-radius:9px;background:#ffffff07;border:1px solid #ffffff0d;font-size:13px}
+.aplist .ap b{font:600 13px var(--mono);color:#fff}.aplist .ap .nm{color:var(--ck-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aplist .ap .tags{grid-column:2/4;display:flex;flex-wrap:wrap;gap:4px}
+.tag{font:600 10px var(--mono);letter-spacing:.05em;padding:2px 6px;border-radius:5px;background:#ffffff12;color:var(--ck-dim)}
+.tag.twr{background:#8fa8ff2b;color:#b9c8ff}.tag.unc{background:#62d6a22b;color:#8fe6bf}.tag.intl{background:#d9bd7833;color:#f0d79a}.tag.air{background:#ffffff1a;color:#e7eaf7}.tag.grs{background:#7fb06a33;color:#b8e3a5}
+.aplist .ctl{font:600 11px var(--body,inherit);padding:3px 8px;border-radius:7px;border:1px solid #ffffff24;background:#ffffff0d;color:var(--ck-text);cursor:pointer}
+.aplist .ctl.edited{border-color:var(--ck-amber)}
+.mlegend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 4px 0;font-size:12px;color:var(--ck-dim)}.mlegend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* globe */
+#mapGlobe{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#13204a 0%,#070d22 70%);touch-action:none;cursor:grab}
+#mapGlobe:active{cursor:grabbing}#mapGlobe[hidden],#mapCanvas[hidden]{display:none}
+#globeCv{width:100%;height:100%;display:block}
+.mapmode{position:absolute;z-index:500;top:12px;left:12px;display:flex;background:#0b1430e6;border:1px solid #ffffff24;border-radius:10px;padding:3px}
+.mapmode button{border:0;background:none;color:var(--ck-dim);font:600 13px var(--body,inherit);padding:6px 12px;border-radius:7px;cursor:pointer}
+.mapmode button[aria-pressed=true]{background:var(--ck-gold);color:#14183a}
+.gctl{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px}
+.gctl button{min-width:38px;height:36px;border-radius:9px;border:1px solid #ffffff2a;background:#0b1430e6;color:#fff;font:600 16px var(--body,inherit);cursor:pointer;padding:0 8px}
+.gctl button[data-g=fit]{font-size:12px}
+.gtip{position:absolute;pointer-events:none;background:#0b1430f2;border:1px solid #ffffff30;border-radius:9px;padding:7px 10px;font-size:12px;color:var(--ck-text);max-width:240px;transform:translate(-50%,calc(-100% - 12px));white-space:normal}
+.gtip b{font-family:var(--mono);color:#fff}
+.ghint{position:absolute;left:12px;bottom:6px;margin:0;font-size:11px;color:var(--ck-dim);pointer-events:none}
 </style>
 <style id="cockpitStyle">
 /* Tabs as a pill bar on the cover. On narrow screens it scrolls sideways. */
@@ -181,7 +247,7 @@ nav button.add:not([aria-selected="true"]){color:var(--foil)}
 .dphoto{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
 .dgrid{display:grid;grid-template-columns:1fr;gap:16px}
 @media (min-width:520px){.dgrid{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:980px){.dgrid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:980px){.dgrid{grid-template-columns:repeat(4,1fr)}}
 .drow{display:flex;flex-wrap:wrap;gap:16px}
 .drow>.wide2{flex:999 1 540px}
 .drow>.side{flex:1 1 320px}
@@ -399,6 +465,7 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
   <button role="tab" data-tab="flight" aria-selected="false" class="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add flight</button>
   <button role="tab" data-tab="fstd" aria-selected="false" class="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add simulator session</button>
   <button role="tab" data-tab="map" aria-selected="false">Map</button>
+  <button role="tab" data-tab="wx" aria-selected="false">Weather</button>
   <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
   <button role="tab" data-tab="scan" aria-selected="false">Scan photos</button>
   <button role="tab" data-tab="totals" aria-selected="false">Totals</button>
@@ -416,7 +483,10 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
 
 <section id="tab-map" class="ck" hidden>
   <div class="mapgrid">
-    <div class="pnl mapbox"><div id="mapCanvas" role="region" aria-label="Map of your flights"></div><p id="mapMsg" role="status" hidden></p></div>
+    <div class="pnl mapbox"><div class="mapmode" role="group" aria-label="Map style"><button type="button" data-mode="globe" aria-pressed="true">Globe</button><button type="button" data-mode="flat" aria-pressed="false">Flat map</button></div>
+      <div id="mapGlobe" role="region" aria-label="Globe of your flights"><canvas id="globeCv"></canvas><div class="gctl"><button type="button" data-g="in" aria-label="Zoom in">+</button><button type="button" data-g="out" aria-label="Zoom out">−</button><button type="button" data-g="fit">Fit</button></div><div class="gtip" id="globeTip" hidden></div><p class="ghint">Drag to turn the globe · scroll or pinch to zoom</p></div>
+      <div id="mapCanvas" role="region" aria-label="Map of your flights" hidden></div><p id="mapMsg" role="status" hidden></p>
+      <div class="mlegend"><span><i style="background:#8fa8ff"></i>Controlled (tower)</span><span><i style="background:#62d6a2"></i>Uncontrolled</span><span><i style="background:#0000;border:2.5px solid #f0d79a;width:8px;height:8px"></i>International</span></div></div>
     <div class="mapside">
       <div class="pnl fdetail" id="mapDetail" hidden></div>
       <div class="pnl"><div class="hd"><h3>Where you have flown</h3><div class="mapsel"><select id="mapYear" aria-label="Show flights from"></select></div></div>
@@ -425,8 +495,26 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
         <div class="flist" id="mapList" style="margin-top:12px"></div>
         <p class="sub">Choose a flight to see its route. Routes are rhumb lines: straight on this map, at a constant true course. Airports from OurAirports.</p>
       </div>
+      <div class="pnl"><div class="hd"><h3>Airfield types</h3></div>
+        <div class="mstats" id="mapTypes"></div>
+        <div class="aplist" id="mapAps"></div>
+        <p class="sub" id="mapTypesNote"></p>
+      </div>
     </div>
   </div>
+</section>
+
+<section id="tab-wx" class="ck" hidden>
+  <div class="pnl wxbar">
+    <form class="wxForm" autocomplete="off"><div class="wxin"><input id="wxIcao" maxlength="40" placeholder="ICAO code, airport name or town" aria-label="Airport for the weather" spellcheck="false" autocapitalize="characters"></div><button type="submit" class="gold">Show weather</button></form>
+    <div class="wxchips" aria-label="Your airfields"></div>
+    <p class="sub wxstat" role="status"></p>
+  </div>
+  <div class="wxcols">
+    <div class="pnl wx"><div class="hd"><h3>Current weather (METAR)</h3></div><div class="wxM"></div></div>
+    <div class="pnl wx"><div class="hd"><h3>Forecast (TAF)</h3><span class="wxicao mono"></span></div><div class="wxT"></div></div>
+  </div>
+  <p class="wxsrc">METAR and TAF from MET Norway (CC BY 4.0) and VATSIM; airport and runway data from OurAirports. Flight rules use the FAA categories. For planning only: get an official briefing before you fly.</p>
 </section>
 
 <section id="tab-docs" hidden>
@@ -647,8 +735,11 @@ function typeSearch(q,used){
   return TYPES.map(t=>[score(t),t]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).slice(0,8).map(x=>x[1]);
 }
 
-/* Airports: rows of [icao, name, lat, lon, country, city, iata] from airports.json (OurAirports, public domain) */
-function airportIndex(rows){const by={},iata={};rows.forEach(r=>{const a={icao:r[0],name:r[1],lat:r[2],lon:r[3],cc:r[4],city:r[5],iata:r[6]};by[a.icao]=a;if(a.iata&&!iata[a.iata])iata[a.iata]=a});return{list:Object.values(by),by,iata}}
+/* Airports: rows of [icao, name, lat, lon, country, city, iata, elevation_ft, type, flags, runways] from airports.json (OurAirports, public domain).
+   flags: 1 control tower, 2 airline service, 4 AFIS, 8 international, 16 unpaved runways only */
+/* the user's own controlled/uncontrolled choices: {ICAO: 1 or 0} */
+function cleanApCtl(o){if(!o||typeof o!=="object")return null;const r={};Object.keys(o).slice(0,500).forEach(k=>{const K=String(k).toUpperCase();if(/^[A-Z0-9]{3,4}$/.test(K)&&(o[k]===0||o[k]===1))r[K]=o[k]});return Object.keys(r).length?r:null}
+function airportIndex(rows){const by={},iata={};rows.forEach(r=>{const a={icao:r[0],name:r[1],lat:r[2],lon:r[3],cc:r[4],city:r[5],iata:r[6],elev:r[7]==null||r[7]===""?null:+r[7],type:r[8]||"",fl:+r[9]||0,rw:r[10]||"",det:r.length>7};by[a.icao]=a;if(a.iata&&!iata[a.iata])iata[a.iata]=a});return{list:Object.values(by),by,iata}}
 /* the airport behind a place written in the logbook: ICAO code, IATA code, or the airport's or town's name */
 function findAirport(db,place){
   if(!db)return null;const s=String(place||"").trim().toUpperCase();if(!s)return null;
@@ -1031,6 +1122,144 @@ function printable(list,profile,ledgerCss){
   }).join("");
   return`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Pilot logbook</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap"><style>${PRINT_CSS}${ledgerCss||""}${PRINT_FIT}</style></head><body>${body}</body></html>`;
 }
+/* ---------- airport weather: METAR and TAF decoding (pure) ---------- */
+const WX_RULES={VFR:{c:"#2fbf5b",t:"VFR",d:"Visual flight rules: ceiling above 3,000 ft and visibility over 8 km"},MVFR:{c:"#3d7dff",t:"MVFR",d:"Marginal VFR: ceiling 1,000–3,000 ft or visibility 5–8 km"},IFR:{c:"#e5383b",t:"IFR",d:"Instrument flight rules: ceiling 500–999 ft or visibility 1.6–5 km"},LIFR:{c:"#d23ad9",t:"LIFR",d:"Low IFR: ceiling below 500 ft or visibility under 1.6 km"}};
+const WX_PH={MI:"shallow",BC:"patches of",PR:"partial",DR:"low drifting",BL:"blowing",SH:"showers",TS:"thunderstorm",FZ:"freezing",DZ:"drizzle",RA:"rain",SN:"snow",SG:"snow grains",IC:"ice crystals",PL:"ice pellets",GR:"hail",GS:"small hail",UP:"unknown precipitation",BR:"mist",FG:"fog",FU:"smoke",VA:"volcanic ash",DU:"dust",SA:"sand",HZ:"haze",PO:"dust whirls",SQ:"squalls",FC:"funnel cloud",SS:"sandstorm",DS:"duststorm"};
+const WX_COV={FEW:"Few",SCT:"Scattered",BKN:"Broken",OVC:"Overcast"};
+function wxPhen(code){
+  const m=/^(\+|-|VC)?((?:MI|BC|PR|DR|BL|SH|TS|FZ)?)((?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PO|SQ|FC|SS|DS)*)$/.exec(code);
+  if(!m||(!m[2]&&!m[3]))return null;
+  const ph=(m[3].match(/../g)||[]).map(p=>WX_PH[p]),desc=m[2];
+  let s=ph.join(" and ");
+  if(desc==="SH")s=s?s+" showers":"showers";else if(desc==="TS")s="thunderstorm"+(s?" with "+s:"");else if(desc)s=WX_PH[desc]+(s?" "+s:"");
+  if(m[1]==="-")s="light "+s;else if(m[1]==="+")s="heavy "+s;else if(m[1]==="VC")s=s+" in the vicinity";
+  return s;
+}
+/* reads weather groups from a token list; stops at a word it does not know */
+function wxCond(tok,i){
+  const c={wx:[],clouds:[]};let n=i;
+  for(;n<tok.length;n++){
+    const t=tok[n];let m;
+    if((m=/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS|KMH)$/.exec(t))){const k=m[4]==="MPS"?1.944:m[4]==="KMH"?0.54:1;c.wind={dir:m[1]==="VRB"?null:+m[1],spd:Math.round(+m[2]*k),gust:m[3]?Math.round(+m[3]*k):null}}
+    else if((m=/^(\d{3})V(\d{3})$/.exec(t))&&c.wind){c.wind.from=+m[1];c.wind.to=+m[2]}
+    else if(t==="CAVOK"){c.cavok=true;c.vis=10000;c.nsc=true}
+    else if((m=/^(\d{4})(NDV|N|NE|E|SE|S|SW|W|NW)?$/.exec(t))&&c.vis==null&&!/^\d{4}\/\d{4}$/.test(t))c.vis=+m[1]===9999?10000:+m[1];
+    else if((m=/^(P)?(\d+)?(?:\s?(\d)\/(\d))?SM$/.exec(t))&&c.vis==null){c.vis=Math.round(((+m[2]||0)+(m[3]?m[3]/m[4]:0))*1609)}
+    else if(/^R\d{2}[LCR]?\//.test(t)){}
+    else if((m=/^(FEW|SCT|BKN|OVC)(\d{3}|\/\/\/)(CB|TCU|\/\/\/)?$/.exec(t)))c.clouds.push({cov:m[1],h:m[2]==="///"?null:+m[2]*100,type:m[3]&&m[3]!=="///"?m[3]:""});
+    else if((m=/^VV(\d{3}|\/\/\/)$/.exec(t)))c.vv=m[1]==="///"?0:+m[1]*100;
+    else if(/^(NSC|SKC|CLR|NCD)$/.test(t))c.nsc=true;
+    else if(t==="NSW")c.nsw=true;
+    else if(t!=="//"&&wxPhen(t))c.wx.push(t);
+    else if((m=/^(M?\d{2})\/(M?\d{2})?$/.exec(t))){const v=x=>x?(x[0]==="M"?-1:1)*+x.replace("M",""):null;c.temp=v(m[1]);c.dew=v(m[2])}
+    else if((m=/^Q(\d{4})$/.exec(t)))c.qnh=+m[1];
+    else if((m=/^A(\d{4})$/.exec(t)))c.qnh=Math.round(+m[1]/100*33.8639);
+    else if(/^(AUTO|COR|\/\/\/\/\/\/|\/\/\/\/|\/\/\/)$/.test(t)){}
+    else break;
+  }
+  return{c,next:n};
+}
+function wxCeiling(c){if(!c)return null;if(c.vv!=null)return c.vv;const l=(c.clouds||[]).filter(x=>(x.cov==="BKN"||x.cov==="OVC")&&x.h!=null).map(x=>x.h);return l.length?Math.min(...l):null}
+function wxRule(c){
+  if(!c||(c.vis==null&&!c.clouds.length&&c.vv==null&&!c.nsc))return null;
+  const ceil=wxCeiling(c),vis=c.vis==null?10000:c.vis;
+  if((ceil!=null&&ceil<500)||vis<1600)return"LIFR";
+  if((ceil!=null&&ceil<1000)||vis<5000)return"IFR";
+  if((ceil!=null&&ceil<=3000)||vis<=8000)return"MVFR";
+  return"VFR";
+}
+function wxTime(dd,hh,mm,ref){
+  const r=new Date(ref);let y=r.getUTCFullYear(),mo=r.getUTCMonth();const day=r.getUTCDate();
+  if(dd-day>15)mo--;else if(day-dd>15)mo++;
+  return Date.UTC(y,mo,dd,hh,mm||0);
+}
+function parseMetar(raw,now){
+  now=now||Date.now();
+  const s=String(raw||"").replace(/=\s*$/,"").replace(/\s+/g," ").trim();if(!s)return null;
+  const tok=s.split(" ");let i=0;
+  if(tok[i]==="METAR"||tok[i]==="SPECI")i++;
+  const icao=tok[i++];const tm=/^(\d{2})(\d{2})(\d{2})Z$/.exec(tok[i]||"");if(!/^[A-Z0-9]{4}$/.test(icao||"")||!tm)return null;i++;
+  const time=wxTime(+tm[1],+tm[2],+tm[3],now);
+  const{c,next}=wxCond(tok,i);
+  const rest=tok.slice(next).join(" "),rmk=rest.indexOf("RMK");
+  const trend=(rmk>=0?rest.slice(0,rmk):rest).trim(),remarks=rmk>=0?rest.slice(rmk+3).trim():"";
+  return{raw:s,icao,time,cond:c,rule:wxRule(c),trend,remarks};
+}
+function parseTaf(raw,now){
+  now=now||Date.now();
+  const s=String(raw||"").replace(/=\s*$/,"").replace(/\s+/g," ").trim();if(!s)return null;
+  const tok=s.split(" ");let i=0;
+  while(/^(TAF|AMD|COR|RTD)$/.test(tok[i]))i++;
+  const icao=tok[i++];let tm=/^(\d{2})(\d{2})(\d{2})Z$/.exec(tok[i]||"");
+  if(!/^[A-Z0-9]{4}$/.test(icao||""))return null;
+  let issued=null;if(tm){issued=wxTime(+tm[1],+tm[2],+tm[3],now);i++}
+  const per=t=>{const m=/^(\d{2})(\d{2})\/(\d{2})(\d{2})$/.exec(t||"");return m?[wxTime(+m[1],+m[2],0,now),wxTime(+m[3],+m[4],0,now)]:null};
+  const valid=per(tok[i]);if(!valid)return null;i++;
+  if(!issued)issued=valid[0];
+  let r=wxCond(tok,i);const base=r.c;i=r.next;
+  const groups=[];
+  while(i<tok.length){
+    const t=tok[i];let g=null,m;
+    if((m=/^FM(\d{2})(\d{2})(\d{2})$/.exec(t))){g={kind:"FM",from:wxTime(+m[1],+m[2],+m[3],now),to:null};i++}
+    else if(t==="BECMG"||t==="TEMPO"){const p=per(tok[i+1]);if(p){g={kind:t,from:p[0],to:p[1]};i+=2}else{i++;continue}}
+    else if((m=/^PROB(\d{2})$/.exec(t))){let k=i+1,kind="PROB";if(tok[k]==="TEMPO"){kind="PROB TEMPO";k++}const p=per(tok[k]);if(p){g={kind,prob:+m[1],from:p[0],to:p[1]};i=k+1}else{i++;continue}}
+    else{i++;continue}
+    const start=i;r=wxCond(tok,i);g.cond=r.c;i=r.next;g.raw=tok.slice(start-(g.kind==="FM"?1:g.kind.startsWith("PROB")?(g.kind==="PROB TEMPO"?3:2):2),i).join(" ");
+    while(i<tok.length&&!/^(FM\d{6}|BECMG|TEMPO|PROB\d{2})$/.test(tok[i]))i++;
+    groups.push(g);
+  }
+  groups.filter(g=>g.kind==="FM").forEach((g,k,a)=>{const nx=a[k+1];g.to=nx?nx.from:valid[1]});
+  return{raw:s,icao,issued,from:valid[0],to:valid[1],base,groups};
+}
+function wxMerge(a,b){
+  const c=JSON.parse(JSON.stringify(a));
+  if(b.wind)c.wind=b.wind;
+  if(b.vis!=null){c.vis=b.vis;c.cavok=!!b.cavok}
+  if(b.cavok){c.cavok=true;c.vis=10000;c.clouds=[];c.vv=null;c.wx=[]}
+  if(b.wx&&b.wx.length)c.wx=b.wx.slice();else if(b.nsw)c.wx=[];
+  if(b.clouds&&b.clouds.length){c.clouds=b.clouds.slice();c.vv=null;c.nsc=false}else if(b.nsc&&!b.cavok){c.clouds=[];c.vv=null;c.nsc=true}
+  if(b.vv!=null){c.vv=b.vv;c.clouds=[]}
+  return c;
+}
+/* hour by hour: the prevailing conditions (FM and BECMG applied) and, apart, any TEMPO or PROB change */
+function tafHours(t){
+  if(!t)return[];
+  const out=[];
+  for(let h=t.from;h<t.to;h+=36e5){
+    let st=JSON.parse(JSON.stringify(t.base)),chg=false;
+    t.groups.forEach(g=>{
+      if(g.kind==="FM"&&g.from<=h)st=wxMerge({wx:[],clouds:[]},g.cond);
+      if(g.kind==="BECMG"){if(g.to<=h)st=wxMerge(st,g.cond);else if(g.from<=h)chg=true}
+    });
+    const temp=t.groups.filter(g=>(g.kind==="TEMPO"||g.kind.startsWith("PROB"))&&g.from<=h&&g.to>h).map(g=>({g,c:wxMerge(st,g.cond)}));
+    out.push({t:h,c:st,rule:wxRule(st),becoming:chg,temp:temp.map(x=>({kind:x.g.kind,prob:x.g.prob,rule:wxRule(x.c)}))});
+  }
+  return out;
+}
+/* sunrise, sunset and the end of evening civil twilight (UTC ms) for a day; NOAA approximation */
+function sunTimes(lat,lon,dayMs){
+  const rad=Math.PI/180,d=new Date(dayMs),J=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())/864e5+2440587.5,n=Math.round(J-2451545+0.0008);
+  const Js=n-lon/360,M=(357.5291+0.98560028*Js)%360,C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+0.0003*Math.sin(3*M*rad);
+  const L=(M+C+180+102.9372)%360,Jt=2451545+Js+0.0053*Math.sin(M*rad)-0.0069*Math.sin(2*L*rad),dec=Math.asin(Math.sin(L*rad)*Math.sin(23.44*rad));
+  const ha=alt=>{const x=(Math.sin(alt*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec));return x<-1||x>1?null:Math.acos(x)/rad};
+  const ms=j=>(j-2440587.5)*864e5,h0=ha(-0.833),h6=ha(-6);
+  return{rise:h0==null?null:ms(Jt-h0/360),set:h0==null?null:ms(Jt+h0/360),dawn:h6==null?null:ms(Jt-h6/360),dusk:h6==null?null:ms(Jt+h6/360)};
+}
+/* runway wind: "13L:132,31R:312" with the wind (true) gives headwind and crosswind for each runway end */
+function runwayWinds(rw,wind){
+  if(!rw||!wind||wind.dir==null)return[];
+  return String(rw).split(",").filter(Boolean).map(x=>{const[id,h]=x.split(":"),a=(wind.dir-+h)*Math.PI/180,sp=wind.gust||wind.spd;return{id,hdg:+h,head:Math.round(wind.spd*Math.cos(a)),cross:Math.round(wind.spd*Math.sin(a)),gustCross:wind.gust?Math.round(sp*Math.sin(a)):null}}).sort((a,b)=>b.head-a.head);
+}
+function lastReport(text){const r=String(text||"").split("=").map(x=>x.replace(/\s+/g," ").trim()).filter(x=>/^[A-Z0-9]{4} \d{6}Z/.test(x.replace(/^(METAR|SPECI|TAF|AMD|COR)\s+/g,"").replace(/^(AMD|COR)\s+/,"")));return r.length?r[r.length-1]:""}
+function beaufort(kt){return[1,4,7,11,17,22,28,34,41,48,56,64].findIndex(v=>kt<v)===-1?12:[1,4,7,11,17,22,28,34,41,48,56,64].findIndex(v=>kt<v)}
+/* points along the rhumb line from a to b: straight in Mercator, so a constant true course */
+function rhumbPts(a,b){
+  const R=Math.PI/180,psi=f=>Math.log(Math.tan(Math.PI/4+f*R/2));
+  let dl=b.lon-a.lon;if(dl>180)dl-=360;if(dl<-180)dl+=360;
+  const p0=psi(a.lat),p1=psi(b.lat),r=rhumb(a,b),n=Math.max(8,Math.min(160,Math.round(r.nm/4)));
+  const out=[];for(let i=0;i<=n;i++){const t=i/n,ps=p0+(p1-p0)*t,lat=Math.abs(p1-p0)<1e-12?a.lat+(b.lat-a.lat)*t:(2*Math.atan(Math.exp(ps))-Math.PI/2)/R;out.push([a.lon+dl*t,lat])}
+  return out;
+}
 </script>
 
 <script src="config.js"></script>
@@ -1092,7 +1321,7 @@ function renderTheme(){const d=isDark(),b=$("themeBtn");b.innerHTML=(d?SUN:MOON)
 $("themeBtn").addEventListener("click",()=>{const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("logbook-theme",t)}catch(e){}renderTheme()});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",renderTheme);
 renderTheme();
-function render(){renderDash();renderDocs();renderAlerts();if($("historyDlg").open)renderHistory();if(!$("tab-map").hidden)renderMap();renderPilot();$("holder").textContent=(profile.lic?"Licence "+profile.lic+" · ":"")+"EASA flight crew record. All times in UTC.";renderStrip();renderRows();renderTotals();renderLists()}
+function render(){if(ready&&typeof wxStart==="function")wxStart();renderDash();renderDocs();renderAlerts();if($("historyDlg").open)renderHistory();if(!$("tab-map").hidden)renderMap();renderPilot();$("holder").textContent=(profile.lic?"Licence "+profile.lic+" · ":"")+"EASA flight crew record. All times in UTC.";renderStrip();renderRows();renderTotals();renderLists()}
 function renderStrip(){
   const t=totals(entries,profile.opening);
   $("strip").innerHTML=[["Total time",fmtDur(t.total)],["PIC",fmtDur(t.pt)],["Dual",fmtDur(t.dual)],["Night",fmtDur(t.night)],["IFR",fmtDur(t.ifr)],["Takeoffs",t.toD+t.toN],["Landings",t.ldgD+t.ldgN],["Simulator",fmtDur(t.fstd)]].map(x=>`<div><span>${x[0]}</span><b>${ready?x[1]:"–"}</b></div>`).join("");
@@ -1178,7 +1407,8 @@ function showTab(name){
   if(name!=="log")dropCell();
   document.body.classList.toggle("wide-book",name==="log"||name==="scan");
   document.querySelectorAll("nav button").forEach(b=>{const on=b.dataset.tab===name;b.setAttribute("aria-selected",on);if(on&&b.scrollIntoView)b.parentNode.scrollTo({left:b.offsetLeft-b.parentNode.clientWidth/2+b.clientWidth/2,behavior:"smooth"})});
-  ["dash","log","flight","fstd","map","docs","scan","totals","data"].forEach(t=>$("tab-"+t).hidden=t!==name);
+  ["dash","log","flight","fstd","map","wx","docs","scan","totals","data"].forEach(t=>$("tab-"+t).hidden=t!==name);
+  if(name==="wx"){wxRender();wxAuto()}
   $("strip").hidden=name==="dash";
   if(name==="map")renderMap();
   if(name==="docs"){renderDocs();notifyState()}
@@ -1419,6 +1649,7 @@ $("profileForm").addEventListener("submit",async ev=>{
   ev.preventDefault();if(!ready)return;
   const p={name:clean($("p_name").value,80),lic:clean($("p_lic").value,40),addr:clean($("p_addr").value,160),opening:{}};
   const ph=photoDraft===undefined?profile.photo:photoDraft;if(goodPhoto(ph))p.photo=ph;
+  const ac=cleanApCtl(profile.apCtl);if(ac)p.apCtl=ac;
   for(const o of OPENING){
     const s=$("o_"+o[0]).value.trim(),v=o[2]?parseDur(s):(/^\d*$/.test(s)?+s:NaN);
     if(Number.isNaN(v)){$("profileError").textContent="Check “"+o[1]+"”. "+(o[2]?"Use H:MM or decimal hours.":"Use a whole number.");return}
@@ -1621,6 +1852,7 @@ $("importGo").addEventListener("click",async()=>{
       const p={name:clean(prof.name,80),lic:clean(prof.lic,40),addr:clean(prof.addr,160),opening:{}};
       OPENING.forEach(o=>{const v=Number((prof.opening||{})[o[0]]);p.opening[o[0]]=v>0&&isFinite(v)?Math.round(v):0});
       if(goodPhoto(prof.photo))p.photo=prof.photo;
+      const ac=cleanApCtl(prof.apCtl);if(ac)p.apCtl=ac;
       await serial(()=>col.doc("profile").set(p));profile=p;profileDirty=false;fillProfile();render();
     }
     if(pendingImport.docs&&pendingImport.docs.length){
@@ -1721,12 +1953,12 @@ function renderDash(){
 <div class="tot"><b>${fmtDur(t.total)}</b><span>total flight hours</span></div>
 <p class="line">${fl.length} flight${fl.length===1?"":"s"} · ${sims.length} simulator session${sims.length===1?"":"s"}${since?" · logging since "+since:""}</p>
 ${goodPhoto(profile.photo)&&name?"":`<p class="dphoto"><button type="button" class="link" data-go="data">${name?"Add your photo":"Add your name and photo"}</button> in Pilot details to show them at the top.</p>`}
-<div class="acts"><button type="button" class="gold" data-go="flight">${PLUS}Add flight</button><button type="button" class="ghost" data-go="fstd">${PLUS}Add simulator session</button><button type="button" class="ghost" data-go="map">Map of my flights</button></div></div>
+<div class="acts"><button type="button" class="gold" data-go="flight">${PLUS}Add flight</button><button type="button" class="ghost" data-go="fstd">${PLUS}Add simulator session</button><button type="button" class="ghost" data-go="map">Map of my flights</button><button type="button" class="ghost" data-go="wx">Airport weather</button></div></div>
 <div class="gauge">${gauge(t.total)}</div></section>`;
   /* instrument tiles */
   const tile=(l,v,sub,bar,color)=>`<div class="pnl"><p class="lbl">${l}</p><p class="big">${v}</p>${bar!=null?`<div class="meter"><i style="width:${Math.min(100,bar)}%;background:${color||"var(--ck-gold)"}"></i></div>`:""}<p class="sub">${sub}</p></div>`;
-  const nightFl=done.filter(e=>e.night>0).length,lastSim=sims.length?sims[sims.length-1].date:"";
-  h+=`<div class="dgrid">${tile("Pilot in command",fmtDur(t.pt),pct(t.pt)+"% of all flight time",pct(t.pt))}${tile("Dual instruction",fmtDur(t.dual),pct(t.dual)+"% of all flight time",pct(t.dual),"var(--ck-blue)")}${tile("Night",fmtDur(t.night),nightFl+" flight"+(nightFl===1?"":"s")+" with night time")}${tile("Simulator (FSTD)",fmtDur(t.fstd),sims.length+" session"+(sims.length===1?"":"s")+(lastSim?" · last on "+longDate(lastSim):""))}${tile("Takeoffs",t.toD+t.toN,t.toD+" by day · "+t.toN+" at night")}${tile("Landings",t.ldgD+t.ldgN,t.ldgD+" by day · "+t.ldgN+" at night")}</div>`;
+  const nightFl=done.filter(e=>e.night>0).length,meFl=fl.filter(e=>e.cls==="ME").length,seFl=fl.filter(e=>e.cls==="SE").length,lastSim=sims.length?sims[sims.length-1].date:"";
+  h+=`<div class="dgrid">${tile("Pilot in command",fmtDur(t.pt),pct(t.pt)+"% of all flight time",pct(t.pt))}${tile("Dual instruction",fmtDur(t.dual),pct(t.dual)+"% of all flight time",pct(t.dual),"var(--ck-blue)")}${tile("Single-engine",fmtDur(t.se),seFl+" flight"+(seFl===1?"":"s")+" · "+pct(t.se)+"% of flight time",pct(t.se),"var(--ck-gold2)")}${tile("Multi-engine",fmtDur(t.me),meFl+" flight"+(meFl===1?"":"s")+" · "+pct(t.me)+"% of flight time",pct(t.me),"var(--ck-green)")}${tile("Night",fmtDur(t.night),nightFl+" flight"+(nightFl===1?"":"s")+" with night time")}${tile("Simulator (FSTD)",fmtDur(t.fstd),sims.length+" session"+(sims.length===1?"":"s")+(lastSim?" · last on "+longDate(lastSim):""))}${tile("Takeoffs",t.toD+t.toN,t.toD+" by day · "+t.toN+" at night")}${tile("Landings",t.ldgD+t.ldgN,t.ldgD+" by day · "+t.ldgN+" at night")}</div>`;
   /* takeoffs and landings, and the last 90 days */
   const from90=new Date(Date.parse(today)-89*864e5).toISOString().slice(0,10),r90={},all90={to:0,ldg:0,toN:0,ldgN:0};
   done.filter(e=>e.date>=from90).forEach(e=>{const k=typeName(e.make),r=r90[k]=r90[k]||{to:0,ldg:0,toN:0,ldgN:0};[r,all90].forEach(x=>{x.to+=(e.toD||0)+(e.toN||0);x.ldg+=(e.ldgD||0)+(e.ldgN||0);x.toN+=e.toN||0;x.ldgN+=e.ldgN||0})});
@@ -1805,6 +2037,7 @@ async function renderMap(){
   shown.forEach(e=>{const g=geo.get(e.id);if(!g){[e.dep,e.arr].forEach(p=>{if(p&&!findAirport(airports,p))missing.add(p)});return}aps.add(g.a.icao);aps.add(g.b.icao);if(!g.local){dist+=g.nm;if(!longest||g.nm>longest.g.nm)longest={e,g}}});
   const countries=new Set([...aps].map(i=>airports.by[i].cc));
   $("mapStats").innerHTML=`<div><span>Airfields</span><b>${aps.size}</b></div><div><span>Countries</span><b>${countries.size}</b></div><div><span>Route distance</span><b>${Math.round(dist).toLocaleString("en")} nm</b></div><div><span>Longest leg</span><b>${longest?Math.round(longest.g.nm)+" nm":"–"}</b></div>`;
+  renderApTypes(shown,geo);
   $("mapMissing").textContent=missing.size?"Not on the map, because the place is not in the airport list: "+[...missing].slice(0,8).join(", ")+(missing.size>8?" and more":"")+".":"";
   /* selected flight */
   const sel=mapFlight&&entries.find(x=>x.id===mapFlight),sg=sel&&flightGeo(sel);
@@ -1815,6 +2048,13 @@ async function renderMap(){
 <p class="names">${esc(sg?(sg.local?ap(sg.a):ap(sg.a)+" to "+ap(sg.b)):"The airports are not in the airport list.")}</p>
 <dl>${sg&&!sg.local?`<dt>Rhumb line</dt><dd>${Math.round(sg.nm)} nm, true course ${String(Math.round(sg.crs)%360).padStart(3,"0")}°</dd>`:""}<dt>Aircraft</dt><dd>${esc(typeName(sel.make))}${sel.reg?" · "+esc(sel.reg):""}</dd>${sel.off||sel.on?`<dt>Times (UTC)</dt><dd>${esc(sel.off||"?")} – ${esc(sel.on||"?")}</dd>`:""}<dt>Flight time</dt><dd>${fmtDur(sel.total)}${sel.night?" · night "+fmtDur(sel.night):""}</dd><dt>Function</dt><dd>${esc(fnLabel(sel))}${sel.pic&&sel.pic.toUpperCase()!=="SELF"?" · PIC "+esc(sel.pic):""}</dd><dt>Landings</dt><dd>${(sel.ldgD||0)+(sel.ldgN||0)}${sel.ldgN?" ("+sel.ldgN+" at night)":""}</dd>${sel.rem?`<dt>Remarks</dt><dd>${esc(sel.rem)}</dd>`:""}</dl>`;
   }
+  /* every route once, thicker when flown more often; airfields sized by movements */
+  const pairs={},moves={};
+  shown.forEach(e=>{const g=geo.get(e.id);if(!g)return;const k=[g.a.icao,g.b.icao].sort().join("-");(pairs[k]=pairs[k]||{g,n:0}).n++;[g.a,g.b].forEach(a=>{moves[a.icao]=(moves[a.icao]||0)+1})});
+  const globe=mapMode()==="globe";
+  $("mapGlobe").hidden=!globe;$("mapCanvas").hidden=globe;
+  document.querySelectorAll(".mapmode button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mapMode())));
+  if(globe){globeShow(pairs,moves,sel,sg);return}
   let L;
   try{mapMsg(lmap?"":"Loading the map");L=await loadLeaflet()}catch(x){mapMsg("The map could not be loaded. Check your connection and open Map again. Your flights are still listed here.");return}
   mapMsg("");
@@ -1825,15 +2065,12 @@ async function renderMap(){
   }
   lmap.invalidateSize();
   lroutes.clearLayers();lsel.clearLayers();
-  /* every route once, thicker when flown more often; airfields sized by movements */
-  const pairs={},moves={};
-  shown.forEach(e=>{const g=geo.get(e.id);if(!g)return;const k=[g.a.icao,g.b.icao].sort().join("-");(pairs[k]=pairs[k]||{g,n:0}).n++;[g.a,g.b].forEach(a=>{moves[a.icao]=(moves[a.icao]||0)+1})});
   const dim=!!sel;
   Object.values(pairs).forEach(({g,n})=>{
     if(g.local)L.circle([g.a.lat,g.a.lon],{radius:9000,color:"#d9bd78",weight:1.2,opacity:dim?.25:.55,fill:false,dashArray:"4 6",interactive:false}).addTo(lroutes);
     else L.polyline([[g.a.lat,g.a.lon],[g.b.lat,g.b.lon]],{color:"#d9bd78",weight:Math.min(6,1.5+Math.log2(n)),opacity:dim?.25:.75,interactive:false}).addTo(lroutes);
   });
-  Object.entries(moves).forEach(([icao,n])=>{const a=airports.by[icao];L.circleMarker([a.lat,a.lon],{radius:Math.min(13,4+Math.sqrt(n)),color:"#f0d79a",weight:1.5,fillColor:"#d9bd78",fillOpacity:.85}).bindTooltip(`<b>${esc(icao)}</b> ${esc(a.name)}<br>${n} movement${n===1?"":"s"}`,{className:"ap",direction:"top"}).on("click",()=>{mapAirport=icao;mapFlight=null;renderMap()}).addTo(lroutes)});
+  Object.entries(moves).forEach(([icao,n])=>{const a=airports.by[icao],k=apKind(a),col=k.ctl?"#8fa8ff":"#62d6a2";L.circleMarker([a.lat,a.lon],{radius:Math.min(13,4+Math.sqrt(n)),color:k.intl?"#f0d79a":col,weight:k.intl?3:1.5,fillColor:col,fillOpacity:.85}).bindTooltip(`<b>${esc(icao)}</b> ${esc(a.name)}<br>${esc(apTags(a).map(t=>t[1]).join(" · "))}<br>${n} movement${n===1?"":"s"}`,{className:"ap",direction:"top"}).on("click",()=>{mapAirport=icao;mapFlight=null;renderMap()}).addTo(lroutes)});
   if(sg){
     const A=[sg.a.lat,sg.a.lon],B=[sg.b.lat,sg.b.lon];
     if(sg.local){L.circle(A,{radius:9000,color:"#62d6a2",weight:2.5,fill:false,className:"routeSel"}).addTo(lsel);lmap.setView(A,10)}
@@ -1848,6 +2085,142 @@ async function renderMap(){
   else{const pts=Object.keys(moves).map(i=>[airports.by[i].lat,airports.by[i].lon]);if(pts.length>1)lmap.fitBounds(pts,{padding:[50,50],maxZoom:10});else if(pts.length)lmap.setView(pts[0],9)}
   const pressed=$("mapList").querySelector('[aria-pressed="true"]');if(pressed)pressed.scrollIntoView({block:"nearest"});
 }
+
+
+/* ---------- globe: orthographic projection, rhumb-line routes ---------- */
+const GLIBS=[["https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js","sha384-VpKMdU+TlpggHFip46tJ/xkFUs8NFBwLqUMo3+3uiu411lU6eUQYsHVU+JFpA5ja"],["https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js","sha384-VNiKRUXp0MmglFfqDwkfuk+Y78C3WTJShdKSaFwOacLR3UmamxHIJLBTD3BadIXD"],["https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js","sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67"]];
+const GWORLD=["https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json","sha384-Aw4s9pX1PTPntIYkZ/qV9IYiF5Gv8eTl6Dd/TT56zfO1Wwd+owFwYUuuXNUMrWkc"];
+let globeP=null;
+const G={rot:[-19.5,-47.5],scale:0,land:null,borders:null,pairs:{},moves:{},sel:null,sg:null,fitted:"",anim:0,pts:[]};
+function mapMode(){try{return localStorage.getItem("logbook-map")==="flat"?"flat":"globe"}catch(e){return"globe"}}
+function loadScript(src,sri){return new Promise((ok,fail)=>{const s=document.createElement("script");s.src=src;s.integrity=sri;s.crossOrigin="anonymous";s.onload=ok;s.onerror=()=>fail(new Error("load"));document.head.append(s)})}
+function loadGlobe(){
+  if(!globeP)globeP=(async()=>{
+    for(const[u,h]of GLIBS)if(!(u.includes("d3-array")?window.d3&&window.d3.bisect:u.includes("d3-geo")?window.d3&&window.d3.geoOrthographic:window.topojson))await loadScript(u,h);
+    const w=await fetch(GWORLD[0],{integrity:GWORLD[1]}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+    G.land=topojson.feature(w,w.objects.countries);G.borders=topojson.mesh(w,w.objects.countries,(a,b)=>a!==b);
+  })().catch(e=>{globeP=null;throw e});
+  return globeP;
+}
+function globeSize(){const c=$("globeCv"),r=c.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(r.width*dpr)||c.height!==Math.round(r.height*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}return{w:r.width,h:r.height,dpr}}
+function globeFit(points,animate){
+  const{w,h}=globeSize();if(!w)return;
+  let to;
+  if(!points.length){to={rot:[-19.5,-47.5],scale:Math.min(w,h)*0.44}}
+  else{
+    const R=Math.PI/180;let x=0,y=0,z=0;
+    points.forEach(([lo,la])=>{x+=Math.cos(la*R)*Math.cos(lo*R);y+=Math.cos(la*R)*Math.sin(lo*R);z+=Math.sin(la*R)});
+    const lon=Math.atan2(y,x)/R,lat=Math.atan2(z,Math.hypot(x,y))/R;
+    const far=Math.max(...points.map(p=>d3.geoDistance(p,[lon,lat])),0.004);
+    const sc=far>1.3?Math.min(w,h)*0.44:Math.min(Math.min(w,h)*0.40/Math.sin(Math.min(far,1.3)),Math.min(w,h)*600);
+    to={rot:[-lon,-lat],scale:Math.max(sc,Math.min(w,h)*0.44)};
+  }
+  if(!animate||!G.scale){G.rot=to.rot;G.scale=to.scale;globeDraw();return}
+  const from={rot:G.rot.slice(),scale:G.scale},ip=d3.geoInterpolate([-from.rot[0],-from.rot[1]],[-to.rot[0],-to.rot[1]]),t0=performance.now(),id=++G.anim;
+  const step=now=>{if(id!==G.anim)return;const t=Math.min(1,(now-t0)/750),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,c=ip(e);G.rot=[-c[0],-c[1]];G.scale=Math.exp(Math.log(from.scale)+(Math.log(to.scale)-Math.log(from.scale))*e);globeDraw();if(t<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function globeProj(){const{w,h}=globeSize();return d3.geoOrthographic().rotate(G.rot).scale(G.scale).translate([w/2,h/2]).clipAngle(90).precision(0.2)}
+function globeDraw(){
+  const c=$("globeCv");if(!window.d3||!G.land||$("mapGlobe").hidden)return;
+  const{w,h,dpr}=globeSize(),ctx=c.getContext("2d"),P=globeProj(),path=d3.geoPath(P,ctx),r=G.scale;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  /* atmosphere and ocean */
+  const glow=ctx.createRadialGradient(w/2,h/2,r*0.92,w/2,h/2,r*1.12);glow.addColorStop(0,"#5b8cff55");glow.addColorStop(1,"#5b8cff00");
+  if(r<Math.max(w,h)*1.5){ctx.fillStyle=glow;ctx.beginPath();ctx.arc(w/2,h/2,r*1.12,0,7);ctx.fill()}
+  const sea=ctx.createRadialGradient(w/2-r*.35,h/2-r*.4,r*.1,w/2,h/2,r);sea.addColorStop(0,"#1c4f8f");sea.addColorStop(1,"#081a3d");
+  ctx.beginPath();path({type:"Sphere"});ctx.fillStyle=sea;ctx.fill();
+  ctx.beginPath();path(d3.geoGraticule10());ctx.strokeStyle="#ffffff12";ctx.lineWidth=.7;ctx.stroke();
+  ctx.beginPath();path(G.land);ctx.fillStyle="#2b3f36";ctx.fill();
+  ctx.beginPath();path(G.borders);ctx.strokeStyle="#ffffff30";ctx.lineWidth=.6;ctx.stroke();
+  /* routes */
+  const dim=!!G.sel;
+  Object.values(G.pairs).forEach(({g,n})=>{
+    ctx.beginPath();
+    if(g.local)path(d3.geoCircle().center([g.a.lon,g.a.lat]).radius(0.08)());else path({type:"LineString",coordinates:rhumbPts(g.a,g.b)});
+    ctx.strokeStyle=dim?"#d9bd7840":"#d9bd78d0";ctx.lineWidth=g.local?1:Math.min(5,1.3+Math.log2(n));ctx.setLineDash(g.local?[3,4]:[]);ctx.stroke();ctx.setLineDash([]);
+  });
+  /* airfields */
+  const ctr=[-G.rot[0],-G.rot[1]];G.pts=[];
+  const top=Object.entries(G.moves).sort((a,b)=>b[1]-a[1]).slice(0,14).map(x=>x[0]);
+  Object.entries(G.moves).forEach(([icao,n])=>{
+    const a=airports.by[icao];if(!a||d3.geoDistance([a.lon,a.lat],ctr)>Math.PI/2-0.01)return;
+    const[x,y]=P([a.lon,a.lat]),k=apKind(a),col=k.ctl?"#8fa8ff":"#62d6a2",rad=Math.min(9,3+Math.sqrt(n)*.8);
+    ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=k.intl?2.6:1.2;ctx.strokeStyle=k.intl?"#f0d79a":"#0b1430";ctx.stroke();
+    G.pts.push({x,y,a,n});
+    if(r>Math.min(w,h)*3&&top.includes(icao)){ctx.font="600 11px "+getComputedStyle(document.body).getPropertyValue("--mono");ctx.fillStyle="#e7eaf7";ctx.strokeStyle="#0b1430";ctx.lineWidth=3;ctx.strokeText(icao,x+rad+3,y+4);ctx.fillText(icao,x+rad+3,y+4)}
+  });
+  /* the chosen flight */
+  if(G.sg){
+    const g=G.sg;ctx.beginPath();
+    if(g.local)path(d3.geoCircle().center([g.a.lon,g.a.lat]).radius(0.08)());else path({type:"LineString",coordinates:rhumbPts(g.a,g.b)});
+    ctx.strokeStyle="#62d6a2";ctx.lineWidth=4;ctx.stroke();
+    if(!g.local){
+      const pts=rhumbPts(g.a,g.b),m=pts[Math.floor(pts.length/2)],m2=pts[Math.min(pts.length-1,Math.floor(pts.length/2)+1)];
+      if(d3.geoDistance(m,ctr)<Math.PI/2){const[x,y]=P(m),[x2,y2]=P(m2),ang=Math.atan2(y2-y,x2-x);ctx.save();ctx.translate(x,y);ctx.rotate(ang+Math.PI/2);ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(3,-3);ctx.lineTo(11,2);ctx.lineTo(3,2);ctx.lineTo(2,8);ctx.lineTo(5,11);ctx.lineTo(-5,11);ctx.lineTo(-2,8);ctx.lineTo(-3,2);ctx.lineTo(-11,2);ctx.lineTo(-3,-3);ctx.closePath();ctx.fill();ctx.restore()}
+    }
+    [g.a,g.b].forEach(a=>{if(d3.geoDistance([a.lon,a.lat],ctr)>Math.PI/2)return;const[x,y]=P([a.lon,a.lat]);ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fillStyle="#62d6a2";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.font="700 12px "+getComputedStyle(document.body).getPropertyValue("--mono");ctx.fillStyle="#fff";ctx.strokeStyle="#0b1430";ctx.lineWidth=3;ctx.strokeText(a.icao,x+9,y-8);ctx.fillText(a.icao,x+9,y-8)});
+  }
+}
+async function globeShow(pairs,moves,sel,sg){
+  G.pairs=pairs;G.moves=moves;G.sel=sel;G.sg=sg;
+  try{if(!G.land)mapMsg("Loading the globe");await loadGlobe();mapMsg("")}
+  catch(x){mapMsg("The globe could not be loaded. Check your connection, or choose Flat map. Your flights are still listed here.");return}
+  const key=(sg?"f"+sel.id:mapAirport?"a"+mapAirport:"all")+"|"+Object.keys(moves).sort().join(",");
+  if(key!==G.fitted){
+    G.fitted=key;
+    let pts;
+    if(sg)pts=sg.local?[[sg.a.lon,sg.a.lat],[sg.a.lon+.25,sg.a.lat]]:[[sg.a.lon,sg.a.lat],[sg.b.lon,sg.b.lat]];
+    else if(mapAirport&&findAirport(airports,mapAirport)){const a=findAirport(airports,mapAirport);pts=[[a.lon,a.lat],[a.lon+.6,a.lat+.3],[a.lon-.6,a.lat-.3]];mapAirport=null}
+    else pts=Object.keys(moves).map(i=>[airports.by[i].lon,airports.by[i].lat]);
+    globeFit(pts,!!G.scale);
+  }else globeDraw();
+}
+(function globeInput(){
+  const el=$("mapGlobe"),tip=$("globeTip"),ptrs=new Map();let drag=null,pinch=null,moved=false;
+  const rotBy=(dx,dy)=>{const k=180/Math.PI/G.scale;G.rot=[G.rot[0]+dx*k,Math.max(-89,Math.min(89,G.rot[1]-dy*k))]};
+  const zoom=f=>{const{w,h}=globeSize();G.scale=Math.max(Math.min(w,h)*0.3,Math.min(Math.min(w,h)*900,G.scale*f));G.anim++;globeDraw()};
+  el.addEventListener("pointerdown",e=>{if(e.target.closest(".gctl"))return;el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=false;G.anim++;
+    if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:G.scale};drag=null}else drag=[e.clientX,e.clientY]});
+  el.addEventListener("pointermove",e=>{
+    if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);G.scale=pinch.s*d/pinch.d;moved=true;globeDraw();return}
+    if(drag){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.abs(dx)+Math.abs(dy)>2)moved=true;rotBy(dx,dy);drag=[e.clientX,e.clientY];globeDraw();tip.hidden=true;return}
+    const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,hit=G.pts.find(p=>Math.hypot(p.x-x,p.y-y)<10);
+    if(hit){tip.innerHTML=`<b>${esc(hit.a.icao)}</b> ${esc(hit.a.name)}<br>${esc(apTags(hit.a).map(t=>t[1]).join(" · "))}<br>${hit.n} movement${hit.n===1?"":"s"}`;tip.style.left=hit.x+"px";tip.style.top=hit.y+"px";tip.hidden=false}else tip.hidden=true;
+  });
+  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)drag=null;
+    if(!moved&&e.type==="pointerup"){const r=el.getBoundingClientRect(),hit=G.pts.find(p=>Math.hypot(p.x-(e.clientX-r.left),p.y-(e.clientY-r.top))<10);if(hit){mapAirport=hit.a.icao;mapFlight=null;G.fitted="";renderMap()}}};
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("pointerleave",()=>{tip.hidden=true});
+  el.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*0.0018))},{passive:false});
+  el.querySelector(".gctl").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;if(b.dataset.g==="in")zoom(1.6);else if(b.dataset.g==="out")zoom(1/1.6);else{G.fitted="";renderMap()}});
+  new ResizeObserver(()=>globeDraw()).observe(el);
+  document.querySelectorAll(".mapmode button").forEach(b=>b.addEventListener("click",()=>{try{localStorage.setItem("logbook-map",b.dataset.mode)}catch(e){}G.fitted="";renderMap()}));
+})();
+/* controlled or not: the user's own choice first, then a tower frequency in OurAirports */
+function apKind(a){const o=(profile.apCtl||{})[a.icao];return{ctl:o!=null?!!o:!!(a.fl&1),edited:o!=null,intl:!!(a.fl&8)||a.type==="L",air:!!(a.fl&2),afis:!!(a.fl&4),grass:!!(a.fl&16)}}
+function apTags(a){const k=apKind(a),t=[];t.push(k.ctl?["twr","Controlled"]:["unc",k.afis?"Uncontrolled (AFIS)":"Uncontrolled"]);if(k.intl)t.push(["intl","International"]);if(k.air)t.push(["air","Airline service"]);if(k.grass)t.push(["grs","Grass"]);return t}
+function renderApTypes(shown,geo){
+  const mv={};shown.forEach(e=>{const g=geo.get(e.id);if(!g)return;[g.a,g.b].forEach(a=>{mv[a.icao]=(mv[a.icao]||0)+1})});
+  const list=Object.keys(mv).map(i=>airports.by[i]).sort((a,b)=>mv[b.icao]-mv[a.icao]);
+  const n=f=>list.filter(f).length,K=a=>apKind(a);
+  const cc=new Set(list.map(a=>a.cc));
+  $("mapTypes").innerHTML=`<div><span>Controlled</span><b>${n(a=>K(a).ctl)}</b></div><div><span>Uncontrolled</span><b>${n(a=>!K(a).ctl)}</b></div><div><span>International</span><b>${n(a=>K(a).intl)}</b></div><div><span>Airline airports</span><b>${n(a=>K(a).air)}</b></div><div><span>Grass airfields</span><b>${n(a=>K(a).grass)}</b></div><div><span>Countries</span><b>${cc.size}</b></div>`;
+  $("mapAps").innerHTML=list.map(a=>{const k=K(a);return`<div class="ap"><b>${esc(a.icao)}</b><span class="nm" title="${esc(a.name)}">${esc(a.name)}</span><button type="button" class="ctl${k.edited?" edited":""}" data-ctl="${esc(a.icao)}" title="Change whether ${esc(a.icao)} counts as controlled${k.edited?" (you changed it)":""}">${k.ctl?"Controlled":"Uncontrolled"}</button><span class="tags">${apTags(a).slice(1).map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}<span class="tag">${esc(a.cc)}</span><span class="tag">${mv[a.icao]} movement${mv[a.icao]===1?"":"s"}</span></span></div>`}).join("")||`<p class="sub">No airfields yet.</p>`;
+  const det=list.some(a=>a.det);
+  $("mapTypesNote").textContent=det||!list.length?"Controlled means the airfield has a control tower frequency in OurAirports; AFIS fields count as uncontrolled. International: \"International\" in the name or a large airport. If an airfield is wrong, press its Controlled or Uncontrolled button to change it; your choice is saved with your pilot details.":"Airport details (tower, airline service, runways) are not in the airport list yet, so every airfield shows as uncontrolled until the airport data is updated.";
+}
+$("mapAps").addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-ctl]");if(!b||!ready)return;
+  const a=airports.by[b.dataset.ctl];if(!a)return;
+  const data=!!(a.fl&1),now=!apKind(a).ctl,ov=Object.assign({},profile.apCtl||{});
+  if(now===data)delete ov[a.icao];else ov[a.icao]=now?1:0;
+  const p=Object.assign({},profile,{apCtl:ov});
+  b.disabled=true;
+  try{await serial(()=>col.doc("profile").set(p));profile=p;logChange("profile",a.icao+" set to "+(now?"controlled":"uncontrolled"));renderMap()}
+  catch(x){notice("The change could not be saved. Check your connection and try again.")}
+  finally{b.disabled=false}
+});
 $("mapList").addEventListener("click",ev=>{const b=ev.target.closest("button[data-id]");if(!b)return;mapFlight=mapFlight===b.dataset.id?null:b.dataset.id;renderMap()});
 $("mapDetail").addEventListener("click",ev=>{if(ev.target.id==="mapAll"){mapFlight=null;renderMap()}});
 $("mapYear").addEventListener("change",()=>{mapYear=$("mapYear").value;mapFlight=null;renderMap()});
@@ -2119,6 +2492,160 @@ async function start(){
   },err=>{clearTimeout(timer);setReady(false);offline(explain(err))});
 }
 start();
+
+/* ---------- airport weather panels (METAR and TAF) ---------- */
+const WX={icao:"",m:null,t:null,err:"",busy:false,at:0,rules:{}};
+const wxStore={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const WX_SRC="https://api.met.no/weatherapi/tafmetar/1.0/";
+function wxHome(){const n={};entries.filter(e=>e.t==="f").forEach(e=>[e.dep,e.arr].forEach(p=>{p=String(p||"").trim().toUpperCase();if(/^[A-Z0-9]{4}$/.test(p))n[p]=(n[p]||0)+1}));return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||""}
+function wxRecent(){return wxStore.get("wx-recent",[]).filter(x=>/^[A-Z0-9]{4}$/.test(x)).slice(0,6)}
+const wxText=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.text():"").catch(()=>"");
+async function wxLoad(icao,quiet){
+  icao=String(icao||"").trim().toUpperCase();
+  if(!/^[A-Z0-9]{4}$/.test(icao)){if(airports){const hit=airportSearch(airports,icao,[])[0];if(hit&&icao.length>2){return wxLoad(hit.icao,quiet)}}WX.err="Type a four-letter ICAO code, for example LHDC.";wxRender();return}
+  if(WX.icao!==icao){WX.m=WX.t=null}
+  WX.icao=icao;WX.busy=!quiet;WX.err="";wxRender();
+  if(!airports)loadAirports().then(()=>wxRender()).catch(()=>{});
+  const now=Date.now();
+  const [nm,nt,vm]=await Promise.all([wxText(WX_SRC+"metar.txt?icao="+icao),wxText(WX_SRC+"taf.txt?icao="+icao),wxText("https://metar.vatsim.net/"+icao)]);
+  if(WX.icao!==icao)return;
+  const a=parseMetar(lastReport(nm),now),b=parseMetar(vm.trim(),now);
+  WX.m=a&&b?(b.time>a.time?b:a):a||b;
+  WX.t=parseTaf(lastReport(nt),now);
+  WX.busy=false;WX.at=now;
+  if(WX.m)WX.rules[icao]=WX.m.rule;
+  WX.err=!WX.m&&!WX.t?(nm||nt||vm?"No current METAR or TAF for "+icao+".":"The weather could not be loaded. Check your connection and try again."):"";
+  if(WX.m||WX.t){const r=[icao,...wxRecent().filter(x=>x!==icao)].slice(0,6);wxStore.set("wx-recent",r);wxStore.set("wx-icao",icao)}
+  wxRender();wxRuleChips();
+}
+/* the flight rules of the recent airports, from one request */
+let wxChipsAt=0;
+async function wxRuleChips(force){
+  const list=wxRecent();if(!list.length||(!force&&Date.now()-wxChipsAt<5*60e3))return;
+  wxChipsAt=Date.now();
+  const txt=await wxText("https://metar.vatsim.net/"+list.join(","));
+  txt.split("\n").forEach(l=>{const m=parseMetar(l.trim());if(m)WX.rules[m.icao]=m.rule});
+  wxRender();
+}
+const wxUTC=ms=>{const d=new Date(ms);return two(d.getUTCHours())+":"+two(d.getUTCMinutes())+" UTC"};
+const wxLocal=ms=>new Date(ms).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const wxDH=ms=>{const d=new Date(ms);return two(d.getUTCDate())+" "+two(d.getUTCHours())+"Z"};
+function wxAgo(ms){const m=Math.round((Date.now()-ms)/6e4);return m<1?"just now":m<60?m+" min ago":Math.floor(m/60)+" h "+(m%60)+" min ago"}
+function wxBadge(rule,big){const r=WX_RULES[rule];return r?`<span class="wxrule${big?" big":""}" style="--rc:${r.c}" title="${esc(r.d)}">${r.t}</span>`:`<span class="wxrule${big?" big":""}" style="--rc:#5d6785" title="Not enough information for a category">–</span>`}
+function wxVis(v){return v==null?"–":v>=10000?"10 km or more":v>=5000?(v/1000).toFixed(0)+" km":v.toLocaleString("en")+" m"}
+function wxWind(w){if(!w)return"–";if(!w.spd&&w.dir!=null&&!w.gust)return"Calm";return(w.dir==null?"Variable":String(w.dir).padStart(3,"0")+"°")+" "+w.spd+" kt"+(w.gust?", gusts "+w.gust+" kt":"")+(w.from!=null?", varying "+String(w.from).padStart(3,"0")+"–"+String(w.to).padStart(3,"0")+"°":"")}
+function wxClouds(c){if(c.cavok)return"CAVOK: no cloud below 5,000 ft";if(c.vv!=null)return"Sky obscured, vertical visibility "+c.vv.toLocaleString("en")+" ft";if(!c.clouds.length)return c.nsc?"No significant cloud":"–";return c.clouds.map(x=>WX_COV[x.cov]+" "+(x.h==null?"(height unknown)":x.h.toLocaleString("en")+" ft")+(x.type==="CB"?" cumulonimbus":x.type==="TCU"?" towering cumulus":"")).join(", ")}
+/* wind dial with the airport's runways: true headings, numbered at each threshold; the arrow shows where the wind comes from */
+function wxDial(w,rw,best){
+  const S=240,C=120,R=104,cos=d=>Math.cos(d*Math.PI/180),sin=d=>Math.sin(d*Math.PI/180);
+  const rot=(x,y,d)=>[C+x*cos(d)-y*sin(d),C+x*sin(d)+y*cos(d)];
+  let s=`<svg viewBox="0 0 ${S} ${S}" class="wxdial" role="img" aria-label="Wind ${esc(wxWind(w))}${rw?", runways "+esc(rw.replace(/:\d+/g,"")):""}"><circle cx="${C}" cy="${C}" r="${R}" fill="#ffffff07" stroke="#ffffff33" stroke-width="1.5"/>`;
+  for(let a=0;a<360;a+=10){const l=a%30?5:10,[x1,y1]=rot(0,-R,a),[x2,y2]=rot(0,-R+l,a);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff${a%30?"40":"90"}" stroke-width="${a%30?1:1.6}"/>`}
+  for(let a=0;a<360;a+=30){const[x,y]=rot(0,-R-9,a),t={0:"N",90:"E",180:"S",270:"W"}[a]||String(a/10).padStart(2,"0");s+=`<text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="${a%90?9:11}" font-weight="${a%90?400:700}" fill="${a%90?"#9fa9cf":"#e7eaf7"}">${t}</text>`}
+  /* variable sector */
+  if(w&&w.from!=null){const[x0,y0]=rot(0,-R,w.from),[x1,y1]=rot(0,-R,w.to),large=((w.to-w.from+360)%360)>180?1:0;s+=`<path d="M${C} ${C}L${x0} ${y0}A${R} ${R} 0 ${large} 1 ${x1} ${y1}Z" fill="#62d6a21f"/>`}
+  /* runways: ends come in pairs, "13L:132,31R:312" */
+  const ends=String(rw||"").split(",").filter(Boolean).map(x=>{const[id,h]=x.split(":");return{id,h:+h}});
+  const len=R*1.28,lab=[];
+  for(let i=0;i+1<ends.length;i+=2){
+    const a=ends[i],b=ends[i+1],sx=(a.id.match(/[LCR]$/)||[""])[0],off=sx==="L"?-15:sx==="R"?15:0,isBest=best&&(best===a.id||best===b.id);
+    s+=`<g transform="rotate(${a.h} ${C} ${C})"><rect x="${C+off-6.5}" y="${C-len/2}" width="13" height="${len}" rx="2" fill="${isBest?"#3fae7e":"#6b7390"}" stroke="#0b1430" stroke-width="1"/><line x1="${C+off}" y1="${C-len/2+7}" x2="${C+off}" y2="${C+len/2-7}" stroke="#fff" stroke-width="1.2" stroke-dasharray="5 4"/></g>`;
+    lab.push([rot(off,len/2+11,a.h),a.id,isBest&&best===a.id],[rot(off,-len/2-11,a.h),b.id,isBest&&best===b.id]);
+  }
+  lab.forEach(([[x,y],t,on])=>{s+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${on?"#8ff0c4":"#fff"}" stroke="#0b1430" stroke-width="3" paint-order="stroke" font-family="IBM Plex Mono,monospace">${esc(t)}</text>`});
+  /* wind */
+  if(!w)s+=`<text x="${C}" y="${C+4}" text-anchor="middle" font-size="12" fill="#9fa9cf">No wind data</text>`;
+  else if(w.dir==null||(!w.spd&&!w.gust)){s+=`<rect x="${C-34}" y="${C-13}" width="68" height="26" rx="8" fill="#0b1430" stroke="#ffffff40"/><text x="${C}" y="${C+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${w.spd?"VRB "+w.spd+" kt":"CALM"}</text>`}
+  else{
+    const[tx,ty]=rot(0,-R+20,w.dir),[hx,hy]=rot(0,-24,w.dir),[ax,ay]=rot(0,-14,w.dir),[l1x,l1y]=rot(-9,-30,w.dir),[l2x,l2y]=rot(9,-30,w.dir);
+    s+=`<line x1="${tx}" y1="${ty}" x2="${hx}" y2="${hy}" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/><path d="M${ax} ${ay}L${l1x} ${l1y}L${l2x} ${l2y}Z" fill="#ffd166"/>`;
+    s+=`<circle cx="${tx}" cy="${ty}" r="17" fill="#0b1430" stroke="#ffd166" stroke-width="2"/><text x="${tx}" y="${ty+2}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="IBM Plex Mono,monospace">${w.spd}</text><text x="${tx}" y="${ty+11}" text-anchor="middle" font-size="7" fill="#ffd166">${w.gust?"G"+w.gust:"KT"}</text>`;
+  }
+  return s+"</svg>";
+}
+function wxCloudChart(c){
+  const top=Math.max(5000,...c.clouds.map(x=>(x.h||0)+1000)),H=104,W=220,y=h=>H-10-(h/top)*(H-20);
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="wxclouds" role="img" aria-label="${esc(wxClouds(c))}">`;
+  for(let h=0;h<=top;h+=top>8000?2000:1000){s+=`<line x1="30" x2="${W}" y1="${y(h)}" y2="${y(h)}" stroke="#ffffff14"/><text x="26" y="${y(h)+3}" font-size="8" fill="#9fa9cf" text-anchor="end">${h?h/1000+"k":"0"}</text>`}
+  s+=`<rect x="30" y="${y(0)}" width="${W-30}" height="3" fill="#7a5326"/>`;
+  const width={FEW:.25,SCT:.5,BKN:.8,OVC:1};
+  c.clouds.forEach(x=>{if(x.h==null)return;const w=(W-90)*width[x.cov],cy=y(x.h),lab=x.cov+(x.type?" "+x.type:"")+" "+x.h;s+=`<rect x="33" y="${cy-4}" width="${w}" height="8" rx="4" fill="${x.type==="CB"?"#f0bd55":"#dfe6ff"}" opacity=".9"/><text x="${38+w}" y="${cy+3}" font-size="8" fill="#e7eaf7">${lab}</text>`});
+  if(c.vv!=null)s+=`<rect x="30" y="${y(c.vv)}" width="${W-30}" height="${y(0)-y(c.vv)}" fill="#9fa9cf55"/><text x="${W/2+15}" y="${y(c.vv)-3}" font-size="8" fill="#e7eaf7" text-anchor="middle">VV ${c.vv}</text>`;
+  if(c.cavok||(!c.clouds.length&&c.vv==null))s+=`<text x="${W/2+15}" y="${H/2}" font-size="10" fill="#9fa9cf" text-anchor="middle">${c.cavok?"CAVOK":"No cloud"}</text>`;
+  return s+"</svg>";
+}
+function metarHtml(){
+  if(WX.busy&&!WX.m)return`<p class="sub">Loading the weather for ${esc(WX.icao)}…</p>`;
+  if(WX.err&&!WX.m)return`<p class="sub wxerr">${esc(WX.err)}</p>`;
+  if(!WX.icao)return`<p class="sub">Type an airport's ICAO code, name or town above to see its latest METAR and TAF.</p>`;
+  const m=WX.m,a=airports&&findAirport(airports,WX.icao);
+  let h=(WX.err?`<p class="sub wxerr">${esc(WX.err)}</p>`:"")+`<div class="wxhead"><div class="wxap"><b>${esc(WX.icao)}</b><span>${esc(a?a.name+(a.city&&!a.name.includes(a.city)?", "+a.city:""):"")}</span></div>${m?wxBadge(m.rule,true):""}</div>`;
+  if(!m)return h+`<p class="sub">No METAR from ${esc(WX.icao)} in the last few hours. Many small airfields do not report; try the nearest large airport.</p>`;
+  const c=m.cond,old=Date.now()-m.time>90*6e4;
+  h+=`<p class="wxobs${old?" old":""}">Observed ${wxUTC(m.time)} <span class="sub">· ${wxLocal(m.time)} local · ${wxAgo(m.time)}${old?" · not current":""}</span></p>`;
+  const rw=a&&a.rw?runwayWinds(a.rw,c.wind):[],best=rw.length&&rw[0].head>=0?rw[0].id:null;
+  h+=`<div class="wxwindbox">${wxDial(c.wind,a&&a.rw,best)}<div class="wxwind"><p class="k">Wind</p><p class="v big">${esc(wxWind(c.wind))}</p>${c.wind?`<p class="sub">Beaufort ${beaufort(c.wind.spd)}${best?" · best runway "+esc(best):""}</p>`:""}`;
+  if(rw.length)h+=`<table class="wxrw"><thead><tr><th>Runway</th><th>Headwind</th><th>Crosswind</th></tr></thead><tbody>${rw.map(r=>`<tr class="${r.id===best?"best":""}"><td>${esc(r.id)}</td><td>${r.head>=0?r.head+" kt":"tail "+(-r.head)+" kt"}</td><td>${Math.abs(r.cross)} kt${r.cross>0?" from the right":r.cross<0?" from the left":""}${r.gustCross?` <span class="sub">(gusts ${Math.abs(r.gustCross)})</span>`:""}</td></tr>`).join("")}</tbody></table>`;
+  else if(a&&!a.rw)h+=`<p class="sub">Runways for ${esc(WX.icao)} are not in the airport list.</p>`;
+  else if(c.wind&&c.wind.dir==null)h+=`<p class="sub">Variable wind: no runway components.</p>`;
+  h+=`<p class="sub">Yellow arrow: where the wind comes from. Runways at their true headings; the METAR wind is true too.</p></div></div>`;
+  const ceil=wxCeiling(c),rh=c.temp!=null&&c.dew!=null?Math.round(100*Math.exp(17.625*c.dew/(243.04+c.dew))/Math.exp(17.625*c.temp/(243.04+c.temp))):null;
+  let da="";if(a&&a.elev!=null&&c.qnh&&c.temp!=null){const pa=a.elev+(1013-c.qnh)*27,isa=15-2*a.elev/1000;da=Math.round((pa+120*(c.temp-isa))/10)*10}
+  h+=`<div class="wxgrid"><div><p class="k">Visibility</p><p class="v">${wxVis(c.vis)}</p></div><div><p class="k">Ceiling</p><p class="v">${ceil==null?"None":ceil.toLocaleString("en")+" ft"}</p></div><div><p class="k">QNH</p><p class="v">${c.qnh?c.qnh+" hPa":"–"}</p>${c.qnh?`<p class="sub">${(c.qnh/33.8639).toFixed(2)} inHg</p>`:""}</div>
+<div><p class="k">Temp</p><p class="v">${c.temp==null?"–":c.temp+" °C"}</p></div><div><p class="k">Dew point</p><p class="v">${c.dew==null?"–":c.dew+" °C"}</p>${rh!=null?`<p class="sub">Spread ${c.temp-c.dew}° · humidity ${rh}%</p>`:""}</div><div><p class="k">Density alt.</p><p class="v">${da!==""?da.toLocaleString("en")+" ft":"–"}</p>${a&&a.elev!=null?`<p class="sub">Elevation ${a.elev.toLocaleString("en")} ft</p>`:""}</div></div>`;
+  h+=`<div class="wxrow cl"><div style="min-width:0"><p class="k">Clouds</p><p class="v sm">${esc(wxClouds(c))}</p>${c.wx.length?`<p class="k" style="margin-top:8px">Weather</p><p class="v sm">${esc(c.wx.map(wxPhen).join(", "))}</p>`:""}</div>${wxCloudChart(c)}</div>`;
+  if(a){const st=sunTimes(a.lat,a.lon,Date.now());if(st.rise)h+=`<div class="wxgrid"><div><p class="k">Sunrise</p><p class="v sm">${wxUTC(st.rise)}</p></div><div><p class="k">Sunset</p><p class="v sm">${wxUTC(st.set)}</p></div><div><p class="k">Night from</p><p class="v sm">${st.dusk?wxUTC(st.dusk):"–"}</p></div></div><p class="sub">Night is from the end of evening civil twilight (sun 6° below the horizon).</p>`}
+  if(m.trend)h+=`<p class="k" style="margin-top:10px">Trend</p><p class="v sm">${m.trend==="NOSIG"?"No significant change expected (NOSIG)":esc(m.trend)}</p>`;
+  h+=`<p class="k" style="margin-top:10px">METAR</p><code class="wxraw">${esc(m.raw)}</code>`;
+  return h;
+}
+function tafHtml(){
+  if(!WX.icao)return`<p class="sub">The forecast shows here.</p>`;
+  if(WX.busy&&!WX.t)return`<p class="sub">Loading…</p>`;
+  const t=WX.t;
+  if(!t)return`<p class="sub">No TAF for ${esc(WX.icao)}. Smaller airfields often have none; check the nearest large airport.</p>`;
+  const hrs=tafHours(t),now=Date.now(),cur=hrs.find(x=>x.t<=now&&x.t+36e5>now),order=["VFR","MVFR","IFR","LIFR"];
+  const next=hrs.filter(x=>x.t>=now-36e5&&x.t<now+12*36e5),worst=next.reduce((w,x)=>{const r=[x.rule,...x.temp.map(y=>y.rule)].filter(Boolean).sort((p,q)=>order.indexOf(q)-order.indexOf(p))[0];return order.indexOf(r)>order.indexOf(w)?r:w},cur?cur.rule:"VFR");
+  let h=`<div class="wxtop">${wxBadge(cur?cur.rule:null,true)}<div><p class="wxobs">${cur?"Forecast now":"Outside the TAF period"}</p><p class="sub" style="margin:0">Worst in the next 12 h: ${wxBadge(worst)}</p></div></div>`;
+  h+=`<p class="sub">Issued ${wxUTC(t.issued)} · valid ${wxDH(t.from)} to ${wxDH(t.to)}</p>`;
+  /* timeline */
+  const n=hrs.length||1,W=300,X=i=>4+i*(W-8)/n,bw=(W-8)/n;
+  let s=`<svg viewBox="0 0 ${W} 74" class="wxtl" role="img" aria-label="TAF timeline">`;
+  hrs.forEach((x,i)=>{const c=(WX_RULES[x.rule]||{c:"#5d6785"}).c;s+=`<rect x="${X(i)}" y="34" width="${bw+.4}" height="16" fill="${c}"${x.becoming?' opacity=".65"':""}><title>${wxDH(x.t)}: ${x.rule||"–"}${x.becoming?" (changing)":""}</title></rect>`;
+    x.temp.forEach((y,k)=>{const cc=(WX_RULES[y.rule]||{c:"#5d6785"}).c;s+=`<rect x="${X(i)}" y="${22-k*9}" width="${bw+.4}" height="8" fill="${cc}" opacity="${y.kind.startsWith("PROB")?.55:.9}"><title>${wxDH(x.t)}: ${y.kind}${y.prob?" "+y.prob+"%":""} ${y.rule||""}</title></rect>`})});
+  hrs.forEach((x,i)=>{const hh=new Date(x.t).getUTCHours();if(hh%6===0)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="30" y2="54" stroke="#0b1430" stroke-width="1"/><text x="${X(i)+2}" y="64" font-size="9" fill="#9fa9cf">${two(hh)}Z</text>`});
+  if(now>t.from&&now<t.to){const nx=4+(now-t.from)/(t.to-t.from)*(W-8);s+=`<line x1="${nx}" x2="${nx}" y1="8" y2="56" stroke="#fff" stroke-width="2"/><text x="${Math.max(12,Math.min(W-12,nx))}" y="72" font-size="9" fill="#fff" text-anchor="middle">now</text>`}
+  s+=`<text x="${W-4}" y="10" font-size="8" fill="#9fa9cf" text-anchor="end">TEMPO / PROB above</text></svg>`;
+  h+=s+`<div class="wxkey">${order.map(r=>wxBadge(r)).join("")}</div>`;
+  /* periods */
+  const cell=(label,time,c,rule,cls)=>`<div class="wxper ${cls||""}" style="--rc:${(WX_RULES[rule]||{c:"#5d6785"}).c}"><div class="ph"><b>${label}</b>${wxBadge(rule)}${time?`<span class="when">${time}</span>`:""}</div><p>${esc([c.wind?wxWind(c.wind):"",c.vis!=null?"visibility "+wxVis(c.vis):"",c.wx.length?c.wx.map(wxPhen).join(", "):c.nsw?"no significant weather":"",c.clouds.length||c.vv!=null||c.cavok||c.nsc?wxClouds(c):""].filter(Boolean).join(" · ")||"No change given")}</p></div>`;
+  h+=cell("From "+wxDH(t.from),"",t.base,wxRule(t.base));
+  t.groups.forEach(g=>{
+    const at=hrs.find(x=>x.t>=g.from)||hrs[hrs.length-1],rule=g.kind==="FM"?wxRule(g.cond):wxRule(wxMerge(at?at.c:t.base,g.cond));
+    const lab=g.kind==="FM"?"From":g.kind==="BECMG"?"Becoming":g.kind==="TEMPO"?"Temporarily":"Probability "+g.prob+"%"+(g.kind==="PROB TEMPO"?" temporarily":"");
+    h+=cell(lab,g.kind==="FM"?wxDH(g.from):wxDH(g.from)+" – "+wxDH(g.to),g.cond,rule,g.kind==="FM"||g.kind==="BECMG"?"":"tmp");
+  });
+  h+=`<p class="k" style="margin-top:10px">TAF</p><code class="wxraw">${esc(t.raw).replace(/ (FM\d{6}|BECMG|TEMPO|PROB\d{2})/g,"<br>$1").replace(/(PROB\d{2})<br>TEMPO/g,"$1 TEMPO")}</code>`;
+  return h;
+}
+function wxRender(){
+  const recent=wxRecent(),home=wxHome(),chips=[...new Set([home,...recent].filter(Boolean))].slice(0,6);
+  document.querySelectorAll(".wxchips").forEach(el=>{el.innerHTML=chips.map(i=>{const r=WX_RULES[WX.rules[i]];return`<button type="button" data-wx="${esc(i)}" class="${i===WX.icao?"on":""}" style="--rc:${r?r.c:"#5d6785"}" title="${r?r.t:"Flight rules not loaded yet"}${i===home?" · your most used airfield":""}"><i></i>${esc(i)}</button>`}).join("")});
+  document.querySelectorAll(".wxM").forEach(el=>el.innerHTML=metarHtml());
+  document.querySelectorAll(".wxT").forEach(el=>el.innerHTML=tafHtml());
+  document.querySelectorAll(".wxicao").forEach(el=>el.textContent=WX.icao);
+  document.querySelectorAll(".wxForm input").forEach(el=>{if(document.activeElement!==el)el.value=WX.icao});
+  document.querySelectorAll(".wxstat").forEach(el=>{el.textContent=!WX.icao?"":!navigator.onLine?"Offline"+(WX.at?": showing the weather loaded at "+wxLocal(WX.at)+". It updates as soon as the connection is back.":"."):WX.busy?"Updating…":WX.at?"Updated "+wxLocal(WX.at)+" local · updates by itself every 5 minutes":""});
+}
+document.addEventListener("submit",ev=>{const f=ev.target.closest(".wxForm");if(!f)return;ev.preventDefault();wxLoad(f.querySelector("input").value)});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-wx]");if(b)wxLoad(b.dataset.wx)});
+document.querySelectorAll(".wxForm input").forEach(inp=>combo(inp,apSource,it=>wxLoad(it.value)));
+/* updates by itself: every 5 minutes while online and the page is open, and at once when the connection comes back */
+function wxAuto(force){if(!WX.icao||!navigator.onLine||document.visibilityState!=="visible"||WX.busy)return;if(force||Date.now()-WX.at>5*6e4){wxLoad(WX.icao,true);wxRuleChips(true)}}
+setInterval(()=>wxAuto(),30e3);
+window.addEventListener("online",()=>{wxRender();wxAuto(true)});window.addEventListener("offline",wxRender);
+document.addEventListener("visibilitychange",()=>wxAuto());
+function wxStart(){if(WX.icao)return;const i=wxStore.get("wx-icao","")||wxHome();wxRender();if(i)wxLoad(i,true).then(()=>wxRuleChips(true))}
 })();
 </script>
 </body>
