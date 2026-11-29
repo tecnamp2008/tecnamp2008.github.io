@@ -2546,20 +2546,20 @@ function wxDial(w,rw,best){
   if(w&&w.from!=null){const[x0,y0]=rot(0,-R,w.from),[x1,y1]=rot(0,-R,w.to),large=((w.to-w.from+360)%360)>180?1:0;s+=`<path d="M${C} ${C}L${x0} ${y0}A${R} ${R} 0 ${large} 1 ${x1} ${y1}Z" fill="#62d6a21f"/>`}
   /* runways: ends come in pairs, "13L:132,31R:312" */
   const ends=String(rw||"").split(",").filter(Boolean).map(x=>{const[id,h]=x.split(":");return{id,h:+h}});
-  const len=R*1.28,lab=[];
+  const len=R*0.96,lab=[];
   for(let i=0;i+1<ends.length;i+=2){
     const a=ends[i],b=ends[i+1],sx=(a.id.match(/[LCR]$/)||[""])[0],off=sx==="L"?-15:sx==="R"?15:0,isBest=best&&(best===a.id||best===b.id);
     s+=`<g transform="rotate(${a.h} ${C} ${C})"><rect x="${C+off-6.5}" y="${C-len/2}" width="13" height="${len}" rx="2" fill="${isBest?"#3fae7e":"#6b7390"}" stroke="#0b1430" stroke-width="1"/><line x1="${C+off}" y1="${C-len/2+7}" x2="${C+off}" y2="${C+len/2-7}" stroke="#fff" stroke-width="1.2" stroke-dasharray="5 4"/></g>`;
-    lab.push([rot(off,len/2+11,a.h),a.id,isBest&&best===a.id],[rot(off,-len/2-11,a.h),b.id,isBest&&best===b.id]);
+    lab.push([rot(off,len/2+10,a.h),a.id,isBest&&best===a.id],[rot(off,-len/2-10,a.h),b.id,isBest&&best===b.id]);
   }
   lab.forEach(([[x,y],t,on])=>{s+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${on?"#8ff0c4":"#fff"}" stroke="#0b1430" stroke-width="3" paint-order="stroke" font-family="IBM Plex Mono,monospace">${esc(t)}</text>`});
   /* wind */
   if(!w)s+=`<text x="${C}" y="${C+4}" text-anchor="middle" font-size="12" fill="#9fa9cf">No wind data</text>`;
   else if(w.dir==null||(!w.spd&&!w.gust)){s+=`<rect x="${C-34}" y="${C-13}" width="68" height="26" rx="8" fill="#0b1430" stroke="#ffffff40"/><text x="${C}" y="${C+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${w.spd?"VRB "+w.spd+" kt":"CALM"}</text>`}
   else{
-    const[tx,ty]=rot(0,-R+20,w.dir),[hx,hy]=rot(0,-24,w.dir),[ax,ay]=rot(0,-14,w.dir),[l1x,l1y]=rot(-9,-30,w.dir),[l2x,l2y]=rot(9,-30,w.dir);
+    const[tx,ty]=rot(0,-R+15,w.dir),[hx,hy]=rot(0,-24,w.dir),[ax,ay]=rot(0,-14,w.dir),[l1x,l1y]=rot(-9,-30,w.dir),[l2x,l2y]=rot(9,-30,w.dir);
     s+=`<line x1="${tx}" y1="${ty}" x2="${hx}" y2="${hy}" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/><path d="M${ax} ${ay}L${l1x} ${l1y}L${l2x} ${l2y}Z" fill="#ffd166"/>`;
-    s+=`<circle cx="${tx}" cy="${ty}" r="17" fill="#0b1430" stroke="#ffd166" stroke-width="2"/><text x="${tx}" y="${ty+2}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="IBM Plex Mono,monospace">${w.spd}</text><text x="${tx}" y="${ty+11}" text-anchor="middle" font-size="7" fill="#ffd166">${w.gust?"G"+w.gust:"KT"}</text>`;
+    s+=`<circle cx="${tx}" cy="${ty}" r="15" fill="#0b1430" stroke="#ffd166" stroke-width="2"/><text x="${tx}" y="${ty+2}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="IBM Plex Mono,monospace">${w.spd}</text><text x="${tx}" y="${ty+11}" text-anchor="middle" font-size="7" fill="#ffd166">${w.gust?"G"+w.gust:"KT"}</text>`;
   }
   return s+"</svg>";
 }
