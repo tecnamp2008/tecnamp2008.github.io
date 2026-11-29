@@ -1,0 +1,36 @@
+# Adds elevation, airport type, control tower, airline service and runway surface to airports.json,
+# from OurAirports (public domain). Run it from Actions, Update airport data, Run workflow; it also runs once a month.
+name: Update airport data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 2 * *"
+permissions:
+  contents: write
+  actions: write
+  pages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build airports.json
+        run: python3 .github/scripts/build_airports.py
+      - name: Commit if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- airports.json; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add airports.json
+          git commit -m "Update airport data from OurAirports"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+          gh workflow run build-windows-app.yml || true
+      - name: Keep the monthly schedule on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update-airports.yml/enable" || true
