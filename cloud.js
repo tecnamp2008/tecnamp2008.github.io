@@ -48,9 +48,10 @@
     if (isWindows) {
       d.innerHTML = "<h3>Pilot Logbook for Windows</h3>" +
         "<a class=\"dl\" href=\"PilotLogbook.exe\" download=\"PilotLogbook.exe\">" + WIN_ICON + "<span>Download for Windows</span></a>" +
-        "<p class=\"note\">Open the downloaded file once. It adds Pilot Logbook to your Start menu and desktop (no administrator rights needed) and opens your logbook in its own window. Remove it any time in Settings &gt; Apps.</p>" +
+        "<p class=\"note\">Open the downloaded file once. It adds Pilot Logbook to your Start menu and desktop (no administrator rights needed). The Windows program keeps its own logbook in files on your computer and works without the internet, even if this website is down.</p>" +
+        "<p class=\"note\">To bring your entries across: here, Pilot details &gt; <b>Download full backup</b>; then in the program, Pilot details &gt; <b>Import</b>. Remove it any time in Settings &gt; Apps; your logbook files stay on the computer.</p>" +
         "<p class=\"note\">Windows may say the app is from an unknown publisher. Click <b>More info</b>, then <b>Run anyway</b>.</p>" +
-        "<details><summary>Or install from this browser instead</summary><ol></ol><button type=\"button\" class=\"alt2\" hidden>Install from this browser</button></details>" +
+        "<details><summary>Or install this website as an app instead (uses your online account)</summary><ol></ol><button type=\"button\" class=\"alt2\" hidden>Install from this browser</button></details>" +
         "<button type=\"button\" class=\"close\">Close</button>";
       stepsList(d);
       const b = d.querySelector(".alt2");
