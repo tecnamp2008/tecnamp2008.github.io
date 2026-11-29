@@ -1,14 +1,15 @@
-"""Emails the whole logbook as a CSV file once a month, just after midnight (Budapest time) on the 1st.
+"""Emails the whole logbook as a PDF once a month, just after midnight (Budapest time) on the 1st.
 
 Runs on GitHub Actions. It signs in to the logbook with the account's key (the same key as the
-iPhone widget), reads the entries, makes the same CSV file as "Download entries (CSV)" on the
-website, and sends it from a Gmail account with an app password. Nothing private is printed,
-because the run log of a public repository can be read by anyone.
+iPhone widget), reads the entries, makes the PDF with the website's own printable logbook
+(a summary page, then every logbook page as a left and a right sheet, A4 landscape), and sends it
+from a Gmail account with an app password to the email address of the logbook account.
+Nothing private is printed, because the run log of a public repository can be read by anyone.
 
-Repository secrets it needs: LOGBOOK_KEY, MAIL_TO, SMTP_USER, SMTP_PASSWORD (and SMTP_HOST if
-the sending account is not Gmail).
+Repository secrets it needs: LOGBOOK_KEY, SMTP_USER, SMTP_PASSWORD. Optional: MAIL_TO (send to
+another address than the account's), SMTP_HOST (if the sending account is not Gmail).
 """
-import datetime, json, os, smtplib, sys, urllib.parse, urllib.request
+import base64, datetime, json, os, shutil, smtplib, subprocess, sys, tempfile, urllib.parse, urllib.request
 from email.message import EmailMessage
 from zoneinfo import ZoneInfo
 
@@ -18,10 +19,6 @@ SITE = "https://tecnamp2008.github.io/"
 TZ = ZoneInfo("Europe/Budapest")
 ALERT_DAYS = 60
 
-CSV_COLS = ["type", "date", "dep_place", "dep_time_utc", "arr_place", "arr_time_utc", "aircraft_type", "registration", "operation", "total_time", "pic_name", "takeoffs_day", "takeoffs_night", "landings_day", "landings_night", "night", "ifr", "pic_time", "copilot_time", "dual_time", "instructor_time", "function", "fstd_type", "fstd_qualification", "fstd_time", "remarks"]
-FLIGHT_MAP = {"date": "date", "dep_place": "dep", "dep_time_utc": "off", "arr_place": "arr", "arr_time_utc": "on", "aircraft_type": "make", "registration": "reg", "operation": "cls", "total_time": "total", "pic_name": "pic", "takeoffs_day": "toD", "takeoffs_night": "toN", "landings_day": "ldgD", "landings_night": "ldgN", "night": "night", "ifr": "ifr", "pic_time": "pt", "copilot_time": "cop", "dual_time": "dual", "instructor_time": "instr", "function": "fn", "remarks": "rem"}
-SESSION_MAP = {"date": "date", "fstd_type": "dev", "fstd_qualification": "qual", "fstd_time": "dur", "remarks": "rem"}
-DUR_KEYS = ["total", "night", "ifr", "pt", "cop", "dual", "instr", "dur"]
 
 
 def stop(text, code=1):
@@ -65,30 +62,31 @@ def fmt_dur(n):
     return f"{n // 60}:{n % 60:02d}"
 
 
-def csv_cell(v):
-    s = "" if v is None else str(v)
-    if s[:1] in ("=", "+", "-", "@", "\t", "\r", "'"):
-        s = "'" + s
-    return '"' + s.replace('"', '""') + '"' if any(c in s for c in '",;\r\n') else s
-
-
-def to_csv(entries):
-    lines = [",".join(CSV_COLS)]
-    for e in entries:
-        m = SESSION_MAP if e.get("t") == "s" else FLIGHT_MAP
-        row = []
-        for c in CSV_COLS:
-            if c == "type":
-                row.append("FSTD" if e.get("t") == "s" else "FLIGHT")
-                continue
-            k = m.get(c)
-            row.append("" if not k else csv_cell(fmt_dur(e.get(k)) if k in DUR_KEYS else e.get(k)))
-        lines.append(",".join(row))
-    return "\r\n".join(lines)
+def make_pdf(entries, profile, documents, period, until, today):
+    """Builds the PDF with the website's printable logbook and headless Chrome."""
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    chrome = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium") or shutil.which("chromium-browser")
+    if not chrome:
+        stop("Chrome was not found on this computer, so the PDF could not be made.")
+    with tempfile.TemporaryDirectory() as d:
+        data = os.path.join(d, "data.json"); page = os.path.join(d, "logbook.html"); pdf = os.path.join(d, "logbook.pdf")
+        keep = ("name", "lic", "addr", "opening")
+        with open(data, "w") as f:
+            json.dump({"entries": entries, "profile": {k: profile.get(k) for k in keep if profile.get(k) is not None}, "documents": documents, "period": period, "until": until, "today": today}, f)
+        r = subprocess.run(["node", os.path.join(repo, ".github", "scripts", "build_pdf.js"), os.path.join(repo, "index.html"), data, page], capture_output=True, text=True, timeout=120)
+        if r.returncode != 0:
+            stop("The logbook pages could not be made (node). It will be tried again at the next run.")
+        r = subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer", "--print-to-pdf-no-header",
+                            "--run-all-compositor-stages-before-draw", "--virtual-time-budget=15000", "--print-to-pdf=" + pdf, "file://" + page],
+                           capture_output=True, text=True, timeout=180)
+        if not os.path.exists(pdf) or os.path.getsize(pdf) < 1000:
+            stop("The PDF could not be made (Chrome). It will be tried again at the next run.")
+        with open(pdf, "rb") as f:
+            return f.read()
 
 
 def main():
-    need = ["LOGBOOK_KEY", "MAIL_TO", "SMTP_USER", "SMTP_PASSWORD"]
+    need = ["LOGBOOK_KEY", "SMTP_USER", "SMTP_PASSWORD"]
     missing = [n for n in need if not os.environ.get(n)]
     if missing:
         stop("Not set up yet. Add these repository secrets: " + ", ".join(missing) + ". The steps are on the website under Pilot details, Monthly email.")
@@ -104,6 +102,13 @@ def main():
     token, uid = tok.get("id_token"), tok.get("user_id")
     if not token or not uid:
         stop("The logbook key was not accepted. Copy a new key from Pilot details into the LOGBOOK_KEY secret.")
+    try:
+        claims = json.loads(base64.urlsafe_b64decode(token.split(".")[1] + "=="))
+    except Exception:
+        claims = {}
+    mail_to = (os.environ.get("MAIL_TO") or claims.get("email") or "").strip()
+    if not mail_to:
+        stop("The logbook account has no email address. Add a MAIL_TO secret with the address to send to.")
     base = f"https://firestore.googleapis.com/v1/projects/{PROJECT}/databases/(default)/documents/data/users/{uid}"
 
     mark = call(base + "/mail", token=token)
@@ -153,7 +158,7 @@ def main():
 
     who = (profile.get("name") or "").strip()
     lines = [f"Hello{' ' + who.split()[0] if who else ''},", "",
-             f"Attached is your whole logbook as a CSV file, at the end of {label}.", "",
+             f"Attached is your whole logbook as a PDF, at the end of {label}: a summary page,", "then every logbook page as a left and a right sheet (A4 landscape), ready to print.", "",
              f"Total flight time   {fmt_dur(total)}",
              f"PIC                 {fmt_dur(pic)}",
              f"Dual                {fmt_dur(dual)}",
@@ -167,15 +172,15 @@ def main():
         for days, title, exp in alerts:
             lines.append(f"  - {title}: " + (f"expired {-days} days ago" if days < 0 else "expires today" if days == 0 else f"expires in {days} days") + f" ({exp})")
         lines.append("")
-    lines += ["The file opens in Excel or Google Sheets, and it can be uploaded to the logbook again", "(Logbook, Upload entries). Entries already in the logbook are skipped.", "", SITE]
+    lines += [SITE]
 
+    pdf = make_pdf(entries, profile, documents, period, entries[-1]["date"] if entries else today.isoformat(), today.isoformat())
     msg = EmailMessage()
-    msg["Subject"] = f"Pilot logbook backup, {label}" + (f" · {len(alerts)} document reminder" + ("s" if len(alerts) > 1 else "") if alerts else "")
+    msg["Subject"] = f"Pilot logbook, {label}" + (f" · {len(alerts)} document reminder" + ("s" if len(alerts) > 1 else "") if alerts else "")
     msg["From"] = f"Pilot Logbook <{os.environ['SMTP_USER'].strip()}>"
-    msg["To"] = os.environ["MAIL_TO"].strip()
+    msg["To"] = mail_to
     msg.set_content("\n".join(lines))
-    # the byte order mark lets Excel read accented names correctly
-    msg.add_attachment("\ufeff" + to_csv(entries), subtype="csv", charset="utf-8", filename=f"logbook-{now.date().isoformat()}.csv")
+    msg.add_attachment(pdf, maintype="application", subtype="pdf", filename=f"Pilot-logbook-{period}.pdf")
     host = (os.environ.get("SMTP_HOST") or "smtp.gmail.com").strip()
     try:
         with smtplib.SMTP_SSL(host, 465, timeout=60) as s:
@@ -187,7 +192,7 @@ def main():
         stop("The email could not be sent (" + type(e).__name__ + "). It will be tried again at the next run.")
 
     call(base + "/mail?updateMask.fieldPaths=last&updateMask.fieldPaths=at", {"fields": {"last": {"stringValue": period}, "at": {"stringValue": now.isoformat(timespec="seconds")}}}, token=token, method="PATCH")
-    print(f"Sent the logbook for {label}: {len(entries)} entries.")
+    print(f"Sent the logbook for {label}: {len(entries)} entries, PDF {len(pdf) // 1024} KB.")
 
 
 if __name__ == "__main__":
