@@ -1494,6 +1494,8 @@ function acBadges(s,me){return[
 /* which model to build for a logged type */
 /* the downloaded model for a type, and a note when it stands in for a different type */
 function acGlb(s,me){
+  if(/\bB-?777|BOEING 777|\b77[7W]\b|\b77[23L]\b|\bB77[2-9LW]\b/.test(s))return{glb:"b777",stand:/-?3[0-9]{2}|77W|B773|300ER/.test(s)?"":"Boeing 777-300ER"};
+  if(/\bB-?787|BOEING 787|DREAMLINER|\b78[89X]\b|\bB78[89X]\b/.test(s))return{glb:"b787",stand:/787-?9|\b789\b|B789/.test(s)?"":"Boeing 787-9"};
   if(/\b(A-?3[0-9]{2}|B-?7[0-9]{2}|E-?1[79]0|E-?195|CRJ|AIRBUS|BOEING|EMBRAER|MD-?[89][0-9]|F-?100|FOKKER 100|BAE ?146|AVRO)\b/.test(s)&&!/PHENOM/.test(s))return{glb:"b737",stand:/B-?737|BOEING 737/.test(s)?"":"Boeing 737-300"};
   if(/\bATR\b|ATR-?[47]2/.test(s))return{glb:"atr",stand:/ATR.?42/.test(s)?"":"ATR 42-600"};
   if(/\bATR\b|ATR-?[47]2|DASH ?8|DHC-?8|\bQ-?[1-4]00\b|SAAB ?340|SF-?340|SAAB ?2000|DO-?328|JETSTREAM|\bJS-?(31|32|41)\b|F-?50\b|FOKKER 50|\bATP\b|DHC-?7|DASH ?7|DHC-?6|TWIN OTTER|\bL-?410\b|BEECH ?1900|B-?190\b|EMB-?120|BRASILIA/.test(s))return{glb:"q400",stand:/Q-?400|DHC-?8.?400|DASH ?8.?Q?400/.test(s)?"":"Dash 8 Q400"};
@@ -3213,7 +3215,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec3 vN,vW,vO,vON;varying vec4 vC,vT,vL;uniform vec3 uEye,uL;uniform sampler2D uTex,uSh,uDS,uDT;uniform float uShOn,uShSize,uA,uDim,uDec,uZmax,uSkinMat,uBack;uniform vec4 uSB,uTB,uK0,uK1;uniform vec3 uBase,uDet;
+varying vec3 vN,vW,vO,vON;varying vec4 vC,vT,vL;uniform vec3 uEye,uL;uniform sampler2D uTex,uSh,uDS,uDT;uniform float uShOn,uShSize,uA,uDim,uDec,uZmax,uSkinMat,uBack;uniform vec4 uSB,uTB,uK0,uK1,uEng,uEngT;uniform vec3 uBase,uDet;
 bool inBox(vec4 b){return vO.x>b.x&&vO.x<b.y&&vO.y>b.z&&vO.y<b.w;}
 float unpack(vec4 c){return dot(c,vec4(1.0,1.0/255.0,1.0/65025.0,1.0/16581375.0));}
 float shadow(float ndl){if(uShOn<0.5)return 1.0;vec3 p=vL.xyz/vL.w*0.5+0.5;if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;float b=0.0012+0.003*(1.0-ndl),s=0.0;
@@ -3229,9 +3231,10 @@ void main(){
   float lum=1.0;if(vT.z<5.5)lum=dot(texture2D(uTex,vT.xy).rgb,vec3(0.299,0.587,0.114));
   vec3 col=uBase,n=normalize(vON);
   if(uDec>0.5){
-   vec2 su=vec2((vO.x-uSB.x)/(uSB.y-uSB.x),(uSB.w-vO.y)/(uSB.w-uSB.z));
-   float ws=smoothstep(0.2,0.4,abs(n.z))*step(abs(vO.z),uZmax)*step(0.0,su.x)*step(su.x,1.0)*step(0.0,su.y)*step(su.y,1.0);
-   if(vO.z<0.0)su.x=1.0-su.x;su.y=su.y*0.5+(vO.z<0.0?0.5:0.0);
+   vec2 q=vO.xy;bool eg=uEngT.w>0.5&&abs(abs(vO.z)-uEng.w)<uEngT.z&&distance(vO.xy,uEng.xy)<uEng.z*1.1;if(eg)q+=uEngT.xy;
+   vec2 su=vec2((q.x-uSB.x)/(uSB.y-uSB.x),(uSB.w-q.y)/(uSB.w-uSB.z));
+   float ws=smoothstep(0.2,0.4,abs(n.z))*(eg?1.0:step(abs(vO.z),uZmax))*step(0.0,su.x)*step(su.x,1.0)*step(0.0,su.y)*step(su.y,1.0);
+   if(eg?n.z<0.0:vO.z<0.0)su.x=1.0-su.x;su.y=su.y*0.5+(vO.z<0.0?0.5:0.0);
    float gz=smoothstep(0.02,0.14,abs(dot(normalize(vN),normalize(uEye-vW))));
    vec4 d=texture2D(uDS,su,-0.6);float wd=ws*gz;col=col*(1.0-d.a*wd)+d.rgb*wd;
    vec2 tu=vec2((vO.x-uTB.x)/(uTB.y-uTB.x),(vO.z-uTB.z)/(uTB.w-uTB.z));
@@ -3282,7 +3285,7 @@ function hgGL(){
   if(!gl){HG.fail="Your browser cannot show 3D here, so the models are hidden. Your stats are still here.";return null}
   const prog=(vs,fs)=>{const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s};const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);return gl.getProgramParameter(p,gl.LINK_STATUS)?p:null};
   const dx=gl.getExtension("OES_standard_derivatives"),p=(dx&&prog(HG_VS,"#extension GL_OES_standard_derivatives : enable\n#define HG_DERIV 1\n"+HG_FS))||prog(HG_VS,HG_FS);if(!p){HG.fail="3D could not start on this device. Your stats are still here.";return null}
-  const P={p};["aP","aN","aC","aT"].forEach(a=>P[a]=gl.getAttribLocation(p,a));["uM","uVP","uLVP","uEye","uL","uTex","uSh","uShOn","uShSize","uA","uDim","uDS","uDT","uDec","uZmax","uSkinMat","uSB","uTB","uK0","uK1","uBase","uDet","uBack"].forEach(u=>P[u]=gl.getUniformLocation(p,u));
+  const P={p};["aP","aN","aC","aT"].forEach(a=>P[a]=gl.getAttribLocation(p,a));["uM","uVP","uLVP","uEye","uL","uTex","uSh","uShOn","uShSize","uA","uDim","uDS","uDT","uDec","uZmax","uSkinMat","uSB","uTB","uK0","uK1","uBase","uDet","uBack","uEng","uEngT"].forEach(u=>P[u]=gl.getUniformLocation(p,u));
   HG.gl=gl;HG.P=P;
   /* shadows need high precision in fragment shaders */
   const hp=gl.getShaderPrecisionFormat&&gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
@@ -3351,7 +3354,56 @@ function hgLivery(b,S,a){
    skin: materials that get the paint; keep: boxes [x0,x1,y0,y1] where the model's own windows show through;
    det: [detail elsewhere 0-1, white level of the model's texture, darkest detail]. */
 const HG_FONT_SANS='"Arial","Helvetica Neue","Helvetica",sans-serif',HG_FONT_HEAVY='"Arial Black","Arial","Helvetica Neue",sans-serif',HG_FONT_BN='"Nirmala UI","Vrinda","Kohinoor Bangla","Noto Sans Bengali",sans-serif';
+/* Biman Bangladesh Airlines, drawn from photos of S2-AFL (737-800, left side, nose right).
+   Shapes are kept in that photo's pixels and mapped onto each model: along the fuselage by landmarks
+   (tail end, fin trailing and leading edge roots, start of the tail cone, wing root, nose gear, nose),
+   up the side from the belly line scaled so the cabin windows line up; on the fin by height and chord.
+   Logo, "Biman" and the Bengali title are cut straight out of the airline's own logo picture. */
+const HG_BIMAN={xl:[110,125,282,420,747,1063,1172],belly:[[100,362],[160,379],[200,398],[240,402],[280,412],[320,420],[360,427],[400,431],[440,433],[1000,431],[1040,426],[1080,422],[1120,414],[1160,397]],
+  /* fuselage green: top edge then bottom edge, tail to nose */
+  gt:[[140,316],[160,326],[190,334],[220,341],[240,347],[260,353],[280,358],[300,362],[320,365],[340,367],[380,368],[440,366],[500,361],[560,353],[600,349],[640,347],[720,347],[740,349],[780,353],[800,358],[820,362],[840,366],[860,374],[880,381],[900,389],[920,398],[940,407],[955,415],[968,421]],
+  gb:[[140,328],[160,340],[190,352],[220,360],[240,365],[280,372],[320,376],[340,377],[380,378],[440,374],[500,369],[560,362],[600,357],[640,355],[720,353],[740,353],[780,360],[800,368],[820,374],[840,381],[860,389],[880,399],[900,410],[920,419],[945,422],[968,421]],
+  /* fuselage red */
+  rt:[[205,362],[220,366],[240,371],[260,375],[280,378],[300,381],[320,383],[340,385],[380,386],[440,384],[500,378],[560,371],[600,366],[640,362],[720,355],[740,354],[780,355],[800,356],[840,360],[860,362],[900,368],[940,376],[980,387],[1000,394],[1020,402],[1040,411],[1060,419]],
+  rb:[[205,363],[220,368],[240,374],[260,378],[280,384],[300,387],[320,390],[340,391],[380,395],[440,394],[500,390],[560,383],[600,378],[640,374],[720,362],[740,360],[780,359],[800,359],[840,363],[860,367],[900,378],[940,390],[980,407],[1000,417],[1020,425],[1040,425],[1060,419]],
+  /* fin: red cap edge, green band outer and inner edges */
+  cap:[[143,131],[125,138],[112,148],[104,158],[98,168],[93,178],[86,186]],
+  fo:[[152,140],[129,148],[117,158],[109,168],[105,178],[99,188],[95,198],[93,208],[99,230],[107,260],[116,295],[118,312],[121,330]],
+  fi:[[163,156],[155,158],[140,168],[128,178],[121,188],[115,198],[111,208],[108,218],[107,228],[106,238],[108,250],[111,262],[116,278],[123,288],[130,298],[141,308],[156,318],[172,330]],
+  logo:[30,210,76,76],name:[116,208,221,45],title:[99,355,460,36]};
+function hgBiman(P,reg,M){
+  const B=HG_BIMAN,G="#00663f",R="#e3191f",lg=hgImg("biman-logo.png");
+  const tab=(T,x)=>{if(x<=T[0][0])return T[0][1]+(x-T[0][0])*(T[1][1]-T[0][1])/(T[1][0]-T[0][0]);for(let i=1;i<T.length;i++)if(x<=T[i][0])return T[i-1][1]+(x-T[i-1][0])*(T[i][1]-T[i-1][1])/(T[i][0]-T[i-1][0]);const n=T.length;return T[n-1][1]+(x-T[n-1][0])*(T[n-1][1]-T[n-2][1])/(T[n-1][0]-T[n-2][0])};
+  const XL=B.xl.map((x,i)=>[x,M.xl[i]]);
+  const fus=([xp,yp])=>{const x=tab(XL,xp);return[x,tab(M.belly,x)+(tab(B.belly,xp)-yp)*M.k]};
+  const F=M.fin,fin=([xp,yp])=>{const y=F.yr+(305-yp)/192*(F.yt-F.yr),le=125+.84*(yp-118),te=74+.273*(yp-118),t=(le-xp)/(le-te),L=F.le[0]*y+F.le[1],T=F.te[0]*y+F.te[1];return[L-t*(L-T),y]};
+  const band=(a,b,col,f)=>P.poly(P.spl(a.map(f)).concat(P.spl(b.map(f)).reverse()),col);
+  /* fin: green crescent down the trailing edge, red cap */
+  band(B.fo,B.fi,G,fin);
+  P.poly([fin([62,104]),fin([150,104])].concat(P.spl(B.cap.map(fin)),[fin([80,190])]),R);
+  /* fuselage: green swoosh, then the red one over it */
+  band(B.gt,B.gb,G,fus);band(B.rt,B.rb,R,fus);
+  /* fin logo and name */
+  const fh=F.yt-F.yr,[lx,ly]=fin([159.5,229]),[nx,ny]=fin([192.5,288]);
+  if(lg){P.imageCrop(lg,B.logo,lx,ly,fh*.344*76/75);P.imageCrop(lg,B.name,nx,ny,fh*.365*B.name[3]/B.name[2]);
+    P.imageCrop(lg,B.title,(M.title[0]+M.title[1])/2,M.title[2],(M.title[1]-M.title[0])*B.title[3]/B.title[2]);
+    if(M.eng)P.imageCrop(lg,B.logo,M.eng.spot[0],M.eng.spot[1],M.eng.r*2*76/75)}
+  else{P.circle(lx,ly,fh*.172,R);P.stork(lx,ly,fh*.172,"#fff")}
+  P.flag("bd",M.flag[0],M.flag[1],M.flag[2],M.flag[2]*.6,0);
+  const[rx,ry]=fus([359,346]);P.text(reg,rx,ry-M.k*4.5,M.k*10,{col:"#2b2e33",font:HG_FONT_SANS,w:700,sp:.02});
+  const[tx,ty]=fus([462,342]);P.text(M.typ,tx,ty-M.k*2,M.k*4.5,{col:"#3a3d42",font:HG_FONT_SANS,w:700,it:true});
+}
 const HG_LIV={
+  b777:{skin:["Material.001","Cylinder.091__0","Material.008"],base:"#f6f7f8",det:[0,1,0],keep:[],zmax:3.7,reg:"S2-AHM",sb:[-38,38,0,19],tex:[4096,2048],
+    eng:{x:8.6,y:3.1,r:.8,zc:9.5,zw:3.0,spot:[33.5,16.5]},
+    side(P,reg){hgBiman(P,reg,{k:.0453,xl:[-36.93,-32.32,-24.16,-18,7.5,31.03,36.93],
+      belly:[[-37,6.49],[-35,6.15],[-33,5.55],[-31,5.13],[-29,4.73],[-27,4.33],[-25,3.94],[-23,3.55],[-21,3.15],[-19,2.96],[-17,2.76],[29,2.77],[31,2.91],[33,3.25],[35,3.65],[37,4.63]],
+      fin:{yr:8.6,yt:18.34,le:[-.926,-16.2],te:[-.386,-29.0]},title:[20.4,27.05,6.85],flag:[27.6,6.88,.8],typ:"BOEING 777-300ER",eng:this.eng})}},
+  b787:{skin:["Metal_Fuselage_2","Tail_Metal_Singapore","Rudder_Metal_Singapore","Fuselage_Wing_Section.EDIT2","Metal_Engine"],base:"#f6f7f8",det:[1,.9,0],keep:[],zmax:3.3,reg:"S2-AJX",sb:[-32,32,0,17],tex:[4096,2048],
+    eng:{x:7.46,y:2.95,r:.72,zc:9.84,zw:2.6,spot:[28.5,15]},
+    side(P,reg){hgBiman(P,reg,{k:.0494,xl:[-30.6,-27.04,-19.18,-14,7.0,27.03,31.4],
+      belly:[[-30,5.1],[-28,4.54],[-26,4.15],[-24,3.71],[-22,3.26],[-20,2.85],[-18,2.5],[-16,2.27],[-14,2.17],[-12,2.16],[24,2.15],[26,2.18],[28,2.4],[30,2.6],[32,3.23]],
+      fin:{yr:7.9,yt:16.75,le:[-1.02,-11.423],te:[-.409,-23.928]},title:[14.7,23.5,6.62],flag:[24.1,6.66,.78],typ:"BOEING 787-9 DREAMLINER",eng:this.eng})}},
   c172:{skin:["Body_MAT"],base:"#f5f6f8",det:[1,.86,.58],keep:[],zmax:.75,reg:"HA-BFW",sb:[-4.2,4.2,0,2.65],tb:[-4.2,4.2,-5.6,5.6],spinner:{r:.2,col:"#c8102e",blade:"#eef0f3",tip:"#8e1426"},
     side(P,reg){const R="#c8102e";
       /* Flycoop swoosh: dotted teardrop with a red rim, wide red band split by a white curve, thin line to the cowling */
@@ -3408,20 +3460,11 @@ const HG_LIV={
       P.text(reg,-1.94,1.01,.43,{col:"#0e0f12",font:HG_FONT_SANS,w:700,sp:.01});
       P.text("P2006T",2.84,1.13,.055,{col:"#1d1f24",font:HG_FONT_SANS,w:700,it:true});
       P.text("Airwin",2.8,.97,.085,{col:"#16181c",font:HG_FONT_SANS,w:700,it:true,stroke:"#ffffff",sw:.006});P.arrow(3.02,1.0,.11,O)}},
-  b737:{skin:["fuselage01-FACES","kil-FACES","tail-FACES","Box06-FACES","engine01-FACES"],base:"#f6f7f8",det:[0,.86,0],keep:[[-11.2,10.8,2.92,3.6],[13.4,15.5,3.4,4.15]],zmax:2.2,reg:"S2-AFP",sb:[-16.8,16.8,0,11.05],
-    side(P,reg){const G="#00573f",R="#e02a32";
-      /* red and green bands rising from under the cockpit to the tail */
-      P.ribbon([[13.9,1.55],[9,1.9],[3,2.6],[-3,3.35],[-9,4.05],[-14.6,4.6]],t=>.04+.34*Math.min(1,t*2.2)*(1-Math.max(0,t-.85)*4),R);
-      P.ribbon([[13.4,1.42],[8.6,1.64],[2.6,2.24],[-3.4,2.98],[-9.4,3.75],[-13.8,4.45],[-16.2,4.95]],t=>.03+.3*Math.min(1,t*2.6)*(1-Math.max(0,t-.88)*5),G);
-      /* titles and flag */
-      P.flag("bd",12.9,4.05,.82,.5,0);
-      P.text("BANGLADESH AIRLINES",7.3,3.72,.72,{col:G,font:'"Georgia","Times New Roman",serif',w:700,sp:.02});
-      P.text(reg,-10.6,4.2,.32,{col:"#2b2e33",font:HG_FONT_SANS,w:700});
-      /* fin: red tip, red and green band down the leading edge, red disc with the stork, name in Bengali */
-      P.ribbon([[-14.35,10.95],[-13.3,9.4],[-12.2,7.8],[-11.2,6.4],[-9.6,5.3],[-7.4,4.9]],t=>.55*(1-t*.75),G);
-      P.ribbon([[-14.45,11.0],[-13.85,10.1],[-13.25,9.25]],t=>.62,R);
-      P.circle(-14.25,8.05,1.18,R);P.stork(-14.25,8.05,1.18,"#fff");
-      P.text("বিমান",-14.15,6.05,.62,{col:G,font:HG_FONT_BN,w:700})}},
+  b737:{skin:["fuselage01-FACES","kil-FACES","tail-FACES","Box06-FACES","engine01-FACES","Object02-FACES"],base:"#f6f7f8",det:[0,.86,0],keep:[[-11.2,10.8,2.92,3.6],[13.4,15.5,3.4,4.15]],zmax:2.2,reg:"S2-AFP",sb:[-16.8,16.8,0,11.05],
+    eng:{x:4.7,y:1.38,r:.36,zc:5.03,zw:1.4,spot:[15.5,9.5]},
+    side(P,reg){hgBiman(P,reg,{k:.0283,xl:[-15.7,-14.71,-9.42,-5.0,2.8,12.65,16.75],
+      belly:[[-16,3.88],[-15,3.27],[-14,3.0],[-13,2.69],[-12,2.48],[-11,2.17],[-10,1.96],[-9,1.76],[-8,1.52],[-7,1.36],[-6,1.29],[-5,1.16],[-4,1.1],[0,1.08],[11,1.07],[12,1.16],[13,1.19],[14,1.38],[15,1.49],[16,1.76],[17,2.23]],
+      fin:{yr:5.0,yt:10.96,le:[-.865,-5.093],te:[-.265,-13.381]},title:[4.2,10.45,3.86],flag:[11.15,3.86,.48],typ:"BOEING 737",eng:this.eng})}},
   atr:{skin:["livery"],base:"#f6f7f8",det:[0,.9,0],keep:[[-3.7,5.3,2.42,2.98],[8.5,10.3,2.72,3.32]],zmax:1.55,reg:"S2-AGK",sb:[-11.4,11.4,0,7.65],
     side(P,reg){const PU="#4b2a8e",SKY="#5fb2e8",Y="#f8b131",OR="#f47a20",RD="#e8442c",NV="#262c66";
       /* Novoair tail: sky blue with a purple leading edge, curved yellow, orange and red bands sweeping round the tail cone */
@@ -3459,7 +3502,7 @@ function hgImg(f){let e=HG_IMG[f];if(e)return e.ok?e.im:null;e=HG_IMG[f]={im:new
 function hgLiveryTex(name,reg){
   const L=HG_LIV[name];if(!L)return null;reg=regPaint(reg);
   const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
-  const side=mk(2048,1024),top=mk(1024,1024);
+  const big=L.tex&&HG.gl&&HG.gl.getParameter(HG.gl.MAX_TEXTURE_SIZE)>=L.tex[0],side=big?mk(L.tex[0],L.tex[1]):mk(2048,1024),top=mk(1024,1024);
   const painter=(cv,box,half)=>{const g=cv.getContext("2d"),W=cv.width,H=half==null?cv.height:cv.height/2,oy=half==="L"?H:0,[x0,x1,y0,y1]=box,
       sx=(W-8)/(x1-x0),sy=(H-8)/(y1-y0),flip=half==="L",
       px=(x,y)=>[4+(flip?(x1-x):(x-x0))*sx,oy+4+(half==null?(y-y0):(y1-y))*sy];
@@ -3511,6 +3554,8 @@ function hgLiveryTex(name,reg){
       engineLogo(x,y,s){/* Continental wings */
         this.ribbon([[x-s*.55,y+s*.06],[x-s*.15,y+s*.1],[x,y+s*.02]],t=>s*.12*(1-t*.6),"#6b7079");this.ribbon([[x+s*.55,y+s*.06],[x+s*.15,y+s*.1],[x,y+s*.02]],t=>s*.12*(1-t*.6),"#6b7079");
         this.circle(x,y+s*.03,s*.11,"#5a5f68");this.circle(x,y+s*.03,s*.07,"#e8eaee")},
+      spl(pts,n){return cr(pts,n||10)},
+      imageCrop(im,c,x,y,h){const[cx,cy]=px(x,y),H2=h*sy,W2=h*c[2]/c[3]*sx;g.drawImage(im,c[0],c[1],c[2],c[3],cx-W2/2,cy-H2/2,W2,H2)},
       image(im,x,y,h){const[cx,cy]=px(x,y),H2=h*sy,W2=H2*im.naturalWidth/im.naturalHeight*sx/sy;g.drawImage(im,cx-W2/2,cy-H2/2,W2,H2)},
       pharmaLogo(x,y,r){/* Pharma Flight: grey orbits, three light-blue dots, a blue airliner climbing to the right */
         const[cx,cy]=px(x,y),R=r*sy;g.save();g.translate(cx,cy);g.scale(sx/sy,1);
@@ -3530,7 +3575,7 @@ function hgLiveryTex(name,reg){
         this.ribbon([[x-s*.45,y-s*.2],[x,y],[x+s*.55,y+s*.08]],t=>s*.14*Math.sin(Math.PI*t),"#159a48");
         this.ribbon([[x-s*.3,y-s*.3],[x+s*.1,y-s*.14],[x+s*.5,y-s*.12]],t=>s*.08*Math.sin(Math.PI*t),"#2b8fd6")}
     }};
-  L.side(painter(side,L.sb,"R"),reg);L.side(painter(side,L.sb,"L"),reg);
+  {const g=side.getContext("2d"),hh=side.height/2;for(const h of["R","L"]){g.save();g.beginPath();g.rect(0,h==="L"?hh:0,side.width,hh);g.clip();L.side(painter(side,L.sb,h),reg);g.restore()}}
   if(L.top)L.top(painter(top,[L.tb[0],L.tb[1],L.tb[2],L.tb[3]],null));
   return{side,top:L.top?top:null};
 }
@@ -3548,7 +3593,7 @@ function hgLiveryGL(md,name,reg){
     if(HG.aniso)gl.texParameterf(gl.TEXTURE_2D,HG.aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(16,gl.getParameter(HG.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return x};
   const c=hgC(L.base),k=L.keep||[];
   return md.liv[reg]={side:up(t.side),top:t.top?up(t.top):null,base:c,det:L.det,sb:L.sb,tb:L.tb||[0,1,0,1],zmax:L.zmax,metal:L.metal==null?-1:L.metal,back:!!L.back,
-    k0:k[0]||[0,0,0,0],k1:k[1]||[0,0,0,0]};
+    k0:k[0]||[0,0,0,0],k1:k[1]||[0,0,0,0],eng:L.eng?[L.eng.x,L.eng.y,L.eng.r,L.eng.zc]:[0,0,0,0],engT:L.eng?[L.eng.spot[0]-L.eng.x,L.eng.spot[1]-L.eng.y,L.eng.zw,1]:[0,0,0,0]};
 }
 /* propellers that the model has merged into the airframe: triangle ranges [from,to) of mesh m, primitive p, turned around hub */
 const HG_PROPS={p2010:[{m:5,p:0,t:[5408,5428],hub:[3.603,1.315,0],dir:1}],
@@ -3579,6 +3624,8 @@ const HG_GLB={
   p2006t:{t:"Tecnam P2006T",by:"helijah",u:"https://sketchfab.com/3d-models/tecnam-p2006t-a0a4d717a8c94a17b958eb69c4efc352",a:"https://sketchfab.com/helijah"},
   b737:{t:"Boeing 737-300 Classic (Lufthansa)",by:"eldaaar",u:"https://sketchfab.com/3d-models/boeing-737-300-classic-lufthansa-74e652692e2449d0908fc8602ada0be1",a:"https://sketchfab.com/eldaaar"},
   atr:{t:"ATR 42-600",by:"AF267",u:"https://sketchfab.com/3d-models/atr-42-600-21b73a3eeeb34790bb5ca0b151b3dedf",a:"https://sketchfab.com/jsong.js.us"},
+  b777:{t:"Boeing 777-300ER Model",by:"hakai315",u:"https://sketchfab.com/3d-models/boeing-777-300er-model-322e7961d2024bba834887878d2d49a2",a:"https://sketchfab.com/hakai315"},
+  b787:{t:"Boeing 787-9 Singapore Airlines",by:"mudkipz321",u:"https://sketchfab.com/3d-models/boeing-787-9-singapore-airlines-d383b7e3b858407e8cff7365820cc4dd",a:"https://sketchfab.com/mudkipz321"},
   q400:{t:"Dash-8 q400 (with cockpit) ver IX",by:"TonyWony",u:"https://sketchfab.com/3d-models/dash-8-q400-with-cockpitver-ix-140a2d7680504e9b98ec4def5d4a7bdf",a:"https://sketchfab.com/TonyWony"}
 };
 HG.glb={};
@@ -3727,8 +3774,8 @@ function hgFrame(ts){
    gl.uniform1i(P.uDS,2);gl.uniform1i(P.uDT,3);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,lv?lv.side:HG.clear);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,lv&&lv.top?lv.top:HG.clear);
    gl.uniform1f(P.uDec,lv?1:0);gl.uniform1f(P.uSkinMat,lv?lv.metal:-1);
    HG.back=lv&&lv.back?1:0;gl.uniform1f(P.uBack,HG.back);
-   if(lv){gl.uniform1f(P.uZmax,lv.zmax);gl.uniform4fv(P.uSB,lv.sb);gl.uniform4fv(P.uTB,lv.tb);gl.uniform4fv(P.uK0,lv.k0);gl.uniform4fv(P.uK1,lv.k1);gl.uniform3fv(P.uBase,lv.base);gl.uniform3fv(P.uDet,lv.det)}
-   else{gl.uniform3fv(P.uBase,[1,1,1]);gl.uniform3fv(P.uDet,[0,1,1]);gl.uniform4fv(P.uK0,[0,0,0,0]);gl.uniform4fv(P.uK1,[0,0,0,0])}}
+   if(lv){gl.uniform1f(P.uZmax,lv.zmax);gl.uniform4fv(P.uSB,lv.sb);gl.uniform4fv(P.uTB,lv.tb);gl.uniform4fv(P.uK0,lv.k0);gl.uniform4fv(P.uK1,lv.k1);gl.uniform3fv(P.uBase,lv.base);gl.uniform3fv(P.uDet,lv.det);gl.uniform4fv(P.uEng,lv.eng);gl.uniform4fv(P.uEngT,lv.engT)}
+   else{gl.uniform3fv(P.uBase,[1,1,1]);gl.uniform3fv(P.uDet,[0,1,1]);gl.uniform4fv(P.uK0,[0,0,0,0]);gl.uniform4fv(P.uK1,[0,0,0,0]);gl.uniform4fv(P.uEngT,[0,0,0,0])}}
   gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform1f(P.uA,1);gl.uniform1f(P.uDim,1);gl.uniform1f(P.uShOn,0);
   /* reflection in the turntable: mark the disc, draw the mirrored aircraft inside it */
