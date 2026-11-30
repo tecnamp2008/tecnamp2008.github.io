@@ -284,6 +284,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .widgetSteps li{margin:4px 0}
 #installHelp .alt2{background:#ffffff1f;color:#fff;font-size:14px;padding:7px 14px}
 #gate .installLink{display:block;margin:14px auto 0;background:none;border:0;color:#d9bd78;font:14px inherit;text-decoration:underline;cursor:pointer}
+/* page background: the Earth at night, graded to the site's navy and gold (photo: zelch, Pexels) */
+body{background:#e4e8f3}
+:root[data-theme=dark] body{background:#08102a}
+body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--nightwash,linear-gradient(180deg,#eef1f8d9 0,#eef1f8c7 50%,#eef1f8b8 100%)),var(--night) center 30%/cover no-repeat}
+:root[data-theme=dark] body::before{display:block;--nightwash:linear-gradient(180deg,#08102ab3 0,#08102a4d 38%,#08102a26 70%,#08102a73 100%)}
+:root{--night:url(bg-night.jpg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body{background:#08102a}:root:not([data-theme=light]) body::before{display:block;--nightwash:linear-gradient(180deg,#08102ab3 0,#08102a4d 38%,#08102a26 70%,#08102a73 100%)}}
+/* no photo in the top banner: the night sky behind the page shows through a navy glass */
+.cover,:root[data-theme=dark] .cover{background-image:linear-gradient(180deg,#08102af2 0,#0b1638d9 60%,#0d1838c7 100%)!important;background-size:auto!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cover{background-image:linear-gradient(180deg,#08102af2 0,#0b1638d9 60%,#0d1838c7 100%)!important}}
 #account{text-shadow:0 1px 4px #000a;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;max-width:1840px;margin:0 auto;padding:8px 16px 0;font-size:13px;color:#c9d1f2}
 #account button{font-size:13px;padding:4px 10px;background:none;color:#fff;border-color:#ffffff55}`;
   document.head.appendChild(style);
