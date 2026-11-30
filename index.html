@@ -3511,7 +3511,12 @@ function hgFrame(ts){
     HG.yaw+=HG.spin*dt;
   }
   HG.anim=Math.min(1,HG.anim+dt/.9);HG.prop+=dt*(hgReduce()?1:4.5);
-  const cv=$("hgCv"),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(1,Math.round(cv.clientWidth*dpr)),h=Math.max(1,Math.round(cv.clientHeight*dpr));
+  /* supersampling: draw at up to twice the screen resolution and let the browser scale it down, for smooth edges;
+     capped at about 4.2 million pixels, and stepped down when frames get slow */
+  if(HG.ss==null){HG.ss=2;HG.ft=0;HG.ftT=0}
+  if(dt>0){HG.ft=HG.ft?HG.ft*.92+dt*.08:dt;HG.ftT+=dt;if(HG.ftT>1.2){HG.ftT=0;if(HG.ft>.026&&HG.ss>1){HG.ss=Math.max(1,HG.ss-.25);HG.ft=0}}}
+  const cv=$("hgCv"),dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.max(1,cv.clientWidth),chh=Math.max(1,cv.clientHeight),
+    ss=Math.max(1,Math.min(HG.ss,Math.sqrt(4.2e6/(cw*chh*dpr*dpr)))),w=Math.max(1,Math.round(cw*dpr*ss)),h=Math.max(1,Math.round(chh*dpr*ss));
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const a=HG.list[HG.i],md=hgModel(a)||{empty:true,k:1,h:2},asp=w/h,ty=md.h*md.k*.62,D=13.8/Math.min(1,asp/1.3);
   const eye=[0,ty+D*Math.sin(HG.el),D*Math.cos(HG.el)],VP=M4.mul(M4.persp(.52,asp,.5,200),M4.look(eye,[0,ty,0]));
