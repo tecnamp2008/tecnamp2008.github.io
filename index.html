@@ -1501,10 +1501,10 @@ function hgWheel(m,c,r,w){
   hgLathe(m,c,[0,0,1],[[-w/2,r*.6],[-w/2,r*.8],[-w*.4,r*.96],[0,r],[w*.4,r*.96],[w/2,r*.8],[w/2,r*.6]],22,hgSolid(hgC("#16171b"),.5),null,[1,0,0]);
   hgLathe(m,c,[0,0,1],[[-w*.46,0],[-w*.46,r*.6],[w*.46,r*.6],[w*.46,0]],18,hgSolid(hgC("#b8bfcc"),.7),null,[1,0,0]);
 }
-function hgPant(m,c,r,w,col){hgLathe(m,[c[0],c[1]+r*.32,c[2]],[1,0,0],[[r*1.75,0],[r*1.6,r*.45],[r*1.15,r*.82],[r*.3,r*.98],[-r*.7,r*.92],[-r*1.7,r*.58],[-r*2.5,0]],22,hgSolid(col,0),[1,(w*.5+.03)/r/.98*1.0])}
+function hgPant(m,c,r,w,col,k){k=k||1;hgLathe(m,[c[0],c[1]+r*.32,c[2]],[1,0,0],[[r*1.75*k,0],[r*1.6*k,r*.45],[r*1.15*k,r*.82],[r*.3,r*.98],[-r*.7*k,r*.92],[-r*1.7*k,r*.58],[-r*2.5*k,0]],28,hgSolid(col,0),[1,(w*.5+.03)/r/.98*1.0])}
 /* propeller: blades with taper and twist, built round the hub; spins about x */
 function hgProp(R,n,tipCol){
-  const m=hgMesh(),foil=hgFoil(5,.04,.4),nr=16,ch=hgSpline([[.12,.07],[.3,.12],[.65,.115],[.9,.085],[.98,.05],[1,.015]]),blk=hgC("#15171d");
+  const m=hgMesh(),foil=hgFoil(8,.04,.4),nr=24,ch=hgSpline([[.12,.07],[.3,.12],[.65,.115],[.9,.085],[.98,.05],[1,.015]]),blk=hgC("#15171d");
   for(let k=0;k<n;k++){const ph=2*Math.PI*k/n,er=[0,Math.cos(ph),Math.sin(ph)],et=[0,-Math.sin(ph),Math.cos(ph)],ea=[1,0,0];
     hgSurf(m,nr,foil.length-1,false,(i,j)=>{const f=.12+.88*i/nr,r=f*R,c=ch(f)*R/.9,b=Math.atan(1.5/(2*Math.PI*Math.max(r,.15))),cd=H3.add(H3.mul(et,Math.cos(b)),H3.mul(ea,Math.sin(b))),td=H3.add(H3.mul(et,-Math.sin(b)),H3.mul(ea,Math.cos(b))),[x,yc,y]=foil[j];
       return H3.add(H3.add(H3.mul(er,r),H3.mul(cd,(x-.4)*c)),H3.mul(td,(yc+y*.1)*c))},(i)=>{const f=.12+.88*i/nr,col=f>.93?tipCol:blk;return[col[0],col[1],col[2],1,0,0,0,f>.93?0:.5]})}
@@ -1546,13 +1546,13 @@ const HG_DEF={
     prop:{s:-.08,R:.87,n:2,spin:[.18,.4]},exhaust:[[.55,.8,.22],[.75,.74,.25]],ant:[[3.5,1.86]],beacon:[6.05,2.35]},
   /* Pipistrel Virus SW: pod-and-boom fuselage, big cabin glazing, cantilever high wing, T-tail (6.5 m long, 10.71 m span) */
   virus:{
-    fuse:{s0:-.02,s1:6.45,nu:220,nv:112,top:[[-.02,1],[.15,1.1],[.5,1.21],[1.0,1.29],[1.3,1.35],[1.7,1.56],[2.0,1.73],[2.2,1.77],[2.9,1.77],[3.2,1.68],[3.6,1.52],[4.1,1.4],[4.8,1.33],[5.6,1.29],[6.3,1.27],[6.45,1.24]],
-      bot:[[-.02,0.88],[.15,0.8],[.5,0.7],[1.0,0.64],[1.6,0.6],[2.8,0.62],[3.2,0.72],[3.6,0.85],[4.1,0.96],[4.8,1.03],[5.6,1.07],[6.3,1.1],[6.45,1.14]],
-      wid:[[-.02,.12],[.15,.28],[.5,.36],[1.0,.43],[1.6,.53],[2.4,.55],[3.0,.5],[3.5,.36],[4.1,.22],[4.8,.15],[5.6,.115],[6.3,.09],[6.45,.05]],
+    fuse:{s0:-.02,s1:6.45,nu:220,nv:112,top:[[-.02,1.13],[.1,1.16],[.35,1.21],[.7,1.27],[1.0,1.3],[1.3,1.35],[1.7,1.56],[2.0,1.73],[2.2,1.77],[2.9,1.77],[3.2,1.68],[3.6,1.52],[4.1,1.4],[4.8,1.33],[5.6,1.29],[6.3,1.27],[6.45,1.24]],
+      bot:[[-.02,0.81],[.1,0.77],[.35,0.71],[.7,0.66],[1.0,0.64],[1.6,0.6],[2.8,0.62],[3.2,0.72],[3.6,0.85],[4.1,0.96],[4.8,1.03],[5.6,1.07],[6.3,1.1],[6.45,1.14]],
+      wid:[[-.02,.16],[.1,.22],[.35,.32],[.7,.4],[1.0,.44],[1.6,.53],[2.4,.55],[3.0,.5],[3.5,.36],[4.1,.22],[4.8,.15],[5.6,.115],[6.3,.09],[6.45,.05]],
       ex:[[0,2.2],[1.5,2.4],[3,2.4],[4,2.1],[6.4,2.0]],hw:[[0,.5],[1.5,.4],[3,.42],[4,.5],[6.4,.5]]},
     liv:{s0:-.1,s1:6.55,y0:0.52,y1:1.85,
-      glass:[[[1.34,1.37],[1.98,1.37],[1.98,1.76],[1.74,1.76]],[[2.04,0.92],[2.82,0.98],[3.04,1.26],[2.96,1.7],[2.04,1.73]]],
-      lines:[[[2.0,0.86],[2.88,0.92],[3.1,1.28],[3.0,1.74],[2.0,1.76]],[[.95,0.66],[.95,1.28]]],
+      glass:[[[1.3,1.36],[1.95,1.22],[1.95,1.74],[1.68,1.75]],[[2.02,0.8],[2.72,0.84],[2.98,1.06],[3.02,1.5],[2.9,1.7],[2.04,1.72],[1.99,1.3]]],
+      lines:[[[1.97,0.74],[2.78,0.78],[3.06,1.04],[3.1,1.52],[2.96,1.75],[1.97,1.76]],[[.95,0.66],[.95,1.28]],[[.55,1.1],[.75,1.24]]],
       stripes:[{c:"a",pts:[[.5,1.06],[1.0,1.05],[1.5,1],[1.68,0.94],[1.68,0.66],[1.2,0.62],[.7,0.66],[.42,0.76]]},
         {c:"#575b62",pts:[[1.7,0.94],[2.06,0.9],[2.06,0.74],[1.7,0.74]]},
         {c:"a",pts:[[3.02,1.32],[3.98,1.28],[3.92,1.17],[3.06,1.21]]},
@@ -1562,8 +1562,8 @@ const HG_DEF={
     wing:{keys:[[0,1.98,3.1,1.77,.15],[1.0,2.0,3.1,1.79,.15],[4.6,2.18,2.86,1.89,.13],[5.2,2.26,2.8,1.93,.11],[5.32,2.32,2.76,1.97,.06],[5.36,2.44,2.68,2.11,.01]],mc:.025,tip:5.36,n:44,step:.045,gap:{x:.76,h0:.75,h1:5.05}},
     stab:{keys:[[0,5.6,6.2,1.2,.09],[1.2,5.68,6.15,1.2,.08],[1.3,5.75,6.1,1.2,.05],[1.34,5.85,6.02,1.2,.01]],tip:1.34,n:36,step:.04,gap:{x:.6,h0:.12,h1:1.28}},
     fin:{base:1.26,keys:[[0,5.1,6.45,0,.1],[.12,5.5,6.45,0,.1],[.3,5.72,6.43,0,.1],[.75,5.95,6.4,0,.09],[.82,6.0,6.38,0,.06],[.86,6.05,6.33,0,.01]],bands:[[.52,.68]],n:36,step:.025,gap:{x:.62,h0:.02,h1:.74}},
-    main:{s:2.85,z:.95,r:.19,w:.13,leg:[2.62,.64,.42]},nose:{s:.36,r:.16,w:.11,leg:[.5,.68,0]},pants:true,spinW:true,
-    prop:{s:-.08,R:.82,n:3,spin:[.14,.36]},exhaust:[[.7,.68,.2],[.9,.6,.22]],ant:[[3.3,1.65]],beacon:[6.2,2.1]},
+    main:{s:2.85,z:.95,r:.19,w:.13,leg:[2.62,.64,.42]},nose:{s:.36,r:.16,w:.11,leg:[.5,.68,0]},pants:true,pantK:1.3,spinW:true,pods:[{s0:.14,s1:.95,y:.66,r:.075,w:.1}],
+    prop:{s:-.08,R:.86,n:2,spin:[.17,.5],tip:"#f4f6fa"},exhaust:[[.7,.68,.2],[.9,.6,.22]],ant:[[3.3,1.65]],beacon:[6.2,2.1]},
   pa28:{
     fuse:{s0:-.02,s1:7.25,top:[[-.02,1.3],[.3,1.38],[.9,1.44],[1.35,1.5],[1.8,1.76],[2.1,1.88],[3.2,1.9],[3.6,1.83],[4.3,1.63],[5.5,1.53],[7,1.49],[7.25,1.46]],
       bot:[[-.02,.92],[.3,.82],[.9,.72],[1.5,.66],[3.4,.68],[4,.8],[5,1.0],[6.2,1.2],[7.1,1.32],[7.25,1.4]],
@@ -1618,12 +1618,13 @@ function hgBuild(S,accent){
   }
   /* nav lights at the wing tips: red left, green right */
   if(D.wing){const k=D.wing.keys,t=k[k.length-2],s=(t[1]+t[2])/2,r=S.tpl==="jet"?.15:.045;hgLight(m,[-s,t[3]+.03,t[0]+r*.6],r,hgC("#3dff7a"));hgLight(m,[-s,t[3]+.03,-t[0]-r*.6],r,hgC("#ff3b3b"))}
+  (D.pods||[]).forEach(q=>{const L=q.s1-q.s0;hgLathe(m,[-q.s0,q.y,0],[1,0,0],[[0,0],[-.05,q.r*.75],[-.18,q.r],[-L*.7,q.r*.92],[-L,0]],24,hgSolid(W,0),[1,q.w/q.r])});
   (D.struts||[]).forEach(([a,b])=>{for(const g of[1,-1])hgTube(m,[-a[0],a[1],g*a[2]],[-b[0],b[1],g*b[2]],.06,.022,[1,0,0],Gy,0)});
   (D.ant||[]).forEach(([s,y])=>hgTube(m,[-s,y-.05,0],[-s-.18,y+.32,0],.012,.012,[1,0,0],hgC("#30343f"),.7));
   if(D.exhaust)hgTube(m,[-D.exhaust[0][0],D.exhaust[0][1],D.exhaust[0][2]],[-D.exhaust[1][0],D.exhaust[1][1],D.exhaust[1][2]],.035,.035,[0,1,0],hgC("#5a5f6b"),.7);
   /* engines */
   const twinProps=S.twin&&S.tpl!=="jet"&&S.tpl!=="heli";
-  if(D.prop&&!twinProps){hgLathe(m,[-D.prop.s+.06,(T.top(0)+T.bot(0))/2,0],[1,0,0],[[0,D.prop.spin[0]],[D.prop.spin[1]*.35,D.prop.spin[0]*.93],[D.prop.spin[1]*.75,D.prop.spin[0]*.6],[D.prop.spin[1],0]],24,hgSolid(D.spinW?W:A,0));props.push({at:[-D.prop.s,(T.top(0)+T.bot(0))/2,0],axis:"x",R:D.prop.R,n:D.prop.n})}
+  if(D.prop&&!twinProps){hgLathe(m,[-D.prop.s+.06,(T.top(0)+T.bot(0))/2,0],[1,0,0],[[0,D.prop.spin[0]],[D.prop.spin[1]*.35,D.prop.spin[0]*.93],[D.prop.spin[1]*.75,D.prop.spin[0]*.6],[D.prop.spin[1],0]],24,hgSolid(D.spinW?W:A,0));props.push({at:[-D.prop.s,(T.top(0)+T.bot(0))/2,0],axis:"x",R:D.prop.R,n:D.prop.n,tip:D.prop.tip})}
   if(twinProps){
     /* nose cone instead of a propeller, and an engine on each wing */
     hgLathe(m,[0.0,(T.top(0)+T.bot(0))/2,0],[1,0,0],[[0,(T.top(0)-T.bot(0))/2],[.25,(T.top(0)-T.bot(0))*.42],[.55,(T.top(0)-T.bot(0))*.25],[.75,0]],24,hgSolid(W,0),[1,T.wid(0)/((T.top(0)-T.bot(0))/2)]);
@@ -1648,10 +1649,10 @@ function hgBuild(S,accent){
   }
   /* landing gear: wheels on y = 0 */
   if(D.main){const mn=D.main;for(const g of[1,-1]){const c=[-mn.s,mn.r,g*mn.z];hgWheel(m,c,mn.r,mn.w);
-    if(D.pants&&!S.twin)hgPant(m,c,mn.r,mn.w,W);
+    if(D.pants&&!S.twin)hgPant(m,c,mn.r,mn.w,W,D.pantK);
     const top=mn.leg?[-mn.leg[0],mn.leg[1],g*mn.leg[2]]:low?[-mn.s,hgSpline(D.wing.keys.map(q=>[q[0],q[3]]))(mn.z)+.02,g*mn.z]:[-mn.s,T.bot(mn.s)+.05,g*.4];
     hgTube(m,top,[c[0],c[1],g*(mn.z-mn.w*.6)],S.tpl==="c172"?.06:.05,S.tpl==="c172"?.02:.045,[1,0,0],Gy,.7)}}
-  if(D.nose){const n=D.nose,c=[-n.s,n.r,0];hgWheel(m,c,n.r,n.w);if(D.pants&&!S.twin)hgPant(m,c,n.r,n.w,W);
+  if(D.nose){const n=D.nose,c=[-n.s,n.r,0];hgWheel(m,c,n.r,n.w);if(D.pants&&!S.twin)hgPant(m,c,n.r,n.w,W,D.pantK);
     hgTube(m,[-n.leg[0],n.leg[1],0],[c[0],c[1]+n.r*.2,n.w*.7],.04,.04,[1,0,0],Gy,.7);hgTube(m,[-n.leg[0],n.leg[1],0],[c[0],c[1]+n.r*.2,-n.w*.7],.04,.04,[1,0,0],Gy,.7)}
   /* scaling to the type's size, then centring */
   const kx=S.kx||1,kz=S.kz||1,ky=S.ky||1;
@@ -1660,7 +1661,7 @@ function hgBuild(S,accent){
   let a=[1e9,-1e9,1e9,-1e9,-1e9];for(let i=0;i<m.p.length;i+=3){a[0]=Math.min(a[0],m.p[i]);a[1]=Math.max(a[1],m.p[i]);a[2]=Math.min(a[2],m.p[i+2]);a[3]=Math.max(a[3],m.p[i+2]);a[4]=Math.max(a[4],m.p[i+1])}
   props.forEach(p=>{if(p.rotor&&p.axis==="y"){a[2]=Math.min(a[2],-p.R);a[3]=Math.max(a[3],p.R)}});
   const cx=(a[0]+a[1])/2;for(let i=0;i<m.p.length;i+=3)m.p[i]-=cx;props.forEach(p=>p.at[0]-=cx);
-  const rot=props.map(p=>p.rotor?hgRotor(p.R,p.n,p.axis):hgProp(p.R,p.n,hgC("#f2c94c")));
+  const rot=props.map(p=>p.rotor?hgRotor(p.R,p.n,p.axis):hgProp(p.R,p.n,hgC(p.tip||"#f2c94c")));
   return{body:m,props,rotors:rot,len:a[1]-a[0],span:a[3]-a[2],h:a[4],liv:D.liv,tpl:S.tpl};
 }
 /* helicopter rotor blades (thin, slightly drooping) */
