@@ -158,21 +158,38 @@ legend i{font:500 12px var(--mono);font-style:normal;background:var(--cover);col
 .hgchips div{display:flex;align-items:center;gap:9px}.hgchips p{margin:0}.hgchips svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--ck-gold);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;opacity:.75}
 .hgchips div{min-width:92px;padding:8px 12px;background:#ffffff08;border:1px solid #ffffff14;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
 .hgchips b{display:block;font:700 20px var(--mono);color:#fff}.hgchips span{font-size:11px;color:var(--ck-dim);text-transform:uppercase;letter-spacing:.08em}
-.hgmain{display:grid;gap:16px}@media (min-width:980px){.hgmain{grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);align-items:stretch}}
-.hgview{position:relative;min-height:380px;height:clamp(380px,56vh,600px);border-radius:18px;overflow:hidden;border:1px solid #ffffff1a;outline:none;
+.hgmain{display:block}
+.hgbottom{display:grid;gap:16px}@media (min-width:1080px){.hgbottom{grid-template-columns:minmax(0,2.1fr) minmax(290px,1fr);align-items:start}}
+.hgstats .hgcols{display:grid;gap:14px 26px}@media (min-width:820px){.hgstats .hgcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hgcol{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hgspec h3{margin:0 0 4px}.hgspec .k{margin-top:2px}.hgspec dl{display:grid;grid-template-columns:auto 1fr;gap:0;margin:10px 0 0}
+.hgspec dt,.hgspec dd{padding:7px 0;border-top:1px solid #ffffff10;margin:0}.hgspec dt{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ck-dim);padding-right:14px}
+.hgspec dd{font:600 14px var(--mono);color:#fff;text-align:right}.hgspec dd small{display:block;font:400 11px var(--body,inherit);color:var(--ck-dim)}
+.hgspec .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin-top:12px}.hgspec .vs div{background:#ffffff08;border:1px solid #d9bd7833;border-radius:10px;padding:7px 8px;text-align:center}
+.hgspec .vs b{display:block;font:700 18px var(--mono);color:var(--ck-gold2)}.hgspec .vs span{font:600 10px var(--mono);letter-spacing:.1em;color:var(--ck-dim)}
+.hgspec .note{font-size:11px;color:#9fa9cf99;margin:12px 0 0}
+.hgview{position:relative;min-height:380px;height:clamp(460px,76vh,880px);transition:height .35s ease;border-radius:18px;overflow:hidden;border:1px solid #ffffff1a;outline:none;
   background:radial-gradient(ellipse 70% 45% at 50% 78%,#2b3f92 0%,#13205a 38%,#070c22 75%),#070c22;box-shadow:0 0 0 1px #d9bd7822 inset,0 18px 40px #02061880}
 /* night sky behind the hangar: a seamless Milky Way strip that turns with the aircraft, a dark apron and distant taxiway lights */
 .hgview.sky{--sx:0px;background:
-  linear-gradient(180deg,transparent 0,transparent 47%,#0b1434 50%,#070c22 70%,#050918 100%),
-  radial-gradient(ellipse 55% 9% at 50% 49%,#e9c98a2e,transparent 70%),
-  radial-gradient(ellipse 85% 16% at 50% 50%,#4d6fd033,transparent 72%),
-  radial-gradient(circle,#9fc0ffee 0 .8px,#6f98ff55 1.6px,transparent 2.6px) calc(var(--sx)*1) 49.2%/46px 6px repeat-x,
-  radial-gradient(circle,#ffd48aee 0 .9px,#ffb34a44 1.8px,transparent 2.8px) calc(var(--sx)*1 + 21px) 49.9%/322px 6px repeat-x,
-  linear-gradient(180deg,#070c22a6 0,#070c2266 30%,#070c2240 44%,#070c2200 50%),
-  var(--hgsky,none) var(--sx) 0/auto 51% repeat-x,
-  linear-gradient(180deg,#070c22 0,#0b1638 50%,#101c48 56%,#070c22 60%)}
+  radial-gradient(ellipse 75% 60% at 50% 55%,#070c2200 40%,#070c2299 100%),
+  linear-gradient(180deg,#070c2280 0,#070c2226 25%,#070c2214 60%,#070c2259 100%),
+  var(--hgsky,none) var(--sx) 50%/auto 100% repeat-x,
+  #070c22}
 .hgview.sky::before{opacity:.55}
 .hgview.sky::after{background:radial-gradient(ellipse 50% 100% at 50% 0,#fff3d10a,transparent 70%)}
+.hgview.compact{height:clamp(360px,52vh,560px)}
+.hgview:fullscreen{height:100vh;border-radius:0;border:0}
+.hgtools{position:absolute;z-index:4;right:14px;bottom:38px;display:flex;gap:6px;padding:5px;border-radius:14px;background:#0b1430b3;border:1px solid #ffffff1a;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hgtools button{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;border:0;background:transparent;color:#dfe5ff;cursor:pointer;padding:0}
+.hgtools button:hover{background:#ffffff14;color:var(--ck-gold2)}.hgtools button[aria-pressed=true]{background:#d9bd7833;color:var(--ck-gold2)}
+.hgtools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hgtools .small{display:none}.hgview.compact .hgtools .small{display:inline}.hgview.compact .hgtools .big{display:none}
+.hghud{position:absolute;z-index:3;left:18px;bottom:40px;display:flex;gap:2px;padding:10px 6px;border-radius:16px;background:linear-gradient(180deg,#0b1430a6,#0b1430d9);border:1px solid #d9bd7840;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px #02061866;animation:hgpop .4s cubic-bezier(.2,.8,.2,1);pointer-events:none;max-width:calc(100% - 36px);flex-wrap:wrap}
+.hghud>div{padding:2px 14px;border-left:1px solid #ffffff1a;min-width:0}.hghud>div:first-child{border-left:0}
+.hghud span{display:block;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#9fa9cf}.hghud b{display:block;font:700 20px var(--mono);color:#fff;white-space:nowrap}
+.hghud .rk b{color:var(--ck-gold2);font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:17px}.hghud .rk i{font-style:normal;color:var(--ck-gold);letter-spacing:2px;font-size:12px}
+@media (max-width:600px){.hgtools{right:8px;bottom:10px}.hgtools button{width:32px;height:32px}.hghint{display:none}.hghud{left:8px;right:8px;bottom:54px;padding:7px 2px;flex-wrap:nowrap;justify-content:space-between}.hghud span{font-size:8.5px;letter-spacing:.08em}.hghud b{font-size:13px}.hghud .rk b{font-size:13px}.hghud>div{padding:1px 8px}.hghud>div:nth-child(n+5){display:none}}
 .hgload{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);margin:0;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#cfd8ffcc;pointer-events:none;animation:hgpulse 1.4s ease-in-out infinite}
 @keyframes hgpulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.hgload{animation:none}}
@@ -217,7 +234,7 @@ legend i{font:500 12px var(--mono);font-style:normal;background:var(--cover);col
 .hgcard svg{width:38px;height:38px;fill:var(--ac);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ac) 50%,transparent));flex:none}
 .hgcard .t{display:flex;flex-direction:column;min-width:0}.hgcard b{font:600 14px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}.hgcard .t span{font:12px var(--mono);color:var(--ck-dim)}
 .hgcard:hover{transform:translateY(-2px)}.hgcard.on{border-color:var(--ac);background:linear-gradient(180deg,#1d2a5c,#121d44);box-shadow:0 0 0 1px var(--ac) inset}
-@media (max-width:600px){.hgview{height:360px;min-height:360px}.hgnav{width:40px;height:40px}.hgbadges{grid-template-columns:repeat(5,1fr)}.hgsk{grid-template-columns:84px 1fr 20px}}
+@media (max-width:600px){.hgview{height:460px;min-height:340px}.hgview.compact{height:340px}.hgnav{width:40px;height:40px}.hgbadges{grid-template-columns:repeat(5,1fr)}.hgsk{grid-template-columns:84px 1fr 20px}}
 @media (prefers-reduced-motion:reduce){.hgxp i::after,.hgstats.pop{animation:none}.hgxp i{transition:none}}
 
 /* airport weather */
@@ -631,11 +648,19 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
         <button type="button" class="hgnav next" data-hg="1" aria-label="Next aircraft">&#8250;</button>
         <p class="hgmsg" id="hgMsg" hidden></p>
         <p class="hgload" id="hgLoad" hidden>Loading 3D model&hellip;</p>
-        <p class="hghint">Drag to turn &middot; double-click to reset</p>
+        <p class="hghint">Drag to turn &middot; scroll or pinch to zoom &middot; double-click to reset</p>
+        <div class="hgtools" role="toolbar" aria-label="View">
+          <button type="button" data-hgt="out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M7.5 10.5h6M15.5 15.5 20 20"/></svg></button>
+          <button type="button" data-hgt="in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M7.5 10.5h6M10.5 7.5v6M15.5 15.5 20 20"/></svg></button>
+          <button type="button" data-hgt="hud" title="Show stats on the screen" aria-label="Show stats on the screen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/></svg></button>
+          <button type="button" data-hgt="size" title="Smaller screen" aria-label="Smaller screen"><svg viewBox="0 0 24 24"><path class="big" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><path class="small" d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></button>
+          <button type="button" data-hgt="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M8 9.5h-1.5V11M16 9.5h1.5V11M8 14.5H6.5V13M16 14.5h1.5V13"/></svg></button>
+        </div>
+        <div class="hghud" id="hgHud" hidden></div>
       </div>
-      <div class="pnl hgstats" id="hgStats"></div>
     </div>
     <div class="hgthumbs" id="hgThumbs" role="listbox" aria-label="Your aircraft"></div>
+    <div class="hgbottom"><div class="pnl hgstats" id="hgStats"></div><div class="pnl hgspec" id="hgSpec"></div></div>
   </div>
 </section>
 
@@ -3658,7 +3683,7 @@ function hgSky(){
     const url=c.toDataURL("image/jpeg",.82),v=$("hgView");HG.sky={ar:W/H};v.style.setProperty("--hgsky",`url(${url})`);v.classList.add("sky");hgSkyMove();
   }catch(e){}};im.src="cover-sky.jpg";
 }
-function hgSkyMove(){const v=$("hgView");if(!HG.sky||!v)return;const h=v.clientHeight*.51,tw=h*HG.sky.ar,x=-((HG.yaw/(2*Math.PI))%1)*tw;v.style.setProperty("--sx",x.toFixed(1)+"px")}
+function hgSkyMove(){const v=$("hgView");if(!HG.sky||!v)return;const h=v.clientHeight,tw=h*HG.sky.ar,x=-((HG.yaw/(2*Math.PI))%1)*tw;v.style.setProperty("--sx",x.toFixed(1)+"px")}
 function hgStop(){if(HG.raf)cancelAnimationFrame(HG.raf);HG.raf=0}
 const hgReduce=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function hgFrame(ts){
@@ -3678,7 +3703,7 @@ function hgFrame(ts){
   const cv=$("hgCv"),dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.max(1,cv.clientWidth),chh=Math.max(1,cv.clientHeight),
     ss=Math.max(1,Math.min(HG.ss,Math.sqrt(4.2e6/(cw*chh*dpr*dpr)))),w=Math.max(1,Math.round(cw*dpr*ss)),h=Math.max(1,Math.round(chh*dpr*ss));
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-  const a=HG.list[HG.i],md=hgModel(a)||{empty:true,k:1,h:2},asp=w/h,ty=md.h*md.k*.62,D=13.8/Math.min(1,asp/1.3);
+  const a=HG.list[HG.i],md=hgModel(a)||{empty:true,k:1,h:2},asp=w/h,ty=md.h*md.k*.62,D=13.8/Math.min(1,asp/1.3)*(HG.zoom||1);
   const eye=[0,ty+D*Math.sin(HG.el),D*Math.cos(HG.el)],VP=M4.mul(M4.persp(.52,asp,.5,200),M4.look(eye,[0,ty,0]));
   const Ld=H3.norm([.5,.95,.45]),LVP=M4.mul(M4.ortho(-8,8,-8,8,1,60),M4.look(H3.mul(Ld,30),[0,0,0]));
   const e=HG.anim,back=1+2.2*Math.pow(e-1,3)+1.2*Math.pow(e-1,2),s=Math.max(.001,e<1?back:1),lift=(1-e)*(1-e)*2.5,spinIn=(1-e)*(1-e)*2;
@@ -3751,6 +3776,19 @@ function hgPilotHtml(list,all){
 <p class="sub">${fmtDur(tt.total)} flight hours${!name||!photo?` · <button type="button" class="link" data-go="data">${name?"Add your photo":photo?"Add your name":"Add your name and photo"}</button>`:""}</p></div></div>
 <div class="hgchips">${chip("ac",list.length,"aircraft")}${chip("fl",all.n,"flights")}${chip("ap",all.apN,"airfields")}${all.ccN?chip("cc",all.ccN,"countries"):""}${chip("ld",all.ldg,"landings")}</div>`}
 function hgBar(f,cls){return`<div class="hgxp${cls?" "+cls:""}"><i style="width:${(100*f).toFixed(1)}%"></i></div>`}
+/* published figures (manufacturer data, type certificate data sheets, AOPA). Speeds in knots. */
+const HG_SPECS=[
+  {re:/C-?172|SKYHAWK/i,t:"Cessna 172S Skyhawk SP",eng:"Lycoming IO-360-L2A",pw:"180 hp",prop:"2-blade fixed pitch",seats:4,cruise:[124,"75% power, 8,500 ft"],max:[126,"sea level"],range:[518,"75% power; 638 nm at 45%"],vx:62,vy:74,vs0:40,vne:163,mtow:"1,157 kg (2,550 lb)"},
+  {re:/P-?2008|\bP-?208\b/i,t:"Tecnam P2008 JC",eng:"Rotax 912 S2",pw:"100 hp",prop:"2-blade fixed pitch",seats:2,cruise:[120,"max cruise"],range:[690,"with reserve as published"],vy:71,vs0:41,vne:146,mtow:"600 kg (1,320 lb)"},
+  {re:/SW-?121|VIRUS|PI-?VI|CW-?121/i,t:"Pipistrel Virus SW 121",eng:"Rotax 912 S3",pw:"100 hp",prop:"MT 2-blade constant speed",seats:2,cruise:[133,"max cruise"],range:[646,"as published"],vy:78,vs1:50,vne:163},
+  {re:/P-?2006|P06T/i,t:"Tecnam P2006T",eng:"2 × Rotax 912 S3",pw:"2 × 100 hp",prop:"MT 2-blade constant speed, feathering",seats:4,cruise:[145,"75% power"],range:[650,"as published"],vmc:62,vyse:80,vs0:55,vne:167}];
+function hgSpecHtml(a){
+  const s=a&&HG_SPECS.find(x=>x.re.test(a.code+" "+a.name));
+  if(!s)return`<h3>Aircraft data</h3><p class="sub">${a?"No published figures stored for the "+esc(a.name)+" yet.":"Speeds, range and engine show here for each aircraft."}</p>`;
+  const kmh=k=>Math.round(k*1.852).toLocaleString("en")+" km/h",row=(k,v,sm)=>v==null?"":`<dt>${k}</dt><dd>${v}${sm?`<small>${sm}</small>`:""}</dd>`;
+  const vs=[["Vx",s.vx],["Vy",s.vy],["Vmc",s.vmc],["Vyse",s.vyse],["Vs0",s.vs0],["Vs1",s.vs0==null?s.vs1:null],["Vne",s.vne]].filter(x=>x[1]!=null);
+  return`<h3>Aircraft data</h3><p class="k">${esc(s.t)}</p><dl>${row("Engine",esc(s.eng),esc(s.pw))}${row("Propeller",esc(s.prop))}${row("Cruise",s.cruise[0]+" kt",kmh(s.cruise[0])+" · "+esc(s.cruise[1]))}${s.max?row("Top speed",s.max[0]+" kt",kmh(s.max[0])+" · "+esc(s.max[1])):""}${row("Range",s.range[0].toLocaleString("en")+" nm",Math.round(s.range[0]*1.852).toLocaleString("en")+" km · "+esc(s.range[1]))}${row("Seats",s.seats)}${s.mtow?row("Max take-off",esc(s.mtow)):""}</dl>
+<div class="vs">${vs.map(([k,v])=>`<div><b>${v}</b><span>${k} KIAS</span></div>`).join("")}</div><p class="note">Book figures for the standard model at maximum weight. Your aircraft's own flight manual always comes first.</p>`}
 const HG_TIERS=["Familiar","Skilled","Expert","Master","Legend"];
 function hgRank(name){const n=Math.max(1,HG_TIERS.indexOf(name)+1),rows=n<=3?[n]:[n-2,2],st='<path d="M12 2.6l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.5l-5.6 3.1 1.3-6.2L3 9.1l6.3-.7z"/>';
   return`<span class="hghex hgstars" title="${esc(name)}: ${n} of 5 stars">${rows.map(k=>`<i>${Array.from({length:k},()=>`<svg viewBox="0 0 24 24" aria-hidden="true">${st}</svg>`).join("")}</i>`).join("")}</span>`}
@@ -3780,7 +3818,7 @@ function hgSelect(i,quiet){
   const cv=$("hgCv");
   if(!a){
     $("hgName").innerHTML=`<p class="k">Hangar</p><p class="hgtitle">Empty hangar</p><p class="sub">Log a flight to unlock your first aircraft.</p>`;
-    $("hgStats").innerHTML=`<p class="sub">Each aircraft type you fly appears here with your hours, landings, airfields, skill levels and badges.</p>`;
+    $("hgStats").innerHTML=`<p class="sub">Each aircraft type you fly appears here with your hours, landings, airfields, skill levels and badges.</p>`;$("hgSpec").innerHTML=hgSpecHtml(null);$("hgHud").innerHTML="";
     cv.setAttribute("aria-label","Empty hangar");
   }else{
     const s=a,lv=a.lvl,regs=Object.entries(s.regs).sort((x,y)=>y[1]-x[1]);
@@ -3788,12 +3826,14 @@ function hgSelect(i,quiet){
     cv.setAttribute("aria-label","3D model of "+a.name+", turning. Drag to turn it.");
     const tile=(k,v,sub)=>`<div><span>${k}</span><b>${v}</b>${sub?`<i>${sub}</i>`:""}</div>`;
     const sk=acSkills(s),bd=acBadges(s,a.me),got=bd.filter(b=>b[3]).length;
-    $("hgStats").innerHTML=`<div class="hgmast" style="--ac:${a.color}">${hgRank(lv.stage.n)}<div><p class="k">Mastery</p><p class="hgrank" title="${esc(lv.stage.d)}">${esc(lv.stage.n)}</p><p class="hgmile" title="${esc(lv.stage.d)}">${esc(lv.stage.t)}</p>${hgBar(lv.frac)}</div></div>
+    $("hgStats").innerHTML=`<div class="hgcols"><div class="hgcol"><div class="hgmast" style="--ac:${a.color}">${hgRank(lv.stage.n)}<div><p class="k">Mastery</p><p class="hgrank" title="${esc(lv.stage.d)}">${esc(lv.stage.n)}</p><p class="hgmile" title="${esc(lv.stage.d)}">${esc(lv.stage.t)}</p>${hgBar(lv.frac)}</div></div>
 <div class="hggrid">${tile("Flight time",fmtDur(s.time))}${tile("Flights",s.n)}${tile("Landings",s.ldg,s.ldgN?s.ldgN+" at night":"")}${tile("Airfields",s.apN,s.ccN>1?s.ccN+" countries":"")}${tile("PIC",fmtDur(s.pic))}${tile("Night",fmtDur(s.night))}${tile("Longest",fmtDur(s.long))}${tile("Last flown",esc(longDate(s.last)))}</div>
-<p class="k hgsec">Skills</p><div class="hgskills">${sk.map(([nm,f,txt])=>{const lv10=Math.round(f*10);return`<div class="hgsk" title="${esc(txt)}"><span>${nm}</span><span class="seg">${Array.from({length:10},(_,j)=>`<i class="${j<lv10?"on":""}"></i>`).join("")}</span><b>${lv10}</b></div>`}).join("")}</div>
+</div><div class="hgcol"><p class="k hgsec" style="margin-top:0">Skills</p><div class="hgskills">${sk.map(([nm,f,txt])=>{const lv10=Math.round(f*10);return`<div class="hgsk" title="${esc(txt)}"><span>${nm}</span><span class="seg">${Array.from({length:10},(_,j)=>`<i class="${j<lv10?"on":""}"></i>`).join("")}</span><b>${lv10}</b></div>`}).join("")}</div>
 <p class="k hgsec">Badges <span class="sub">${got} of ${bd.length}</span></p><div class="hgbadges">${bd.map(([id,nm,txt,on])=>`<div class="hgbadge${on?" on":""}" title="${esc(txt)}${on?"":" (locked)"}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${HG_ICON[id]}</svg><span>${esc(nm)}</span></div>`).join("")}</div>
 ${regs.length?`<p class="k hgsec">Registrations</p><div class="hgregs">${regs.map(([r,c])=>`<span>${esc(r)} <i>${c}</i></span>`).join("")}</div>`:""}
-${hgCredit(a)}<p class="sub hgnote">First flown ${esc(longDate(s.first))}.</p>`;
+${hgCredit(a)}<p class="sub hgnote">First flown ${esc(longDate(s.first))}.</p></div></div>`;
+    $("hgSpec").innerHTML=hgSpecHtml(a);
+    $("hgHud").innerHTML=`<div class="rk"><span>Mastery</span><b>${esc(lv.stage.n)}</b><i>${"★".repeat(Math.max(1,HG_TIERS.indexOf(lv.stage.n)+1))}</i></div><div><span>Flight time</span><b>${fmtDur(s.time)}</b></div><div><span>Flights</span><b>${s.n}</b></div><div><span>Landings</span><b>${s.ldg}</b></div><div><span>Airfields</span><b>${s.apN}</b></div><div><span>Last flown</span><b>${esc(longDate(s.last))}</b></div>`;
   }
   const st=$("hgStats");st.classList.remove("pop");void st.offsetWidth;st.classList.add("pop");
   if(!hgGL()){$("hgMsg").textContent=HG.fail;$("hgMsg").hidden=false;return}
@@ -3806,7 +3846,21 @@ ${hgCredit(a)}<p class="sub hgnote">First flown ${esc(longDate(s.first))}.</p>`;
     HG.yaw+=dx*.011;HG.el=Math.max(.04,Math.min(.75,HG.el+dy*.004));HG.vy=dx*.011/dt*.6;d.x=e.clientX;d.y=e.clientY;d.t=now;if(!HG.raf)hgStart()});
   const up=()=>{if(!HG.drag)return;HG.drag=null;HG.idle=performance.now();v.classList.remove("grab");cv.dataset.yaw=HG.yaw.toFixed(3)};
   cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
-  cv.addEventListener("dblclick",()=>{HG.el=.3;HG.yaw=.7;HG.vy=0});
+  cv.addEventListener("dblclick",()=>{HG.el=.3;HG.yaw=.7;HG.vy=0;HG.zoom=1});
+  const zoom=f=>{HG.zoom=Math.max(.45,Math.min(1.7,(HG.zoom||1)*f));if(!HG.raf)hgStart()};
+  v.addEventListener("wheel",e=>{if(document.activeElement!==v&&!e.ctrlKey)return;e.preventDefault();zoom(Math.exp(e.deltaY*.0015))},{passive:false});
+  const pts=new Map();let pinch=0;
+  cv.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);HG.drag=null}});
+  cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2&&pinch){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>0){zoom(pinch/d);pinch=d}}});
+  const lift=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=0};cv.addEventListener("pointerup",lift);cv.addEventListener("pointercancel",lift);
+  try{if(localStorage.getItem("hg-size")==="compact")v.classList.add("compact")}catch(e){}
+  v.querySelector(".hgtools").addEventListener("click",e=>{const b=e.target.closest("[data-hgt]");if(!b)return;const t=b.dataset.hgt;
+    if(t==="in")zoom(1/1.18);else if(t==="out")zoom(1.18);
+    else if(t==="size"){const c=v.classList.toggle("compact");b.title=b.ariaLabel=c?"Larger screen":"Smaller screen";try{localStorage.setItem("hg-size",c?"compact":"large")}catch(e){}if(!c)v.scrollIntoView({block:"nearest",behavior:"smooth"})}
+    else if(t==="full"){if(document.fullscreenElement)document.exitFullscreen();else if(v.requestFullscreen)v.requestFullscreen().catch(()=>{})}
+    else if(t==="hud"){const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);$("hgHud").hidden=!on;try{localStorage.setItem("hg-hud",on?"1":"")}catch(e){}}});
+  try{if(localStorage.getItem("hg-hud")==="1"){$("hgHud").hidden=false;v.querySelector('[data-hgt="hud"]').setAttribute("aria-pressed","true")}}catch(e){}
+  if(v.classList.contains("compact")){const b=v.querySelector('[data-hgt="size"]');b.title=b.ariaLabel="Larger screen"}
   v.addEventListener("click",e=>{const b=e.target.closest("[data-hg]");if(b)hgSelect(HG.i+(+b.dataset.hg))});
   v.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){hgSelect(HG.i+1);e.preventDefault()}else if(e.key==="ArrowLeft"){hgSelect(HG.i-1);e.preventDefault()}});
   $("hgThumbs").addEventListener("click",e=>{const b=e.target.closest("[data-hgi]");if(b)hgSelect(+b.dataset.hgi)});
