@@ -387,6 +387,55 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   let ready;
   const session = new Promise(resolve => { ready = resolve; });
 
+  /* --- guest view: sign in with guest101 / guest101 to look around a copy of the owner's logbook
+     (guest-logbook.json, without name, photo, licence or documents); nothing a guest does is saved --- */
+  const GUEST = "guest101";
+  const guestOn = () => { try { return sessionStorage.getItem("lb-guest") === "1"; } catch (e) { return false; } };
+  function enterGuest() {
+    try { sessionStorage.setItem("lb-guest", "1"); } catch (e) {}
+    gate.hidden = true;
+    const bar = document.createElement("div");
+    bar.id = "account";
+    const who = document.createElement("span");
+    who.textContent = "Guest view: a copy of the logbook to look around. Changes are not saved.";
+    const out = document.createElement("button");
+    out.type = "button";
+    out.textContent = "Leave guest view";
+    out.onclick = () => { try { sessionStorage.removeItem("lb-guest"); } catch (e) {} location.reload(); };
+    bar.append(who, out);
+    document.querySelector(".cover").prepend(bar);
+    ready({ uid: "guest", guest: true, reader: null });
+  }
+  function guestDb() {
+    let docs = {}, listeners = [];
+    const clone = o => o === undefined ? undefined : JSON.parse(JSON.stringify(o));
+    const merge = (a, b) => { for (const k in b) { const v = b[k]; if (v && typeof v === "object" && !Array.isArray(v) && a[k] && typeof a[k] === "object") merge(a[k], v); else a[k] = clone(v); } return a; };
+    const load = fetch("guest-logbook.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("missing"); return r.json(); }).then(j => { docs = (j && j.docs) || {}; });
+    const emit = () => { const snap = { docs: Object.keys(docs).filter(id => id < "zf-").map(id => ({ id, data: () => clone(docs[id]) })), metadata: { fromCache: false } }; listeners.forEach(f => f(snap)); };
+    return {
+      collection() {
+        return {
+          doc(id) {
+            return {
+              get: async () => { await load.catch(() => {}); return { exists: id in docs, data: () => clone(docs[id]) }; },
+              set: async data => { await load.catch(() => {}); docs[id] = clone(data); emit(); },
+              update: async data => { await load.catch(() => {}); docs[id] = merge(docs[id] || {}, data); emit(); }
+            };
+          },
+          limit() {
+            return {
+              onSnapshot(next, fail) {
+                listeners.push(next);
+                load.then(emit, () => fail({ code: "unavailable" }));
+                return () => { listeners = listeners.filter(f => f !== next); };
+              }
+            };
+          }
+        };
+      }
+    };
+  }
+
   function authProblem(error) {
     const code = (error && error.code) || "";
     const known = {
@@ -412,6 +461,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   const usesPassword = user => (user.providerData || []).some(p => p && p.providerId === "password");
 
   async function boot() {
+    if (guestOn()) { enterGuest(); return; }
     const config = window.FIREBASE_CONFIG;
     if (!config || ["apiKey", "authDomain", "projectId", "appId"].some(k => !config[k] || config[k] === "PASTE_HERE")) {
       show("This site is not connected to your cloud yet. Paste your Firebase settings into config.js, then reload.");
@@ -461,6 +511,12 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     $g("formIn").onsubmit = ev => {
       ev.preventDefault();
       const email = $g("inEmail").value.trim(), pass = $g("inPass").value;
+      if (email.toLowerCase() === GUEST && pass === GUEST) {
+        fetch("guest-logbook.json", { method: "HEAD", cache: "no-store" })
+          .then(r => { if (r.ok) enterGuest(); else say("formMsg", "The guest logbook is not ready yet. Try again later."); })
+          .catch(() => say("formMsg", "No connection. Check your internet and try again."));
+        return;
+      }
       if (!email || !pass) { say("formMsg", "Enter your email address and password."); return; }
       busy($g("formIn"), () => U.signInWithEmailAndPassword(auth, email, pass));
     };
@@ -608,6 +664,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   }
 
   function database(s) {
+    if (s.guest) return guestDb();
     const F = s.F;
     const CODES = { "permission-denied": "permission_denied", "unauthenticated": "revoked", "resource-exhausted": "resource_exhausted", "invalid-argument": "invalid_argument" };
     const problem = error => ({ code: CODES[error && error.code] || "unavailable" });
