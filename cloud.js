@@ -291,9 +291,11 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 :root[data-theme=dark] body::before{display:block;--nightwash:linear-gradient(180deg,#08102ab3 0,#08102a4d 38%,#08102a26 70%,#08102a73 100%)}
 :root{--night:url(bg-night.jpg)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) body{background:#08102a}:root:not([data-theme=light]) body::before{display:block;--nightwash:linear-gradient(180deg,#08102ab3 0,#08102a4d 38%,#08102a26 70%,#08102a73 100%)}}
-/* no photo in the top banner: the night sky behind the page shows through a navy glass */
-.cover,:root[data-theme=dark] .cover{background-image:linear-gradient(180deg,#08102af2 0,#0b1638d9 60%,#0d1838c7 100%)!important;background-size:auto!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cover{background-image:linear-gradient(180deg,#08102af2 0,#0b1638d9 60%,#0d1838c7 100%)!important}}
+/* top banner: the Milky Way (photo: yoka, Pexels), graded to the site's navy, darker on the left behind the title */
+.cover,:root[data-theme=dark] .cover{background-color:#08102a;background-image:var(--skyfade),url(cover-sky.jpg)!important;background-size:auto,auto,cover!important;background-position:0 0,0 0,center 50%!important;background-repeat:no-repeat!important}
+.cover{--skyfade:linear-gradient(90deg,#08102ae6 0,#08102aad 28%,#08102a59 58%,#08102a33 100%),linear-gradient(0deg,#08102a99 0,#08102a00 35%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cover{background-image:var(--skyfade),url(cover-sky.jpg)!important}}
+@media (max-width:900px){.cover{--skyfade:linear-gradient(180deg,#08102a99 0,#08102ac0 60%,#08102a 100%),linear-gradient(#0000,#0000)}}
 #account{text-shadow:0 1px 4px #000a;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;max-width:1840px;margin:0 auto;padding:8px 16px 0;font-size:13px;color:#c9d1f2}
 #account button{font-size:13px;padding:4px 10px;background:none;color:#fff;border-color:#ffffff55}`;
   document.head.appendChild(style);
