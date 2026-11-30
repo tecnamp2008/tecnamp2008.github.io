@@ -3219,7 +3219,7 @@ function hgLivery(b,S,a){
    det: [detail elsewhere 0-1, white level of the model's texture, darkest detail]. */
 const HG_FONT_SANS='"Arial","Helvetica Neue","Helvetica",sans-serif',HG_FONT_HEAVY='"Arial Black","Arial","Helvetica Neue",sans-serif',HG_FONT_BN='"Nirmala UI","Vrinda","Kohinoor Bangla","Noto Sans Bengali",sans-serif';
 const HG_LIV={
-  c172:{skin:["Body_MAT"],base:"#f5f6f8",det:[1,.86,.58],keep:[],zmax:.75,reg:"HA-BFW",sb:[-4.2,4.2,0,2.65],tb:[-4.2,4.2,-5.6,5.6],spinner:{r:.2,col:"#c8102e"},
+  c172:{skin:["Body_MAT"],base:"#f5f6f8",det:[1,.86,.58],keep:[],zmax:.75,reg:"HA-BFW",sb:[-4.2,4.2,0,2.65],tb:[-4.2,4.2,-5.6,5.6],spinner:{r:.2,col:"#c8102e",blade:"#eef0f3",tip:"#8e1426"},
     side(P,reg){const R="#c8102e";
       /* Flycoop swoosh: dotted teardrop with a red rim, wide red band split by a white curve, thin line to the cowling */
       P.dots([[.22,1.17],[-.15,1.15],[-.4,1.04],[-.36,.9],[-.1,.83],[.22,.82]],.055,.02,R);
@@ -3237,8 +3237,10 @@ const HG_LIV={
       /* registration and web address */
       P.text(reg,-1.53,1.01,.33,{col:"#111",font:HG_FONT_SANS,w:900,stroke:"#8a0f1f",sw:.014,sp:.01});
       P.text("WWW.FLYCOOP.HU",-2.04,1.52,.072,{col:"#222",font:HG_FONT_SANS,w:700,sp:.008});
-      P.engineLogo(3.2,1.16,.36);
-      P.text("Diesel CD-155",3.2,.98,.06,{col:"#4a4f58",font:HG_FONT_SANS,w:700})},
+      /* cowling stickers: Long Range, the Continental wings, Diesel CD-155 */
+      P.text("Long Range",3.36,1.235,.052,{col:"#15161a",font:'"Rockwell","Georgia","Times New Roman",serif',w:700,sp:.002});
+      P.contiLogo(3.17,1.1,.72);
+      P.text("Diesel CD-155",3.17,.945,.062,{col:"#15161a",font:HG_FONT_SANS,w:700})},
     top(P){const R="#c8102e";[1,-1].forEach(sg=>{P.poly([[-1,sg*4.75],[2,sg*4.75],[2,sg*5.75],[-1,sg*5.75]],R);P.text("Cessna",.55,sg*5.2+.09,.3,{col:"#fff",font:HG_FONT_SANS,w:700})});
       P.poly([[-4.3,1.4],[-3.1,1.4],[-3.1,2],[-4.3,2]],R);P.poly([[-4.3,-1.4],[-3.1,-1.4],[-3.1,-2],[-4.3,-2]],R)}},
   p2010:{skin:["DefaultWhite"],base:"#f6f7f9",det:[0,1,1],keep:[],zmax:.72,reg:"HA-ENJ",sb:[-4.05,4.05,0,2.85],
@@ -3357,6 +3359,15 @@ function hgLiveryTex(name,reg){
       cessna(x,y,s){/* the Cessna mark: two black wedges, name under it */
         this.poly([[x-s*.42,y+s*.38],[x+s*.42,y+s*.38],[x+s*.2,y+s*.12],[x-s*.42,y+s*.12]],"#16181c");this.poly([[x-s*.08,y+s*.05],[x+s*.12,y+s*.05],[x+s*.12,y-s*.38],[x-s*.08,y-s*.38]],"#16181c");
         this.text("Cessna",x,y-s*.75,s*.42,{col:"#2a2d33",font:HG_FONT_SANS,w:700})},
+      contiLogo(x,y,w){/* Continental Diesel: four tapered wing stripes each side of a shield with an eagle */
+        const K="#15161a",sh=w*.105;
+        [[.43,.042],[.39,.017],[.34,-.008],[.27,-.033]].forEach(([L,dy])=>{const t=.016,yi=y+dy;for(const g of[-1,1]){const xi=x+g*(sh+.006),xo=xi+g*w*L*.92;
+          this.poly([[xi,yi+t/2],[xo,yi+t/2],[xo-g*.05,yi-t/2],[xi,yi-t/2]],K)}});
+        this.poly([[x-sh,y+.07],[x+sh,y+.07],[x+sh,y-.005],[x,y-.075],[x-sh,y-.005]],K);
+        this.poly([[x-sh+.012,y+.035],[x+sh-.012,y+.035],[x+sh-.012,y-.0],[x,y-.06],[x-sh+.012,y-.0]],"#f5f6f8");
+        this.text("CONTINENTAL",x,y+.042,.024,{col:"#f5f6f8",font:HG_FONT_SANS,w:700});
+        [-2,-1,0,1,2].forEach(k=>this.star(x+k*.018,y+.022,.006,K));
+        this.poly([[x-.058,y+.008],[x-.016,y-.004],[x,y-.03],[x+.016,y-.004],[x+.058,y+.008],[x+.022,y-.018],[x,y-.052],[x-.022,y-.018]],K)},
       engineLogo(x,y,s){/* Continental wings */
         this.ribbon([[x-s*.55,y+s*.06],[x-s*.15,y+s*.1],[x,y+s*.02]],t=>s*.12*(1-t*.6),"#6b7079");this.ribbon([[x+s*.55,y+s*.06],[x+s*.15,y+s*.1],[x,y+s*.02]],t=>s*.12*(1-t*.6),"#6b7079");
         this.circle(x,y+s*.03,s*.11,"#5a5f68");this.circle(x,y+s*.03,s*.07,"#e8eaee")},
@@ -3442,6 +3453,9 @@ async function hgParseGLB(buf,name){
           v[o+6]=m.col[0];v[o+7]=m.col[1];v[o+8]=m.col[2];v[o+9]=m.col[3];if(T){v[o+10]=T[i*2];v[o+11]=T[i*2+1]}v[o+12]=fl;v[o+13]=m.code;
           /* painted spinner: the part of a propeller close to its hub */
           if(SPC&&me.extras&&me.extras.spin){const h=me.extras.spin;if(Math.hypot(v[o+1]-h[1],v[o+2]-h[2])<SPIN.r){v[o+6]=SPC[0];v[o+7]=SPC[1];v[o+8]=SPC[2];v[o+9]=1;v[o+12]=0}}}
+        /* painted propeller blades: white with stripes near the tip */
+        if(SPC&&SPIN.blade&&me.extras&&me.extras.spin){const h=me.extras.spin,BL=hgC(SPIN.blade),TP=hgC(SPIN.tip);let R=0;for(let i=0;i<n;i++)R=Math.max(R,Math.hypot(v[i*14+1]-h[1],v[i*14+2]-h[2]));
+          for(let i=0;i<n;i++){const o=i*14,r=Math.hypot(v[o+1]-h[1],v[o+2]-h[2]);if(r<SPIN.r||!R)continue;const f=r/R,c=f>.955||(f>.9&&f<.93)?TP:BL;v[o+6]=c[0];v[o+7]=c[1];v[o+8]=c[2];v[o+9]=1;v[o+12]=0}}
         const pp=(HG_PROPS[name]||[]).filter(q=>q.m===nd.mesh&&q.p===pi&&q.t[1]*3<=I.length);
         if(!pp.length){prims.push({v,i:Uint16Array.from(I),tex:m.tex,blend:m.blend});return}
         const own=new Uint8Array(I.length/3);
