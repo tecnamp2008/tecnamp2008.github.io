@@ -1407,7 +1407,7 @@ function acGlb(s,me){
 }
 function acShape(code,name,me){
   const s=(String(code||"")+" "+String(name||"")).toUpperCase(),O=o=>Object.assign({tpl:"pa28",twin:!!me,ttail:false,canopy:false,kx:1,kz:1},acGlb(s,me),o);
-  if(/SW-?121|PIPISTREL VIRUS|\bVIRUS\b/.test(s))return O({tpl:"c172",twin:false,kx:.8,kz:.97,col:"#d0202e"});
+  if(/SW-?121|PIPISTREL VIRUS|\bVIRUS\b/.test(s))return O({tpl:"virus",twin:false,ttail:true,col:"#d42330"});
   if(/\bR-?22\b|\bR-?44\b|\bR-?66\b|HELICOPTER|ROBINSON|CABRI|\bAS-?350\b|\bEC-?1[23]0\b|\bBELL\b|\bH-?1[2-9]5\b|SCHWEIZER|HUGHES/.test(s))return O({tpl:"heli",twin:false,kx:/R-?22/.test(s)?.9:1});
   if(/\b(A-?3[0-9]{2}|B-?7[0-9]{2}|E-?1[79]0|E-?195|CRJ|ATR|AIRBUS|BOEING|EMBRAER)\b/.test(s)&&!/PHENOM/.test(s))return O({tpl:"jet",twin:true});
   if(/CITATION|PHENOM|LEARJET|HONDAJET|\bC-?5[0-9]{2}\b|\bC-?68|\bPC-?24\b|\bE-?50[05]\b|\bCL-?[36]0\b/.test(s))return O({tpl:"jet",twin:true,kx:.42,kz:.46,ky:.45,ttail:true});
@@ -1544,6 +1544,26 @@ const HG_DEF={
     fin:{base:1.37,keys:[[0,4.3,6.42,0,.1],[.1,4.95,6.42,0,.1],[.22,5.4,6.43,0,.1],[.9,5.9,6.46,0,.09],[.95,5.97,6.44,0,.06],[.98,6.1,6.38,0,.01]],bands:[[.45,.62],[.7,.78]]},
     main:{s:2.75,z:.98,r:.19,w:.14,leg:[2.65,.76,.5]},nose:{s:.28,r:.16,w:.11,leg:[.45,.8,0]},pants:true,
     prop:{s:-.08,R:.87,n:2,spin:[.18,.4]},exhaust:[[.55,.8,.22],[.75,.74,.25]],ant:[[3.5,1.86]],beacon:[6.05,2.35]},
+  /* Pipistrel Virus SW: pod-and-boom fuselage, big cabin glazing, cantilever high wing, T-tail (6.5 m long, 10.71 m span) */
+  virus:{
+    fuse:{s0:-.02,s1:6.45,nu:220,nv:112,top:[[-.02,1],[.15,1.1],[.5,1.21],[1.0,1.29],[1.3,1.35],[1.7,1.56],[2.0,1.73],[2.2,1.77],[2.9,1.77],[3.2,1.68],[3.6,1.52],[4.1,1.4],[4.8,1.33],[5.6,1.29],[6.3,1.27],[6.45,1.24]],
+      bot:[[-.02,0.88],[.15,0.8],[.5,0.7],[1.0,0.64],[1.6,0.6],[2.8,0.62],[3.2,0.72],[3.6,0.85],[4.1,0.96],[4.8,1.03],[5.6,1.07],[6.3,1.1],[6.45,1.14]],
+      wid:[[-.02,.12],[.15,.28],[.5,.36],[1.0,.43],[1.6,.53],[2.4,.55],[3.0,.5],[3.5,.36],[4.1,.22],[4.8,.15],[5.6,.115],[6.3,.09],[6.45,.05]],
+      ex:[[0,2.2],[1.5,2.4],[3,2.4],[4,2.1],[6.4,2.0]],hw:[[0,.5],[1.5,.4],[3,.42],[4,.5],[6.4,.5]]},
+    liv:{s0:-.1,s1:6.55,y0:0.52,y1:1.85,
+      glass:[[[1.34,1.37],[1.98,1.37],[1.98,1.76],[1.74,1.76]],[[2.04,0.92],[2.82,0.98],[3.04,1.26],[2.96,1.7],[2.04,1.73]]],
+      lines:[[[2.0,0.86],[2.88,0.92],[3.1,1.28],[3.0,1.74],[2.0,1.76]],[[.95,0.66],[.95,1.28]]],
+      stripes:[{c:"a",pts:[[.5,1.06],[1.0,1.05],[1.5,1],[1.68,0.94],[1.68,0.66],[1.2,0.62],[.7,0.66],[.42,0.76]]},
+        {c:"#575b62",pts:[[1.7,0.94],[2.06,0.9],[2.06,0.74],[1.7,0.74]]},
+        {c:"a",pts:[[3.02,1.32],[3.98,1.28],[3.92,1.17],[3.06,1.21]]},
+        {c:"#8a8f97",pts:[[2.95,1.15],[4.05,1.12],[4.05,1.095],[2.95,1.125]]}],
+      texts:[{t:"PIPISTREL",b:[1.72,2.04,0.770,0.870],col:"#ffffff"},{t:"VIRUS SW",b:[3.12,3.9,1.220,1.300],col:"#ffffff",it:true}],
+      reg:[4.5,5.65,1.08,1.26]},
+    wing:{keys:[[0,1.98,3.1,1.77,.15],[1.0,2.0,3.1,1.79,.15],[4.6,2.18,2.86,1.89,.13],[5.2,2.26,2.8,1.93,.11],[5.32,2.32,2.76,1.97,.06],[5.36,2.44,2.68,2.11,.01]],mc:.025,tip:5.36,n:44,step:.045,gap:{x:.76,h0:.75,h1:5.05}},
+    stab:{keys:[[0,5.6,6.2,1.2,.09],[1.2,5.68,6.15,1.2,.08],[1.3,5.75,6.1,1.2,.05],[1.34,5.85,6.02,1.2,.01]],tip:1.34,n:36,step:.04,gap:{x:.6,h0:.12,h1:1.28}},
+    fin:{base:1.26,keys:[[0,5.1,6.45,0,.1],[.12,5.5,6.45,0,.1],[.3,5.72,6.43,0,.1],[.75,5.95,6.4,0,.09],[.82,6.0,6.38,0,.06],[.86,6.05,6.33,0,.01]],bands:[[.52,.68]],n:36,step:.025,gap:{x:.62,h0:.02,h1:.74}},
+    main:{s:2.85,z:.95,r:.19,w:.13,leg:[2.62,.64,.42]},nose:{s:.36,r:.16,w:.11,leg:[.5,.68,0]},pants:true,spinW:true,
+    prop:{s:-.08,R:.82,n:3,spin:[.14,.36]},exhaust:[[.7,.68,.2],[.9,.6,.22]],ant:[[3.3,1.65]],beacon:[6.2,2.1]},
   pa28:{
     fuse:{s0:-.02,s1:7.25,top:[[-.02,1.3],[.3,1.38],[.9,1.44],[1.35,1.5],[1.8,1.76],[2.1,1.88],[3.2,1.9],[3.6,1.83],[4.3,1.63],[5.5,1.53],[7,1.49],[7.25,1.46]],
       bot:[[-.02,.92],[.3,.82],[.9,.72],[1.5,.66],[3.4,.68],[4,.8],[5,1.0],[6.2,1.2],[7.1,1.32],[7.25,1.4]],
@@ -1580,18 +1600,20 @@ const HG_DEF={
     main:{s:20.5,z:3.8,r:.62,w:.45},nose:{s:5.5,r:.42,w:.3,leg:[5.5,1.15,0]},eng:{s:10.6,z:5.8,y:1.3,r:1.0,len:4.4},beacon:[36,4.95]}
 };
 /* builds an aircraft: body mesh, propellers or rotors with their hubs, size and livery layout */
+/* hinge line of a control surface: a thin grey line at chord fraction gap.x between spans gap.h0 and gap.h1 */
+function hgGap(def,col){const g=def.gap;if(!g)return col;return(h,x,up,side)=>Math.abs(x-g.x)<.016&&h>g.h0&&h<g.h1?[.62,.64,.69,0]:col(h,x,up,side)}
 function hgBuild(S,accent){
   const D=HG_DEF[S.tpl]||HG_DEF.pa28,m=hgMesh(),A=hgC(accent||"#d9bd78"),Ab=A.map(v=>v*.45),W=hgC("#f4f6fa"),Gy=hgC("#c3c8d4"),props=[];
   const T=hgFuse(m,D.fuse,D.liv);
   const wcol=tip=>(h,x,up)=>h>tip?[A[0],A[1],A[2],0]:[W[0],W[1],W[2],0];
   const low=S.tpl==="pa28"||S.tpl==="jet";
-  if(D.wing)hgLift(m,{kind:"wing",keys:D.wing.keys,mc:D.wing.mc,col:wcol(D.wing.tip),breaks:[D.wing.tip],step:S.tpl==="jet"?.5:.16});
+  if(D.wing)hgLift(m,{kind:"wing",keys:D.wing.keys,mc:D.wing.mc,n:D.wing.n,col:hgGap(D.wing,wcol(D.wing.tip)),breaks:[D.wing.tip],step:D.wing.step||(S.tpl==="jet"?.5:.16)});
   /* tail: a T-tail moves the stabiliser to the top of the fin */
   const fk=D.fin?D.fin.keys:null;
-  if(D.fin){const top=fk[fk.length-1][0];hgLift(m,{kind:"fin",base:D.fin.base,keys:fk,col:(h,x)=>D.fin.bands.some(b=>h>b[0]&&h<b[1])?[A[0],A[1],A[2],0]:[W[0],W[1],W[2],0],breaks:D.fin.bands.flat(),step:S.tpl==="jet"?.4:.08});
+  if(D.fin){const top=fk[fk.length-1][0];hgLift(m,{kind:"fin",base:D.fin.base,keys:fk,n:D.fin.n,col:hgGap(D.fin,(h,x)=>D.fin.bands.some(b=>h>b[0]&&h<b[1])?[A[0],A[1],A[2],0]:[W[0],W[1],W[2],0]),breaks:D.fin.bands.flat(),step:D.fin.step||(S.tpl==="jet"?.4:.08)});
     let sk=D.stab.keys;
     if(S.ttail){const k=fk[fk.length-3],y=D.fin.base+k[0]-.02,ds=k[1]-sk[0][1]+.05;sk=sk.map(q=>[q[0],q[1]+ds,q[2]+ds,y,q[4]])}
-    hgLift(m,{kind:"wing",keys:sk,col:(h)=>h>D.stab.tip?[A[0],A[1],A[2],0]:[W[0],W[1],W[2],0],breaks:[D.stab.tip],step:S.tpl==="jet"?.4:.12});
+    hgLift(m,{kind:"wing",keys:sk,n:D.stab.n,col:hgGap(D.stab,(h)=>h>D.stab.tip?[A[0],A[1],A[2],0]:[W[0],W[1],W[2],0]),breaks:[D.stab.tip],step:D.stab.step||(S.tpl==="jet"?.4:.12)});
     if(D.beacon)hgLight(m,S.ttail?[-(D.beacon[0]+.2),D.beacon[1]+.04,0]:[-D.beacon[0],D.beacon[1],0],S.tpl==="jet"?.12:.045,hgC("#ff3b3b"));
   }
   /* nav lights at the wing tips: red left, green right */
@@ -1601,7 +1623,7 @@ function hgBuild(S,accent){
   if(D.exhaust)hgTube(m,[-D.exhaust[0][0],D.exhaust[0][1],D.exhaust[0][2]],[-D.exhaust[1][0],D.exhaust[1][1],D.exhaust[1][2]],.035,.035,[0,1,0],hgC("#5a5f6b"),.7);
   /* engines */
   const twinProps=S.twin&&S.tpl!=="jet"&&S.tpl!=="heli";
-  if(D.prop&&!twinProps){hgLathe(m,[-D.prop.s+.06,(T.top(0)+T.bot(0))/2,0],[1,0,0],[[0,D.prop.spin[0]],[D.prop.spin[1]*.35,D.prop.spin[0]*.93],[D.prop.spin[1]*.75,D.prop.spin[0]*.6],[D.prop.spin[1],0]],24,hgSolid(A,0));props.push({at:[-D.prop.s,(T.top(0)+T.bot(0))/2,0],axis:"x",R:D.prop.R,n:D.prop.n})}
+  if(D.prop&&!twinProps){hgLathe(m,[-D.prop.s+.06,(T.top(0)+T.bot(0))/2,0],[1,0,0],[[0,D.prop.spin[0]],[D.prop.spin[1]*.35,D.prop.spin[0]*.93],[D.prop.spin[1]*.75,D.prop.spin[0]*.6],[D.prop.spin[1],0]],24,hgSolid(D.spinW?W:A,0));props.push({at:[-D.prop.s,(T.top(0)+T.bot(0))/2,0],axis:"x",R:D.prop.R,n:D.prop.n})}
   if(twinProps){
     /* nose cone instead of a propeller, and an engine on each wing */
     hgLathe(m,[0.0,(T.top(0)+T.bot(0))/2,0],[1,0,0],[[0,(T.top(0)-T.bot(0))/2],[.25,(T.top(0)-T.bot(0))*.42],[.55,(T.top(0)-T.bot(0))*.25],[.75,0]],24,hgSolid(W,0),[1,T.wid(0)/((T.top(0)-T.bot(0))/2)]);
@@ -3166,7 +3188,7 @@ function hgLivery(b,S,a){
     g.fillStyle="#f4f6fa";g.fillRect(0,0,W,H/2);
     /* soft belly shade */
     const gr=g.createLinearGradient(0,Y(L.y0+(L.y1-L.y0)*.28),0,H/2);gr.addColorStop(0,"rgba(190,198,214,0)");gr.addColorStop(1,"rgba(190,198,214,.9)");g.fillStyle=gr;g.fillRect(0,0,W,H/2);
-    (L.stripes||[]).forEach(st=>{path(st.pts);g.fillStyle=st.c==="a"?acc:dark;g.fill()});
+    (L.stripes||[]).forEach(st=>{path(st.pts);g.fillStyle=st.c==="a"?acc:st.c==="b"?dark:st.c;g.fill()});
     g.strokeStyle="rgba(60,66,82,.55)";g.lineWidth=2.2;g.lineJoin="round";(L.lines||[]).forEach(ln=>{g.beginPath();ln.forEach(([s,y],i)=>i?g.lineTo(X(s),Y(y)):g.moveTo(X(s),Y(y)));if(ln.length>2)g.closePath();g.stroke()});
     /* glass: alpha below .75 marks it for the shader */
     let glass=L.glass||[];if(S.canopy)glass=[[[1.3,1.48],[3.45,1.5],[3.45,2.3],[1.3,2.3]]];
@@ -3174,6 +3196,10 @@ function hgLivery(b,S,a){
       g.save();path(pts);g.lineWidth=14;g.lineJoin="round";g.globalCompositeOperation="destination-over";g.fillStyle="rgba(10,16,30,.5)";g.strokeStyle="rgba(10,16,30,.5)";g.fill();g.stroke();g.restore()};
     glass.forEach(win);
     if(L.windows){const w=L.windows;for(let s=w.s0;s<w.s1;s+=w.step)win([[s,w.y0],[s+w.step*.5,w.y0],[s+w.step*.5,w.y1],[s,w.y1]])}
+    /* small titles, mirrored on the right side like the registration */
+    (L.texts||[]).forEach(tx=>{const[r0,r1,y0,y1]=tx.b,h=Y(y0)-Y(y1),cx=(X(r0)+X(r1))/2;g.save();g.translate(cx,Y(y0));if(half===0)g.scale(-1,1);if(tx.it)g.transform(1,0,-.2,1,0,0);
+      let sz=Math.round(h);g.font=`700 ${sz}px "Arial","Helvetica Neue",sans-serif`;g.textAlign="center";g.textBaseline="alphabetic";while(g.measureText(tx.t).width>X(r1)-X(r0)&&sz>6){sz-=2;g.font=`700 ${sz}px "Arial","Helvetica Neue",sans-serif`}
+      g.fillStyle=tx.col||"#111";g.fillText(tx.t,0,-h*.1);g.restore()});
     /* registration: mirrored on the right side so it reads correctly */
     if(reg&&L.reg){const[r0,r1,y0,y1]=L.reg,h=Y(y0)-Y(y1),cx=(X(r0)+X(r1))/2;g.save();g.translate(cx,Y(y0));if(half===0)g.scale(-1,1);
       g.font=`700 ${Math.round(h)}px "Jost","Century Gothic","Arial",sans-serif`;g.textAlign="center";g.textBaseline="alphabetic";let sz=Math.round(h);while(g.measureText(reg).width>X(r1)-X(r0)&&sz>10){sz-=4;g.font=`700 ${sz}px "Jost","Century Gothic","Arial",sans-serif`}
