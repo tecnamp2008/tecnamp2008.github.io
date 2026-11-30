@@ -149,7 +149,7 @@ legend i{font:500 12px var(--mono);font-style:normal;background:var(--cover);col
 .hgnm{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.hgnm .hgrank{margin:2px 0 4px;text-transform:none;letter-spacing:.02em}
 .hgepa{width:74px;height:31px;flex:none;filter:drop-shadow(0 2px 4px #0006)}.hgstr{color:#ffffff40}
 .hghex{display:inline-grid;place-items:center;flex:none;width:58px;height:64px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,var(--ac,#f0d79a),#b8913d 55%,#7c5c1c);filter:drop-shadow(0 0 10px #d9bd7866)}
-.hghex b{font:700 22px var(--mono);color:#1a1405}.hghex.big{width:76px;height:84px}.hghex.big b{font-size:30px}
+.hghex b{font:700 22px var(--mono);color:#1a1405}.hgstars{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:1px}.hgstars i{display:flex;gap:1px}.hgstars svg{width:17px;height:17px;fill:#1a1405}.hghex.big{width:76px;height:84px}.hghex.big b{font-size:30px}
 .hgxp{height:10px;border-radius:6px;background:#ffffff12;border:1px solid #ffffff1a;overflow:hidden;position:relative}
 .hgxp i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#b8913d,var(--ac,#f0d79a));box-shadow:0 0 12px var(--ac,#f0d79a);transition:width .8s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
 .hgxp i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff70 50%,transparent 70%);transform:translateX(-100%);animation:hgshine 3.2s ease-in-out infinite}
@@ -161,6 +161,18 @@ legend i{font:500 12px var(--mono);font-style:normal;background:var(--cover);col
 .hgmain{display:grid;gap:16px}@media (min-width:980px){.hgmain{grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);align-items:stretch}}
 .hgview{position:relative;min-height:380px;height:clamp(380px,56vh,600px);border-radius:18px;overflow:hidden;border:1px solid #ffffff1a;outline:none;
   background:radial-gradient(ellipse 70% 45% at 50% 78%,#2b3f92 0%,#13205a 38%,#070c22 75%),#070c22;box-shadow:0 0 0 1px #d9bd7822 inset,0 18px 40px #02061880}
+/* night sky behind the hangar: a seamless Milky Way strip that turns with the aircraft, a dark apron and distant taxiway lights */
+.hgview.sky{--sx:0px;background:
+  linear-gradient(180deg,transparent 0,transparent 47%,#0b1434 50%,#070c22 70%,#050918 100%),
+  radial-gradient(ellipse 55% 9% at 50% 49%,#e9c98a2e,transparent 70%),
+  radial-gradient(ellipse 85% 16% at 50% 50%,#4d6fd033,transparent 72%),
+  radial-gradient(circle,#9fc0ffee 0 .8px,#6f98ff55 1.6px,transparent 2.6px) calc(var(--sx)*1) 49.2%/46px 6px repeat-x,
+  radial-gradient(circle,#ffd48aee 0 .9px,#ffb34a44 1.8px,transparent 2.8px) calc(var(--sx)*1 + 21px) 49.9%/322px 6px repeat-x,
+  linear-gradient(180deg,#070c22a6 0,#070c2266 30%,#070c2240 44%,#070c2200 50%),
+  var(--hgsky,none) var(--sx) 0/auto 51% repeat-x,
+  linear-gradient(180deg,#070c22 0,#0b1638 50%,#101c48 56%,#070c22 60%)}
+.hgview.sky::before{opacity:.55}
+.hgview.sky::after{background:radial-gradient(ellipse 50% 100% at 50% 0,#fff3d10a,transparent 70%)}
 .hgload{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);margin:0;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#cfd8ffcc;pointer-events:none;animation:hgpulse 1.4s ease-in-out infinite}
 @keyframes hgpulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.hgload{animation:none}}
@@ -1432,8 +1444,8 @@ function acSkills(s){const c=v=>Math.max(0,Math.min(1,v||0));return[
   ["Endurance",c(s.long/180),"longest flight "+fmtDur(s.long)]]}
 /* stages on a type, in the order a pilot really goes through them; each needs all of its numbers (hours are in minutes) */
 const AC_STAGES=[
-  {n:"Rookie",t:"Under instruction",d:"Flying it with an instructor",r:[]},
-  {n:"Rookie",t:"First solo",d:"Logged time on it as pilot in command",r:[["pic",1,"a flight as pilot in command"]]},
+  {n:"Familiar",t:"Under instruction",d:"Flying it with an instructor",r:[]},
+  {n:"Familiar",t:"First solo",d:"Logged time on it as pilot in command",r:[["pic",1,"a flight as pilot in command"]]},
   {n:"Familiar",t:"Solo cross-country",d:"Flown it as PIC to another airfield",r:[["picAway",1,"a PIC flight to another airfield"]]},
   {n:"Familiar",t:"Checked out",d:"About the experience clubs and insurers look for before you hire it on your own",r:[["time",600,"h on type"],["pic",300,"h PIC"],["ldg",20,"landings"]]},
   {n:"Skilled",t:"Proficient",d:"Comfortable in it: circuits, cross-country and the odd bad day",r:[["time",1500,"h on type"],["pic",600,"h PIC"],["ldg",50,"landings"]]},
@@ -3345,20 +3357,23 @@ const HG_LIV={
     top(P){const R="#c8102e";[1,-1].forEach(sg=>{P.poly([[-1,sg*4.75],[2,sg*4.75],[2,sg*5.75],[-1,sg*5.75]],R);P.text("Cessna",.55,sg*5.2+.09,.3,{col:"#fff",font:HG_FONT_SANS,w:700})});
       P.poly([[-4.3,1.4],[-3.1,1.4],[-3.1,2],[-4.3,2]],R);P.poly([[-4.3,-1.4],[-3.1,-1.4],[-3.1,-2],[-4.3,-2]],R)}},
   p2010:{skin:["DefaultWhite"],base:"#f6f7f9",det:[0,1,1],keep:[],zmax:.72,reg:"HA-ENJ",sb:[-4.05,4.05,0,2.85],
-    side(P,reg){const N="#14246b",B="#4fb3e8";
-      /* navy top of the fin, swoosh lines under it */
-      P.shape([[-4.4,2.24],[-3.9,2.2],[-3.3,2.12],[-2.75,1.98],[-2.6,1.94],[-2.6,3],[-4.4,3]],N);
-      P.ribbon([[-4.15,2.13],[-3.6,2.08],[-3.05,1.95],[-2.6,1.78],[-2.2,1.62]],t=>.035*(1-t*.7),N);
-      P.ribbon([[-4.1,2.04],[-3.55,1.99],[-3.0,1.86],[-2.5,1.67],[-2.0,1.55]],t=>.022*(1-t*.6),B);
-      P.flag("hu",-3.5,1.86,.36,.12,0);
-      P.emblem(-3.62,1.58,.17,N,B);
-      /* lines along the fuselage and the navy belly under the cabin */
-      P.shape([[-.6,.6],[-.2,.79],[.8,.86],[1.8,.92],[2.8,1.0],[3.6,1.1],[4.1,1.2],[4.1,.4],[-.6,.4]],N);
-      P.ribbon([[-3.7,1.2],[-2.4,1.06],[-1,.97],[.4,.95],[1.6,1.0],[2.5,1.1],[2.95,1.18]],t=>.034*Math.min(1,(1-t)*4)+.004,N);
-      P.ribbon([[-3.6,1.15],[-2.3,1.0],[-.9,.92],[.3,.9],[1.4,.93]],t=>.018,B);
-      P.ribbon([[.2,1.1],[1.0,1.08],[1.9,1.13],[2.6,1.22]],t=>.03*Math.sin(Math.PI*t),N);
-      P.ribbon([[.9,1.2],[1.6,1.2],[2.3,1.27]],t=>.016*Math.sin(Math.PI*t),N);
-      P.text(reg,-1.75,1.13,.42,{col:"#111",font:HG_FONT_SANS,w:700,sp:.015})}},
+   side(P,reg){const N="#0f1c5e",B="#3aa9e2";
+     /* fin: navy cap with a curved lower edge, a navy and a light-blue line under it, ">>" badge and flag in the navy, Pharma Flight logo in the white */
+     P.poly([[-4.135, 2.177], [-4.155, 2.958], [-3.47, 2.984], [-2.645, 1.951], [-2.647, 1.944], [-2.649, 1.934], [-2.652, 1.923], [-2.656, 1.91], [-2.659, 1.898], [-2.664, 1.887], [-2.67, 1.878], [-2.676, 1.872], [-2.683, 1.869], [-2.689, 1.868], [-2.695, 1.868], [-2.703, 1.87], [-2.712, 1.873], [-2.723, 1.878], [-2.737, 1.884], [-2.755, 1.892], [-2.777, 1.902], [-2.803, 1.914], [-2.831, 1.929], [-2.862, 1.944], [-2.895, 1.961], [-2.927, 1.976], [-2.96, 1.991], [-2.991, 2.004], [-3.021, 2.015], [-3.051, 2.026], [-3.081, 2.036], [-3.111, 2.046], [-3.142, 2.055], [-3.173, 2.064], [-3.206, 2.073], [-3.24, 2.081], [-3.276, 2.089], [-3.314, 2.097], [-3.353, 2.105], [-3.393, 2.113], [-3.433, 2.12], [-3.473, 2.127], [-3.512, 2.133], [-3.55, 2.139], [-3.588, 2.144], [-3.628, 2.149], [-3.668, 2.154], [-3.708, 2.158], [-3.745, 2.161], [-3.778, 2.164], [-3.806, 2.167], [-3.827, 2.169], [-4.135, 2.177]],N);
+     P.ribbon([[-3.798, 2.151], [-3.395, 2.11], [-3.084, 2.031], [-2.833, 1.93], [-2.675, 1.83], [-2.549, 1.729]],t=>.016*(1-t*.55),N);
+     P.ribbon([[-3.661, 2.039], [-3.334, 1.996], [-3.053, 1.92], [-2.802, 1.826], [-2.644, 1.741], [-2.485, 1.636]],t=>.013*(1-t*.5),B);
+     P.badge(-3.463,2.483,0.128);
+     P.flag("hu",-3.361,2.254,0.176,0.117,0);
+     {const lg=hgImg("pharma-logo.png");if(lg)P.image(lg,-3.017,1.667,0.482)}
+     P.text("QUALITY AIRCRAFT SINCE 1948",-2.805,1.491,.016,{col:"#3a4560",w:600,sp:.002});
+     P.text("TECNAM",-2.806,1.444,.034,{col:"#2a3550",w:700,sp:.012});
+     /* fuselage: navy belly from the nose back to the cabin, light-blue and navy lines sweeping back, the long navy line rising to the tail, navy spear under the door */
+     P.poly([[3.42, 0.916], [3.402, 0.916], [3.384, 0.917], [3.362, 0.918], [3.335, 0.918], [3.3, 0.919], [3.254, 0.92], [3.194, 0.92], [3.117, 0.921], [3.019, 0.922], [2.899, 0.922], [2.764, 0.923], [2.619, 0.924], [2.469, 0.925], [2.319, 0.925], [2.176, 0.924], [2.045, 0.923], [1.923, 0.921], [1.803, 0.919], [1.686, 0.916], [1.571, 0.913], [1.459, 0.909], [1.35, 0.905], [1.243, 0.9], [1.139, 0.895], [1.037, 0.889], [0.937, 0.882], [0.838, 0.875], [0.743, 0.867], [0.651, 0.858], [0.563, 0.85], [0.479, 0.842], [0.399, 0.834], [0.324, 0.826], [0.255, 0.818], [0.189, 0.809], [0.127, 0.801], [0.068, 0.792], [0.012, 0.785], [-0.042, 0.777], [-0.094, 0.771], [-0.144, 0.765], [-0.19, 0.761], [-0.234, 0.756], [-0.275, 0.753], [-0.314, 0.749], [-0.351, 0.746], [-0.387, 0.742], [-0.422, 0.739], [-0.456, 0.735], [-0.49, 0.732], [-0.522, 0.728], [-0.553, 0.725], [-0.581, 0.722], [-0.606, 0.719], [-0.627, 0.717], [-0.643, 0.715], [-0.643, 0.651], [-0.627, 0.649], [-0.606, 0.648], [-0.581, 0.646], [-0.553, 0.643], [-0.522, 0.641], [-0.49, 0.638], [-0.456, 0.635], [-0.422, 0.633], [-0.387, 0.63], [-0.351, 0.628], [-0.314, 0.626], [-0.275, 0.624], [-0.234, 0.622], [-0.19, 0.62], [-0.144, 0.617], [-0.094, 0.615], [-0.042, 0.612], [0.012, 0.61], [0.068, 0.612], [0.127, 0.613], [0.189, 0.615], [0.255, 0.616], [0.324, 0.618], [0.399, 0.619], [0.479, 0.621], [0.563, 0.623], [0.651, 0.625], [0.743, 0.628], [0.838, 0.63], [0.937, 0.631], [1.037, 0.633], [1.139, 0.635], [1.243, 0.636], [1.35, 0.638], [1.459, 0.639], [1.571, 0.644], [1.686, 0.651], [1.803, 0.657], [1.923, 0.664], [2.045, 0.671], [2.176, 0.678], [2.319, 0.687], [2.469, 0.694], [2.619, 0.7], [2.764, 0.705], [2.899, 0.711], [3.019, 0.717], [3.117, 0.73], [3.194, 0.74], [3.254, 0.747], [3.3, 0.753], [3.335, 0.758], [3.362, 0.761], [3.384, 0.764], [3.402, 0.766], [3.42, 0.769]],N);
+     P.ribbon([[-0.675, 0.805], [-0.485, 0.811], [-0.094, 0.85], [0.399, 0.908], [1.139, 0.956], [2.045, 0.975], [2.965, 0.958], [3.238, 0.959]],t=>.03*Math.min(1,t*3.2),B);
+     P.ribbon([[-3.159, 1.12], [-2.721, 1.099], [-2.159, 0.998], [-1.531, 0.929], [-0.897, 0.883], [-0.258, 0.898], [0.399, 0.968], [1.139, 1.023], [2.045, 1.047], [3.016, 1.02]],t=>t<.5?.012+.044*t:.034-.012*(t-.5),N);
+     P.ribbon([[-0.675, 1.156], [-0.422, 1.147], [-0.16, 1.148], [0.07, 1.161], [0.399, 1.172], [0.728, 1.165], [1.365, 1.17], [2.135, 1.108]],t=>t<.12?.08*t/.12:t<.3?.08-(t-.12)*.25:.034*(1-Math.max(0,t-.85)*4),N);
+     P.text("P2008",2.317,1.298,.06,{col:"#7a8090",w:600,it:1});
+     P.text(reg,-1.543,1.02,0.428,{col:"#111",font:"'Arial Narrow','Roboto Condensed','Helvetica Neue',Arial,sans-serif",w:700,sp:.01,cx:.8})}},
   p2006t:{skin:["DefaultWhite"],base:"#54575d",det:[0,1,1],keep:[],zmax:.78,reg:"HA-BNW",sb:[-4.4,4.4,0,2.95],
     side(P,reg){const O="#ef6c10";
       /* Airwin: orange stripe from behind the nose wheel to the base of the fin */
@@ -3417,6 +3432,10 @@ const HG_LIV={
       P.text(reg,-10.4,2.25,.34,{col:"#16181c",font:HG_FONT_SANS,w:700})}}
 };
 /* the painted side and top textures of one model and registration */
+const HG_IMG={};
+function hgImg(f){let e=HG_IMG[f];if(e)return e.ok?e.im:null;e=HG_IMG[f]={im:new Image(),ok:false};
+  e.im.onload=()=>{e.ok=true;Object.values(HG.cache||{}).forEach(m=>{if(m&&m.liv)m.liv={}})};
+  e.im.src=(/^https?:$/.test(location.protocol)?"":"https://tecnamp2008.github.io/")+f;return null}
 function hgLiveryTex(name,reg){
   const L=HG_LIV[name];if(!L)return null;reg=regPaint(reg);
   const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
@@ -3444,7 +3463,7 @@ function hgLiveryTex(name,reg){
       dots(pts,step,r,col){g.save();pathOf(pts,true);g.clip();const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
         for(let x=Math.min(...xs);x<=Math.max(...xs);x+=step)for(let y=Math.min(...ys),k=0;y<=Math.max(...ys);y+=step*.87,k++){const[cx,cy]=px(x+(k%2?step/2:0),y);g.beginPath();g.ellipse(cx,cy,r*sx,r*sy,0,0,Math.PI*2);g.fillStyle=col;g.fill()}
         g.restore()},
-      text(s,x,y,h,o){o=o||{};const[cx,cy]=px(x,y),fs=Math.max(4,h*sy);g.save();g.translate(cx,cy);g.scale(sx/sy,1);if(o.it)g.transform(1,0,-.18,1,0,0);
+      text(s,x,y,h,o){o=o||{};const[cx,cy]=px(x,y),fs=Math.max(4,h*sy);g.save();g.translate(cx,cy);g.scale(sx/sy*(o.cx||1),1);if(o.it)g.transform(1,0,-.18,1,0,0);
         g.font=`${o.it?"italic ":""}${o.w||700} ${fs.toFixed(1)}px ${o.font||HG_FONT_SANS}`;g.textAlign="center";g.textBaseline="alphabetic";
         if("letterSpacing" in g&&o.sp)g.letterSpacing=(o.sp*sy).toFixed(1)+"px";
         if(o.stroke){g.lineWidth=(o.sw||.01)*sy*2;g.strokeStyle=o.stroke;g.lineJoin="round";g.strokeText(s,0,0)}
@@ -3472,6 +3491,15 @@ function hgLiveryTex(name,reg){
       engineLogo(x,y,s){/* Continental wings */
         this.ribbon([[x-s*.55,y+s*.06],[x-s*.15,y+s*.1],[x,y+s*.02]],t=>s*.12*(1-t*.6),"#6b7079");this.ribbon([[x+s*.55,y+s*.06],[x+s*.15,y+s*.1],[x,y+s*.02]],t=>s*.12*(1-t*.6),"#6b7079");
         this.circle(x,y+s*.03,s*.11,"#5a5f68");this.circle(x,y+s*.03,s*.07,"#e8eaee")},
+      image(im,x,y,h){const[cx,cy]=px(x,y),H2=h*sy,W2=H2*im.naturalWidth/im.naturalHeight*sx/sy;g.drawImage(im,cx-W2/2,cy-H2/2,W2,H2)},
+      pharmaLogo(x,y,r){/* Pharma Flight: grey orbits, three light-blue dots, a blue airliner climbing to the right */
+        const[cx,cy]=px(x,y),R=r*sy;g.save();g.translate(cx,cy);g.scale(sx/sy,1);
+        g.lineCap="round";g.strokeStyle="#8d939b";g.lineWidth=Math.max(1.2,R*.075);
+        for(const a of[-.5,.62,1.65]){g.save();g.rotate(a);g.beginPath();g.ellipse(0,0,R,R*.36,0,0,Math.PI*2);g.stroke();g.restore()}
+        g.fillStyle="#3aa8e0";for(const[a,t]of[[-.5,3.5],[.62,2.75],[1.65,3.0]]){const ex=R*Math.cos(t),ey=R*.36*Math.sin(t),ca=Math.cos(a),sa=Math.sin(a);g.beginPath();g.arc(ex*ca-ey*sa,ex*sa+ey*ca,R*.095,0,Math.PI*2);g.fill()}
+        g.rotate(-.72);const k=R*.95;g.fillStyle="#1e5e9e";g.beginPath();
+        [[1,0],[.86,-.07],[.18,-.08],[-.1,-.62],[-.27,-.62],[-.08,-.08],[-.62,-.06],[-.78,-.3],[-.9,-.3],[-.82,-.04],[-.95,0],[-.82,.04],[-.9,.3],[-.78,.3],[-.62,.06],[-.08,.08],[-.27,.62],[-.1,.62],[.18,.08],[.86,.07]].forEach(([u,v],i)=>i?g.lineTo(u*k,v*k):g.moveTo(u*k,v*k));
+        g.closePath();g.fill();g.restore()},
       emblem(x,y,r,c1,c2){const[cx,cy]=px(x,y);g.save();g.translate(cx,cy);g.strokeStyle=c2;g.lineWidth=Math.max(1.5,r*sy*.12);
         for(let k=0;k<3;k++){g.beginPath();g.ellipse(0,0,r*sx,r*sy*.42,k*Math.PI/3,0,Math.PI*2);g.stroke()}g.restore();
         this.poly([[x+r*.55,y],[x-r*.3,y+r*.12],[x-r*.55,y+r*.45],[x-r*.4,y],[x-r*.55,y-r*.45],[x-r*.3,y-r*.12]],c1)},
@@ -3506,6 +3534,20 @@ function hgLiveryGL(md,name,reg){
 const HG_PROPS={p2010:[{m:5,p:0,t:[5408,5428],hub:[3.603,1.315,0],dir:1}],
   p2006t:[{m:1,p:0,t:[2128,2168],hub:[1.766,1.72,-1.605],dir:-1},{m:1,p:0,t:[2168,2208],hub:[1.766,1.72,1.605],dir:1}]};
 /* parts modelled open: vertices inside box [x0,x1,y0,y1,z0,z1] swing about a vertical hinge [x,z] by ang radians (the P2006T cabin door) */
+/* wheels inside the white fairings: black tyres and blue rims (boxes in model metres: x0,x1,y0,y1,z0,z1) */
+const HG_GEAR={p2010:{boxes:[[.1,1.3,-.05,.8,.72,1.3],[.1,1.3,-.05,.8,-1.3,-.72],[2.3,3.35,-.05,.62,-.2,.2]],tyre:"#19191c",rim:"#2747b8",leg:"#1b2f86"}};
+function hgGearFix(G,v,I){
+  const n=v.length/14,inb=i=>{const x=v[i*14],y=v[i*14+1],z=v[i*14+2];return G.boxes.some(b=>x>b[0]&&x<b[1]&&y>b[2]&&y<b[3]&&z>b[4]&&z<b[5])};
+  const par=new Int32Array(n).map((_,i)=>i),f=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a]}return a},tris=[];
+  for(let k=0;k<I.length;k+=3){const a=I[k],b=I[k+1],c=I[k+2];if(!inb(a)||!inb(b)||!inb(c))continue;tris.push(k);par[f(a)]=f(b);par[f(b)]=f(c)}
+  const comp=new Map();tris.forEach(k=>{const r=f(I[k]);if(!comp.has(r))comp.set(r,{t:[],b:[1e9,-1e9,1e9,-1e9]});const C=comp.get(r);C.t.push(k);for(let j=0;j<3;j++){const i=I[k+j],x=v[i*14],y=v[i*14+1];C.b[0]=Math.min(C.b[0],x);C.b[1]=Math.max(C.b[1],x);C.b[2]=Math.min(C.b[2],y);C.b[3]=Math.max(C.b[3],y)}});
+  const all=[...comp.values()],wheels=all.filter(C=>C.t.length>=1000&&C.b[1]-C.b[0]<.6),hide=new Uint8Array(I.length/3);
+  const paint=(i,c)=>{const o=i*14;v[o+6]=c[0];v[o+7]=c[1];v[o+8]=c[2];v[o+9]=1;v[o+12]=0};
+  const T=hgC(G.tyre),Rm=hgC(G.rim),L=hgC(G.leg);
+  all.forEach(C=>{
+    if(wheels.includes(C)){const cx=(C.b[0]+C.b[1])/2,cy=(C.b[2]+C.b[3])/2,Rr=(C.b[3]-C.b[2])/2;C.t.forEach(k=>{for(let j=0;j<3;j++){const i=I[k+j];paint(i,Math.hypot(v[i*14]-cx,v[i*14+1]-cy)<.58*Rr?Rm:T)}});return}
+    });
+  const out=[];for(let k=0;k<I.length;k+=3)if(!hide[k/3])out.push(I[k],I[k+1],I[k+2]);return Uint16Array.from(out)}
 const HG_FIX={p2006t:[{box:[1.1,1.7,.55,1.62,.64,1.15],hinge:[1.63,.631],ang:.7988},{box:[1.95,2.66,.5,1.64,-1.15,-.6],hinge:[2.54,-.644],ang:-.7365}]};
 /* ---------- downloaded 3D models (glTF binary, baked by the converter: nose +X, up +Y, wheels on y=0) ---------- */
 const HG_GLB={
@@ -3520,10 +3562,11 @@ HG.glb={};
 function hgModelURL(f){return(/^https?:$/.test(location.protocol)?"":"https://tecnamp2008.github.io/")+"models/"+f+".glb"}
 /* starts the download once; state 1 loading, 2 ready, 3 failed */
 function hgFetchGLB(name){
-  const g=HG.glb[name]||(HG.glb[name]={state:0});
-  if(g.state)return g;g.state=1;
-  fetch(hgModelURL(name)).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>hgParseGLB(b,name))
-    .then(d=>{g.data=d;g.state=2;const c=HG.list[HG.i];if(c&&c.shape&&c.shape.glb===name)HG.anim=0;hgLoadMsg()}).catch(()=>{g.state=3;hgLoadMsg()});
+  const g=HG.glb[name]||(HG.glb[name]={state:0,tries:0});
+  if(g.state)return g;g.state=1;g.tries=(g.tries||0)+1;
+  g.p=fetch(hgModelURL(name),{cache:g.tries>1?"reload":"default"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>hgParseGLB(b,name))
+    .then(d=>{g.data=d;g.state=2;const c=HG.list[HG.i];if(c&&c.shape&&c.shape.glb===name)HG.anim=0;hgLoadMsg();hgStart()})
+    .catch(e=>{console.warn("Aircraft model "+name+" did not load:",e);if(g.tries<2){g.state=0;setTimeout(()=>{hgFetchGLB(name);hgLoadMsg()},1500)}else{g.state=3;hgLoadMsg();hgStart()}});
   return g;
 }
 function hgLoadMsg(){const el=$("hgLoad");if(!el)return;const a=HG.list[HG.i],n=a&&a.shape&&a.shape.glb,g=n&&HG.glb[n];el.hidden=!(g&&g.state===1)}
@@ -3561,14 +3604,14 @@ async function hgParseGLB(buf,name){
         if(SPC&&SPIN.blade&&me.extras&&me.extras.spin){const h=me.extras.spin,BL=hgC(SPIN.blade),TP=hgC(SPIN.tip);let R=0;for(let i=0;i<n;i++)R=Math.max(R,Math.hypot(v[i*14+1]-h[1],v[i*14+2]-h[2]));
           for(let i=0;i<n;i++){const o=i*14,r=Math.hypot(v[o+1]-h[1],v[o+2]-h[2]);if(r<SPIN.r||!R)continue;const f=r/R,c=f>.955||(f>.9&&f<.93)?TP:BL;v[o+6]=c[0];v[o+7]=c[1];v[o+8]=c[2];v[o+9]=1;v[o+12]=0}}
         const pp=(HG_PROPS[name]||[]).filter(q=>q.m===nd.mesh&&q.p===pi&&q.t[1]*3<=I.length);
-        if(!pp.length){prims.push({v,i:Uint16Array.from(I),tex:m.tex,blend:m.blend});return}
+        if(!pp.length){prims.push({v,i:HG_GEAR[name]&&m.flag===5?hgGearFix(HG_GEAR[name],v,I):Uint16Array.from(I),tex:m.tex,blend:m.blend});return}
         const own=new Uint8Array(I.length/3);
         pp.forEach(q=>{for(let k=q.t[0];k<q.t[1];k++)own[k]=1;
           const pv=v.slice(),pf=m.tex<0?0:2;for(let k=12;k<pv.length;k+=14)pv[k]=pf;
           const ix=[];for(let k=q.t[0];k<q.t[1];k++)ix.push(I[k*3],I[k*3+1],I[k*3+2]);
           extra.push({prims:[{v:pv,i:Uint16Array.from(ix),tex:m.tex,blend:false}],spin:q.hub,dir:q.dir})});
         const rest=[];for(let k=0;k<own.length;k++)if(!own[k])rest.push(I[k*3],I[k*3+1],I[k*3+2]);
-        prims.push({v,i:Uint16Array.from(rest),tex:m.tex,blend:m.blend})});
+        prims.push({v,i:HG_GEAR[name]&&m.flag===5?hgGearFix(HG_GEAR[name],v,rest):Uint16Array.from(rest),tex:m.tex,blend:m.blend})});
       meshes.push({prims,spin:me.extras&&me.extras.spin,dir:me.extras&&me.extras.dir||1})}
     (nd.children||[]).forEach(c=>walk(c,Mx))};
   (J.scenes[J.scene||0].nodes||[]).forEach(r=>walk(r,M4.tr(0,0,0)));meshes.push(...extra);
@@ -3602,11 +3645,24 @@ function hgModel(a){
   return HG.cache[key]={body:hgUpload(b.body),rotors:b.rotors.map(hgUpload),props:b.props,k,h:b.h,tex:hgLivery(b,S,a),blob:hgUpload(hgBlob(b.len*.42,Math.min(b.span*.2,b.len*.3)))};
 }
 function hgVisible(){return !$("tab-ac").hidden&&HG.seen&&document.visibilityState==="visible"}
-function hgStart(){if(!HG.raf&&HG.gl&&hgVisible()){HG.last=0;HG.raf=requestAnimationFrame(hgFrame)}}
+function hgStart(){if(!HG.raf&&HG.gl&&hgVisible()){HG.last=0;HG.raf=requestAnimationFrame(hgFrame)}hgSky()}
+/* the night sky: cover-sky.jpg made seamless (its two ends cross-faded) so it can wrap all the way round; one full turn of the aircraft = one full turn of the sky */
+function hgSky(){
+  if(HG.sky!==undefined)return;HG.sky=null;
+  const im=new Image();im.onload=()=>{try{
+    const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+    g.drawImage(im,-W/2,0);g.drawImage(im,W/2,0);
+    const a=document.createElement("canvas");a.width=W;a.height=H;const ga=a.getContext("2d");ga.drawImage(im,0,0);
+    const m=ga.createLinearGradient(0,0,W,0);m.addColorStop(0,"#0000");m.addColorStop(.28,"#000f");m.addColorStop(.72,"#000f");m.addColorStop(1,"#0000");
+    ga.globalCompositeOperation="destination-in";ga.fillStyle=m;ga.fillRect(0,0,W,H);g.drawImage(a,0,0);
+    const url=c.toDataURL("image/jpeg",.82),v=$("hgView");HG.sky={ar:W/H};v.style.setProperty("--hgsky",`url(${url})`);v.classList.add("sky");hgSkyMove();
+  }catch(e){}};im.src="cover-sky.jpg";
+}
+function hgSkyMove(){const v=$("hgView");if(!HG.sky||!v)return;const h=v.clientHeight*.51,tw=h*HG.sky.ar,x=-((HG.yaw/(2*Math.PI))%1)*tw;v.style.setProperty("--sx",x.toFixed(1)+"px")}
 function hgStop(){if(HG.raf)cancelAnimationFrame(HG.raf);HG.raf=0}
 const hgReduce=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function hgFrame(ts){
-  HG.raf=0;const gl=HG.gl;if(!gl||!hgVisible()||!HG.stage)return;
+  HG.raf=0;const gl=HG.gl;if(!gl||!hgVisible()||!HG.stage)return;hgSkyMove();
   const dt=HG.last?Math.min(.05,(ts-HG.last)/1000):0;HG.last=ts;
   const auto=hgReduce()?.1:.3;
   if(!HG.drag){
@@ -3636,7 +3692,7 @@ function hgFrame(ts){
   const P=HG.P;gl.useProgram(P.p);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
   gl.uniformMatrix4fv(P.uVP,false,VP);gl.uniformMatrix4fv(P.uLVP,false,LVP);gl.uniform3fv(P.uEye,eye);gl.uniform3fv(P.uL,Ld);gl.uniform1i(P.uTex,0);gl.uniform1i(P.uSh,1);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shOn?HG.sm.tex:HG.white);gl.uniform1f(P.uShSize,shOn?HG.sm.size:1);
-  {const lv=md.glb&&a?hgLiveryGL(md,a.shape.glb,(Object.entries(a.regs||{}).sort((x,y)=>y[1]-x[1])[0]||[(HG_LIV[a.shape.glb]||{}).reg||""])[0]):null;
+  {let lv=null;try{lv=md.glb&&a?hgLiveryGL(md,a.shape.glb,(Object.entries(a.regs||{}).sort((x,y)=>y[1]-x[1])[0]||[(HG_LIV[a.shape.glb]||{}).reg||""])[0]):null;}catch(e){lv=null;if(!HG.livErr){HG.livErr=1;console.warn("Livery not painted:",e)}}
    gl.uniform1i(P.uDS,2);gl.uniform1i(P.uDT,3);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,lv?lv.side:HG.clear);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,lv&&lv.top?lv.top:HG.clear);
    gl.uniform1f(P.uDec,lv?1:0);gl.uniform1f(P.uSkinMat,lv?lv.metal:-1);
    if(lv){gl.uniform1f(P.uZmax,lv.zmax);gl.uniform4fv(P.uSB,lv.sb);gl.uniform4fv(P.uTB,lv.tb);gl.uniform4fv(P.uK0,lv.k0);gl.uniform4fv(P.uK1,lv.k1);gl.uniform3fv(P.uBase,lv.base);gl.uniform3fv(P.uDet,lv.det)}
@@ -3695,12 +3751,15 @@ function hgPilotHtml(list,all){
 <p class="sub">${fmtDur(tt.total)} flight hours${!name||!photo?` · <button type="button" class="link" data-go="data">${name?"Add your photo":photo?"Add your name":"Add your name and photo"}</button>`:""}</p></div></div>
 <div class="hgchips">${chip("ac",list.length,"aircraft")}${chip("fl",all.n,"flights")}${chip("ap",all.apN,"airfields")}${all.ccN?chip("cc",all.ccN,"countries"):""}${chip("ld",all.ldg,"landings")}</div>`}
 function hgBar(f,cls){return`<div class="hgxp${cls?" "+cls:""}"><i style="width:${(100*f).toFixed(1)}%"></i></div>`}
+const HG_TIERS=["Familiar","Skilled","Expert","Master","Legend"];
+function hgRank(name){const n=Math.max(1,HG_TIERS.indexOf(name)+1),rows=n<=3?[n]:[n-2,2],st='<path d="M12 2.6l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.5l-5.6 3.1 1.3-6.2L3 9.1l6.3-.7z"/>';
+  return`<span class="hghex hgstars" title="${esc(name)}: ${n} of 5 stars">${rows.map(k=>`<i>${Array.from({length:k},()=>`<svg viewBox="0 0 24 24" aria-hidden="true">${st}</svg>`).join("")}</i>`).join("")}</span>`}
 function hgHex(n,cls){return`<span class="hghex${cls?" "+cls:""}"><b>${n}</b></span>`}
 function renderHangar(){
   const box=$("hgStats");if(!box)return;
   if(!ready){$("hgPilot").innerHTML=`<p class="sub" style="margin:0">Loading your entries</p>`;box.innerHTML="";$("hgThumbs").innerHTML="";return}
   if(!airports&&!airportsP)loadAirports().then(()=>{if(!$("tab-ac").hidden)renderHangar()}).catch(()=>{});
-  const{list,all}=hangarList();HG.list=list;if(HG.i>=list.length)HG.i=0;
+  const was=HG.list&&HG.list[HG.i]&&HG.list[HG.i].key,{list,all}=hangarList();HG.list=list;{const j=list.findIndex(x=>x.key===was);if(j>=0)HG.i=j}if(HG.i>=list.length)HG.i=0;
   const key=list.map(a=>a.key+a.n).join();if(key!==HG.key){HG.key=key}
   /* the pilot: name, photo and shoulder stripes */
   $("hgPilot").innerHTML=hgPilotHtml(list,all);
@@ -3729,7 +3788,7 @@ function hgSelect(i,quiet){
     cv.setAttribute("aria-label","3D model of "+a.name+", turning. Drag to turn it.");
     const tile=(k,v,sub)=>`<div><span>${k}</span><b>${v}</b>${sub?`<i>${sub}</i>`:""}</div>`;
     const sk=acSkills(s),bd=acBadges(s,a.me),got=bd.filter(b=>b[3]).length;
-    $("hgStats").innerHTML=`<div class="hgmast" style="--ac:${a.color}">${hgHex(lv.lv)}<div><p class="k">Mastery</p><p class="hgrank" title="${esc(lv.stage.d)}">${esc(lv.stage.n)}</p><p class="hgmile" title="${esc(lv.stage.d)}">${esc(lv.stage.t)}</p>${hgBar(lv.frac)}<p class="sub">${lv.next?`Next level (${esc(lv.next.t.toLowerCase())}): ${esc(lv.need.join(", "))} to go`:"Highest mastery reached"}</p>${hgCur(s)}</div></div>
+    $("hgStats").innerHTML=`<div class="hgmast" style="--ac:${a.color}">${hgRank(lv.stage.n)}<div><p class="k">Mastery</p><p class="hgrank" title="${esc(lv.stage.d)}">${esc(lv.stage.n)}</p><p class="hgmile" title="${esc(lv.stage.d)}">${esc(lv.stage.t)}</p>${hgBar(lv.frac)}</div></div>
 <div class="hggrid">${tile("Flight time",fmtDur(s.time))}${tile("Flights",s.n)}${tile("Landings",s.ldg,s.ldgN?s.ldgN+" at night":"")}${tile("Airfields",s.apN,s.ccN>1?s.ccN+" countries":"")}${tile("PIC",fmtDur(s.pic))}${tile("Night",fmtDur(s.night))}${tile("Longest",fmtDur(s.long))}${tile("Last flown",esc(longDate(s.last)))}</div>
 <p class="k hgsec">Skills</p><div class="hgskills">${sk.map(([nm,f,txt])=>{const lv10=Math.round(f*10);return`<div class="hgsk" title="${esc(txt)}"><span>${nm}</span><span class="seg">${Array.from({length:10},(_,j)=>`<i class="${j<lv10?"on":""}"></i>`).join("")}</span><b>${lv10}</b></div>`}).join("")}</div>
 <p class="k hgsec">Badges <span class="sub">${got} of ${bd.length}</span></p><div class="hgbadges">${bd.map(([id,nm,txt,on])=>`<div class="hgbadge${on?" on":""}" title="${esc(txt)}${on?"":" (locked)"}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${HG_ICON[id]}</svg><span>${esc(nm)}</span></div>`).join("")}</div>
@@ -3738,7 +3797,7 @@ ${hgCredit(a)}<p class="sub hgnote">First flown ${esc(longDate(s.first))}.</p>`;
   }
   const st=$("hgStats");st.classList.remove("pop");void st.offsetWidth;st.classList.add("pop");
   if(!hgGL()){$("hgMsg").textContent=HG.fail;$("hgMsg").hidden=false;return}
-  $("hgMsg").hidden=true;hgLoadMsg();(HG.list||[]).forEach(x=>{if(x.shape&&x.shape.glb)hgFetchGLB(x.shape.glb)});hgStart();
+  $("hgMsg").hidden=true;hgLoadMsg();{const cur=a&&a.shape&&a.shape.glb,rest=()=>(HG.list||[]).forEach(x=>{if(x.shape&&x.shape.glb)hgFetchGLB(x.shape.glb)});if(cur){const g=hgFetchGLB(cur);(g.p||Promise.resolve()).finally(rest)}else rest()}hgStart();
 }
 (function hgInput(){
   const v=$("hgView"),cv=$("hgCv");
