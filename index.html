@@ -3103,9 +3103,10 @@ void main(){
    vec2 su=vec2((vO.x-uSB.x)/(uSB.y-uSB.x),(uSB.w-vO.y)/(uSB.w-uSB.z));
    float ws=smoothstep(0.2,0.4,abs(n.z))*step(abs(vO.z),uZmax)*step(0.0,su.x)*step(su.x,1.0)*step(0.0,su.y)*step(su.y,1.0);
    if(vO.z<0.0)su.x=1.0-su.x;su.y=su.y*0.5+(vO.z<0.0?0.5:0.0);
-   vec4 d=texture2D(uDS,su);col=mix(col,d.rgb,d.a*ws);
+   float gz=smoothstep(0.02,0.14,abs(dot(normalize(vN),normalize(uEye-vW))));
+   vec4 d=texture2D(uDS,su,-0.6);float wd=ws*gz;col=col*(1.0-d.a*wd)+d.rgb*wd;
    vec2 tu=vec2((vO.x-uTB.x)/(uTB.y-uTB.x),(vO.z-uTB.z)/(uTB.w-uTB.z));
-   vec4 e=texture2D(uDT,tu);col=mix(col,e.rgb,e.a*smoothstep(0.4,0.6,abs(n.y))*step(0.0,tu.x)*step(tu.x,1.0)*step(0.0,tu.y)*step(tu.y,1.0));
+   vec4 e=texture2D(uDT,tu,-0.6);float we=smoothstep(0.4,0.6,abs(n.y))*step(0.0,tu.x)*step(tu.x,1.0)*step(0.0,tu.y)*step(tu.y,1.0)*gz;col=col*(1.0-e.a*we)+e.rgb*we;
   }
   float dt=inBox(uK0)||inBox(uK1)?clamp(lum/uDet.y,0.0,1.0):mix(1.0,clamp(lum/uDet.y,uDet.z,1.0),uDet.x);
   base=col*dt;if(uSkinMat>=0.0)mat=uSkinMat;
@@ -3119,6 +3120,9 @@ void main(){
  else if(mat>0.4&&mat<0.6){F0=0.03;refl=0.12;shin=16.0;ks=0.12;}
  else if(mat>0.6&&mat<0.8){F0=0.6;refl=1.0;shin=90.0;ks=0.9;}
  else if(mat>0.8){F0=0.04;refl=0.35;shin=60.0;ks=0.25;}
+#ifdef HG_DERIV
+ {vec3 dn=fwidth(N);float va=dot(dn,dn);shin=shin/(1.0+shin*va*1.5);}
+#endif
  float fr=F0+(1.0-F0)*pow(1.0-max(dot(N,V),0.0),5.0);
  vec3 amb=mix(vec3(0.05,0.055,0.08),vec3(0.22,0.25,0.38),0.5+0.5*N.y);
  float fill=max(dot(N,normalize(vec3(-0.6,0.3,-0.5))),0.0),rim=max(dot(N,normalize(vec3(-0.2,0.4,-0.9))),0.0);
@@ -3148,7 +3152,7 @@ function hgGL(){
   try{gl=cv.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:false,stencil:true})||cv.getContext("experimental-webgl",{antialias:true,stencil:true})}catch(e){gl=null}
   if(!gl){HG.fail="Your browser cannot show 3D here, so the models are hidden. Your stats are still here.";return null}
   const prog=(vs,fs)=>{const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s};const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);return gl.getProgramParameter(p,gl.LINK_STATUS)?p:null};
-  const p=prog(HG_VS,HG_FS);if(!p){HG.fail="3D could not start on this device. Your stats are still here.";return null}
+  const dx=gl.getExtension("OES_standard_derivatives"),p=(dx&&prog(HG_VS,"#extension GL_OES_standard_derivatives : enable\n#define HG_DERIV 1\n"+HG_FS))||prog(HG_VS,HG_FS);if(!p){HG.fail="3D could not start on this device. Your stats are still here.";return null}
   const P={p};["aP","aN","aC","aT"].forEach(a=>P[a]=gl.getAttribLocation(p,a));["uM","uVP","uLVP","uEye","uL","uTex","uSh","uShOn","uShSize","uA","uDim","uDS","uDT","uDec","uZmax","uSkinMat","uSB","uTB","uK0","uK1","uBase","uDet"].forEach(u=>P[u]=gl.getUniformLocation(p,u));
   HG.gl=gl;HG.P=P;
   /* shadows need high precision in fragment shaders */
@@ -3390,10 +3394,13 @@ function hgLiveryGL(md,name,reg){
   const L=HG_LIV[name];if(!L)return null;md.liv=md.liv||{};
   if(md.liv[reg])return md.liv[reg];
   const t=hgLiveryTex(name,reg);if(!t)return null;
-  const up=cv=>{const gl=HG.gl,x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-    /* no mipmaps: a projected texture seen edge-on would blur the far-away paint into the surface */
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR));
-    [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));return x};
+  /* premultiplied with mipmaps and anisotropic filtering, so stripes and lettering stay calm while the aircraft turns;
+     the shader fades paint seen edge-on, which keeps far-away paint from smearing across a surface */
+  const up=cv=>{const gl=HG.gl,x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));
+    if(HG.aniso)gl.texParameterf(gl.TEXTURE_2D,HG.aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(16,gl.getParameter(HG.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return x};
   const c=hgC(L.base),k=L.keep||[];
   return md.liv[reg]={side:up(t.side),top:t.top?up(t.top):null,base:c,det:L.det,sb:L.sb,tb:L.tb||[0,1,0,1],zmax:L.zmax,metal:L.metal==null?-1:L.metal,
     k0:k[0]||[0,0,0,0],k1:k[1]||[0,0,0,0]};
