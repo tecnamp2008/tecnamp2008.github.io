@@ -387,8 +387,10 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   let ready;
   const session = new Promise(resolve => { ready = resolve; });
 
-  /* --- guest view: sign in with guest101 / guest101 to look around a copy of the owner's logbook
-     (guest-logbook.json, without name, photo, licence or documents); nothing a guest does is saved --- */
+  /* --- guest view: sign in with guest101 / guest101 to look around a copy of the owner's logbook.
+     The copy is guest-logbook.csv, the logbook's own CSV download (flights and simulator sessions only:
+     no name, photo, licence or documents); upload a newer download under that name to refresh it.
+     Nothing a guest does is saved --- */
   const GUEST = "guest101";
   const guestOn = () => { try { return sessionStorage.getItem("lb-guest") === "1"; } catch (e) { return false; } };
   function enterGuest() {
@@ -410,7 +412,12 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     let docs = {}, listeners = [];
     const clone = o => o === undefined ? undefined : JSON.parse(JSON.stringify(o));
     const merge = (a, b) => { for (const k in b) { const v = b[k]; if (v && typeof v === "object" && !Array.isArray(v) && a[k] && typeof a[k] === "object") merge(a[k], v); else a[k] = clone(v); } return a; };
-    const load = fetch("guest-logbook.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("missing"); return r.json(); }).then(j => { docs = (j && j.docs) || {}; });
+    const load = fetch("guest-logbook.csv", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("missing"); return r.text(); }).then(text => {
+      const res = typeof window.fromCsv === "function" ? window.fromCsv(text) : { error: "not ready" };
+      if (res.error) throw new Error(res.error);
+      docs = { profile: { opening: {} } };
+      res.entries.forEach((e, i) => { const k = "m-" + e.date.slice(0, 7); (docs[k] || (docs[k] = { entries: {} })).entries["guest" + String(i + 1).padStart(4, "0")] = e; });
+    });
     const emit = () => { const snap = { docs: Object.keys(docs).filter(id => id < "zf-").map(id => ({ id, data: () => clone(docs[id]) })), metadata: { fromCache: false } }; listeners.forEach(f => f(snap)); };
     return {
       collection() {
@@ -512,7 +519,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       ev.preventDefault();
       const email = $g("inEmail").value.trim(), pass = $g("inPass").value;
       if (email.toLowerCase() === GUEST && pass === GUEST) {
-        fetch("guest-logbook.json", { method: "HEAD", cache: "no-store" })
+        fetch("guest-logbook.csv", { method: "HEAD", cache: "no-store" })
           .then(r => { if (r.ok) enterGuest(); else say("formMsg", "The guest logbook is not ready yet. Try again later."); })
           .catch(() => say("formMsg", "No connection. Check your internet and try again."));
         return;
