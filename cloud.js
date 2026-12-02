@@ -456,17 +456,170 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #siteMsgs .none{color:#9fa9cf;margin:6px 0 4px}
 #siteToast{position:fixed;z-index:90;right:16px;bottom:16px;max-width:min(380px,calc(100% - 32px));padding:14px 16px;border-radius:14px;background:#0b1230f2;border:1px solid #d9bd7880;color:#e6e9fb;box-shadow:0 14px 34px #0008;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;gap:12px;align-items:flex-start}
 #siteToast .t{flex:1;min-width:0}#siteToast .t span{display:block;font-size:12px;color:#d9bd78;letter-spacing:.06em;text-transform:uppercase}#siteToast .t b{display:block;overflow-wrap:anywhere}
-#siteToast button{border:0;border-radius:8px;cursor:pointer;font:inherit}#siteToast .open{background:#d9bd78;color:#101c3d;font-weight:600;padding:6px 12px}#siteToast .x{background:none;color:#dfe5ff;font-size:20px;line-height:1;padding:2px 6px}`;
+#siteToast button{border:0;border-radius:8px;cursor:pointer;font:inherit}#siteToast .open{background:#d9bd78;color:#101c3d;font-weight:600;padding:6px 12px}#siteToast .x{background:none;color:#dfe5ff;font-size:20px;line-height:1;padding:2px 6px}
+/* ===== Log the Sky front page (shown while signed out) ===== */
+#gate{background:radial-gradient(1100px 620px at 85% -8%,#1b2c5a66,#0000 70%),radial-gradient(900px 500px at -10% 40%,#16244d55,#0000 70%),#070d22;scroll-behavior:smooth;font-family:Jost,"Century Gothic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){#gate{scroll-behavior:auto}}
+#gate .lnav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:18px;padding:14px 5vw;transition:background .3s,box-shadow .3s}
+#gate .lnav.solid{background:#070d22e6;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 #ffffff14}
+#gate .brand{display:flex;align-items:center;gap:11px;background:none;border:0;padding:0;color:#fff;cursor:pointer}
+#gate .brand svg{width:40px;height:40px;flex:none}
+#gate .brand span{font:600 19px/1 Jost,"Century Gothic",system-ui,sans-serif;letter-spacing:.24em;color:#f0d79a;white-space:nowrap}
+#gate .lnav nav{display:flex;gap:2px;margin-left:auto}
+#gate .lnav nav button{background:none;border:0;color:#c9d1f2;font:500 15px Jost,system-ui,sans-serif;padding:8px 13px;border-radius:9px;cursor:pointer}
+#gate .lnav nav button:hover{color:#fff;background:#ffffff12}
+#gate .navIn{margin-left:6px;font:600 15px Jost,system-ui,sans-serif;padding:9px 20px;border-radius:99px;border:1px solid #d9bd78;background:none;color:#f0d79a;cursor:pointer;white-space:nowrap}
+#gate .navIn:hover{background:#d9bd78;color:#101c3d}
+#gate .ltsPath{stroke-dashoffset:60;animation:ltsDraw 2.4s .3s ease-out forwards}
+@keyframes ltsDraw{to{stroke-dashoffset:0}}
+#gate .hero{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:4vw;align-items:center;min-height:calc(100vh - 68px);box-sizing:border-box;padding:10px 5vw 56px;max-width:1500px;margin:0 auto}
+#gate .eyebrow{display:block;font:500 13px Jost,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#d9bd78}
+#gate .heroText h1{font:600 clamp(38px,4.7vw,68px)/1.04 Jost,"Century Gothic",system-ui,sans-serif;letter-spacing:-.01em;margin:16px 0 20px;color:#fff}
+#gate .heroText h1 em{font-style:normal;background:linear-gradient(90deg,#f6e2ad,#d9bd78 60%,#c9a65a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#gate .lead{font-size:clamp(17px,1.35vw,20px);line-height:1.55;color:#c9d1f2;max-width:33em;margin:0}
+#gate .ctas{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 22px}
+#gate .cta{font:600 16px Jost,system-ui,sans-serif;padding:14px 28px;border-radius:99px;border:0;background:linear-gradient(180deg,#f3dda4,#d9bd78);color:#101c3d;cursor:pointer;box-shadow:0 10px 28px #d9bd783d;transition:transform .2s,box-shadow .2s}
+#gate .cta:hover{transform:translateY(-2px);box-shadow:0 14px 34px #d9bd7855}
+#gate .cta.ghost{background:#ffffff12;color:#fff;border:1px solid #ffffff38;box-shadow:none}
+#gate .cta.ghost:hover{background:#ffffff1f}
+#gate .ticks{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 22px;color:#aeb6da;font-size:15px}
+#gate .ticks li::before{content:"";display:inline-block;width:11px;height:6px;margin:0 9px 3px 1px;border-left:2px solid #62d6a2;border-bottom:2px solid #62d6a2;transform:rotate(-45deg)}
+#gate .heroArt{position:relative;display:flex;align-items:center;min-height:min(80vh,780px);padding:40px 0}
+#gate .heroArt .photos{position:absolute;inset:0 0 0 14%;height:auto;border-radius:30px;overflow:hidden;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff1a}
+#gate .heroArt .photos img{object-position:50% 50%}
+#gate .heroArt .photos img:nth-child(1){object-position:50% 44%}#gate .heroArt .photos img:nth-child(2){object-position:50% 62%}#gate .heroArt .photos img:nth-child(3){object-position:50% 46%}
+#gate .heroArt .photos img.on{animation:ltsZoom 9s ease-out both}
+@keyframes ltsZoom{from{transform:scale(1.09)}to{transform:scale(1)}}
+#gate .heroArt .photos::after{background:linear-gradient(200deg,#08102a00 35%,#08102a8c 75%,#08102acc 100%)}
+#gate .heroArt .wrap{position:relative;min-height:0;display:block;padding:0;width:min(400px,100%);margin:0}
+#gate .heroArt .card{max-width:none;background:#0b1230d9;box-shadow:0 26px 70px #000b}
+#gate .card h2{font-family:Jost,"Century Gothic",system-ui,sans-serif}
+#gate .lsec{position:relative;max-width:1240px;margin:0 auto;padding:96px 5vw}
+#gate .st{font:600 clamp(30px,3.2vw,44px)/1.12 Jost,"Century Gothic",system-ui,sans-serif;color:#fff;margin:12px 0 14px;text-align:center;letter-spacing:-.005em}
+#gate .lsec>.eyebrow{text-align:center}
+#gate .sl{color:#aeb6da;text-align:center;max-width:40em;margin:0 auto 46px;font-size:17px;line-height:1.6}
+#gate .fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#gate .feat{padding:26px 24px;border-radius:20px;background:linear-gradient(180deg,#121d40d9,#0b1230d9);border:1px solid #ffffff17;transition:transform .3s,border-color .3s,box-shadow .3s}
+#gate .feat:hover{transform:translateY(-4px);border-color:#d9bd7866;box-shadow:0 18px 40px #0007}
+#gate .feat .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#d9bd781f;color:#f0d79a}
+#gate .feat svg{width:25px;height:25px}
+#gate .feat h3{font:600 19px Jost,system-ui,sans-serif;margin:16px 0 6px;color:#fff}
+#gate .feat p{margin:0;color:#aeb6da;font-size:15px;line-height:1.55}
+#gate .story{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6vw;align-items:center}
+#gate .story .pic{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;box-shadow:0 30px 70px #000a,0 0 0 1px #ffffff17}
+#gate .story .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+#gate .story .st,#gate .story .eyebrow{text-align:left}
+#gate .steps{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
+#gate .steps li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;padding:16px 18px;border-radius:16px;background:#ffffff08;border:1px solid #ffffff12}
+#gate .steps b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#d9bd78;color:#101c3d;font:600 17px Jost,system-ui,sans-serif}
+#gate .steps h3{margin:2px 0 4px;font:600 17px Jost,system-ui,sans-serif;color:#fff}
+#gate .steps p{margin:0;color:#aeb6da;font-size:15px;line-height:1.5}
+#gate .plans{display:grid;grid-template-columns:repeat(2,minmax(0,380px));justify-content:center;gap:22px;align-items:stretch}
+#gate .plan{position:relative;display:flex;flex-direction:column;padding:32px 30px 30px;border-radius:24px;background:#0b1230e6;border:1px solid #ffffff1f}
+#gate .plan.pro{border-color:#d9bd78;background:linear-gradient(180deg,#1b2a57,#0b1230 70%);box-shadow:0 24px 70px #d9bd7824}
+#gate .plan .tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#d9bd78;color:#101c3d;font:600 12px Jost,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border-radius:99px;white-space:nowrap}
+#gate .plan h3{font:600 21px Jost,system-ui,sans-serif;margin:0;color:#fff}
+#gate .plan .who{margin:4px 0 0;color:#aeb6da;font-size:15px}
+#gate .price{display:flex;align-items:baseline;gap:8px;font:600 50px/1 Jost,system-ui,sans-serif;color:#fff;margin:20px 0 2px}
+#gate .price small{font-size:16px;color:#aeb6da;font-weight:500}
+#gate .plan ul{list-style:none;padding:0;margin:20px 0 26px;flex:1}
+#gate .plan li{position:relative;padding:7px 0 7px 28px;color:#d6dcf5;font-size:15px;line-height:1.45}
+#gate .plan li::before{content:"";position:absolute;left:3px;top:13px;width:11px;height:6px;border-left:2px solid #62d6a2;border-bottom:2px solid #62d6a2;transform:rotate(-45deg)}
+#gate .plan .cta{width:100%}
+#gate .pnote{text-align:center;color:#aeb6da;font-size:15px;margin:26px auto 0;max-width:38em;line-height:1.55}
+#gate .faq{max-width:780px;margin:0 auto}
+#gate .faq details{border-bottom:1px solid #ffffff1a}
+#gate .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font:500 18px Jost,system-ui,sans-serif;color:#fff}
+#gate .faq summary::-webkit-details-marker{display:none}
+#gate .faq summary::after{content:"+";flex:none;color:#d9bd78;font-size:26px;line-height:1;transition:transform .25s}
+#gate .faq details[open] summary::after{transform:rotate(45deg)}
+#gate .faq details p{margin:-4px 0 20px;color:#aeb6da;font-size:16px;line-height:1.6}
+#gate .final{text-align:center;padding-top:40px}
+#gate .final .ctas{justify-content:center}
+#gate .lfoot{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:30px 5vw 44px;border-top:1px solid #ffffff14;color:#8f99c2;font-size:14px}
+#gate .lfoot .brand svg{width:30px;height:30px}#gate .lfoot .brand span{font-size:15px}
+#gate .lfoot nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+#gate .lfoot nav button{background:none;border:0;padding:0;color:#aeb6da;font:14px Jost,system-ui,sans-serif;cursor:pointer}
+#gate .lfoot nav button:hover{color:#f0d79a}
+#gate .rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+#gate .rv.in{opacity:1;transform:none}
+#gate .fgrid .rv:nth-child(3n+2){transition-delay:.08s}#gate .fgrid .rv:nth-child(3n){transition-delay:.16s}
+@media (prefers-reduced-motion:reduce){#gate .rv{opacity:1;transform:none;transition:none}#gate .heroArt .photos img.on{animation:none}#gate .ltsPath{animation:none;stroke-dashoffset:0}}
+#gate .credit{display:none}
+#gate .heroText h1,#gate .st,#gate .feat h3,#gate .steps h3,#gate .plan h3{text-transform:none}
+#gate .st{letter-spacing:-.005em}
+#gate .lnav nav,#gate .lfoot nav{border:0;background:none;box-shadow:none;padding:0;position:static;margin-top:0}
+#gate .lnav nav{margin-left:auto}
+#gate .lsec,#gate .hero{scroll-margin-top:76px}
+#gate.returning .lnav,#gate.returning .heroText,#gate.returning .lsec,#gate.returning .lfoot{display:none}
+#gate.returning .hero{display:flex;justify-content:center;min-height:100vh;padding:20px}
+#gate.returning .heroArt{width:min(560px,100%);justify-content:center}
+#gate.returning .heroArt .photos{inset:0}
+#gate .tour{max-width:1080px;margin:0 auto}
+#gate .ttabs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 22px;border:0;background:none;box-shadow:none;padding:0;position:static}
+#gate .ttabs button{appearance:none;border:1px solid #ffffff1f;background:#0b1230b3;color:#c9cfea;font:500 15px Jost,system-ui,sans-serif;padding:10px 20px;border-radius:999px;cursor:pointer;text-transform:none;letter-spacing:.01em;transition:background .25s,color .25s,border-color .25s;box-shadow:none;margin:0}
+#gate .ttabs button:hover{border-color:#d9bd7866;color:#fff}
+#gate .ttabs button[aria-selected="true"]{background:linear-gradient(180deg,#f0d79a,#d2b46e);color:#141a33;border-color:transparent;font-weight:600}
+#gate .ttabs button:focus-visible{outline:2px solid #f0d79a;outline-offset:3px}
+#gate .tframe{border-radius:20px;overflow:hidden;background:#070c22;border:1px solid #ffffff1c;box-shadow:0 40px 90px #000c,0 0 0 1px #00000040,0 0 80px #d9bd7812}
+#gate .tbar{display:flex;align-items:center;gap:7px;padding:11px 16px;background:#0d1533;border-bottom:1px solid #ffffff12}
+#gate .tbar i{width:11px;height:11px;border-radius:50%;background:#ffffff26}
+#gate .tbar span{margin:0 auto;transform:translateX(-27px);font:12px ui-monospace,Menlo,monospace;color:#8d96bf;background:#ffffff0d;padding:4px 16px;border-radius:999px}
+#gate .tview{display:grid}
+#gate .tpane{grid-area:1/1;margin:0;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
+#gate .tpane.on{opacity:1;visibility:visible;transition:opacity .6s ease}
+#gate .tshot{aspect-ratio:16/10;overflow:hidden;background:#070c22}
+#gate .tshot img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+#gate .tshot.paper{background:#e9ecf6}
+#gate .tshot.paper img{object-fit:cover;object-position:0 50%}
+#gate .tpane figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:18px 22px 20px;background:#0d1533;border-top:1px solid #ffffff12}
+#gate .tpane figcaption b{font:600 18px Jost,system-ui,sans-serif;color:#fff}
+#gate .tpane figcaption span{color:#aeb6da;font-size:15px;line-height:1.5;flex:1 1 380px}
+#gate .tnote{text-align:center;color:#8d96bf;font-size:14px;margin:18px 0 0}
+#gate .tnote button{background:none;border:0;padding:0;margin-left:6px;color:#f0d79a;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#gate .tpane,#gate .tpane.on{transition:none}}
+@media (max-width:1100px){#gate .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:960px){
+#gate .lnav{padding:12px 16px;gap:10px}#gate .lnav nav{display:none}#gate .navIn{margin-left:auto;padding:8px 16px}
+#gate .brand svg{width:34px;height:34px}#gate .brand span{font-size:16px;letter-spacing:.2em}
+#gate .hero{display:block;min-height:0;padding:4px 14px 30px}
+#gate .heroText{padding:14px 6px 26px}
+#gate .heroText h1{font-size:clamp(34px,9vw,46px)}
+#gate .heroArt{display:block;min-height:0;padding:34vh 0 0}
+#gate .heroArt .photos{inset:0 0 auto 0;height:calc(34vh + 170px);border-radius:24px}
+#gate .heroArt .photos img:nth-child(1){object-position:50% 47%}#gate .heroArt .photos img:nth-child(2){object-position:50% 62%}#gate .heroArt .photos img:nth-child(3){object-position:50% 45%}
+#gate .heroArt .wrap{width:auto;margin:0 10px 10px;padding:0}
+#gate.returning .heroArt{padding-top:30vh;width:100%}
+#gate .lsec{padding:64px 18px}
+#gate .story{grid-template-columns:1fr;gap:28px}#gate .story .pic{aspect-ratio:4/3}
+#gate .plans{grid-template-columns:minmax(0,1fr)}
+#gate .lfoot{padding:26px 18px 36px}
+}
+@media (max-width:600px){#gate .fgrid{grid-template-columns:minmax(0,1fr)}#gate .ttabs{gap:6px}#gate .ttabs button{padding:8px 14px;font-size:14px}#gate .tframe{border-radius:14px}#gate .tbar{padding:8px 12px}#gate .tbar span{display:none}#gate .tpane figcaption{padding:14px 16px 16px}#gate .tpane figcaption b{font-size:16px}#gate .tpane figcaption span{font-size:14px}#gate .lnav .brand span{font-size:14px;letter-spacing:.16em}#gate .eyebrow{letter-spacing:.16em}}
+`;
   document.head.appendChild(style);
 
   const G_ICON = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-16.9z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.7l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
+  const LOGO = k => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ltsG${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2ad"/><stop offset="1" stop-color="#c9a65a"/></linearGradient></defs><circle cx="32" cy="32" r="29.5" fill="#0b1433" stroke="url(#ltsG${k})" stroke-width="2.4"/><path d="M9.5 42 Q32 35.5 54.5 42" fill="none" stroke="#d9bd7870" stroke-width="1.6" stroke-linecap="round"/><path class="ltsPath" d="M12.5 48.5 C21.5 47.5 30 41 37.6 29.2" fill="none" stroke="url(#ltsG${k})" stroke-width="2.3" stroke-linecap="round" stroke-dasharray="2.6 4"/><g transform="translate(43.2 22) rotate(38)" fill="url(#ltsG${k})"><path d="M0-9.4c1.1 0 1.5 1.7 1.5 3.5v4.1L9.4 3v2L1.5 2.6v4.4l2.7 2v1.3L0 9.3l-4.2 1V9l2.7-2V2.6L-9.4 5V3l7.9-4.8v-4.1c0-1.8.4-3.5 1.5-3.5z"/></g><circle cx="19.5" cy="18" r="1.4" fill="#f0d79a"/><circle cx="27.5" cy="11.5" r=".95" fill="#f0d79aaa"/><circle cx="14" cy="27.5" r=".85" fill="#f0d79a88"/></svg>`;
   const gate = document.createElement("div");
   gate.id = "gate";
   gate.innerHTML = `
-<div class="photos" aria-hidden="true"><img src="hero-1.jpg" alt="" class="on"><img alt="" data-src="hero-3.jpg"><img alt="" data-src="hero-2.jpg"><img alt="" data-src="hero-4.jpg"></div>
-<div class="wrap"><div class="card">
-  <h2>Pilot Logbook</h2>
-  <p class="sub">Your EASA logbook in the cloud.</p>
+<header class="lnav"><button type="button" class="brand" data-go="top" aria-label="Log the Sky, back to top">${LOGO("n")}<span>LOG THE SKY</span></button>
+<nav aria-label="Page"><button type="button" data-go="features">Features</button><button type="button" data-go="tour">See it</button><button type="button" data-go="journey">Your journey</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="faq">Questions</button></nav>
+<button type="button" class="navIn" id="navIn">Sign in</button></header>
+<section class="hero" id="lts-top">
+  <div class="heroText">
+    <span class="eyebrow">The EASA pilot logbook in the cloud</span>
+    <h1>Every hour you fly,<br><em>beautifully logged.</em></h1>
+    <p class="lead">Log the Sky keeps your flights, totals, currency and documents in one place, with live airport weather, a globe of everywhere you have flown and a 3D hangar of every aircraft in your logbook.</p>
+    <div class="ctas"><button type="button" class="cta" data-start>Start free</button><button type="button" class="cta ghost" data-demo>Try the demo</button></div>
+    <ul class="ticks"><li>EASA FCL.050 format</li><li>Phone, tablet and computer</li><li>Export your data any time</li></ul>
+  </div>
+  <div class="heroArt">
+    <div class="photos" aria-hidden="true"><img src="sky-1.webp" alt="" class="on"><img alt="" data-src="sky-2.webp"><img alt="" data-src="sky-3.webp"></div>
+    <div class="wrap"><div class="card">
+  <h2>Your logbook</h2>
+  <p class="sub">Sign in, or create a free account in a minute.</p>
   <p id="gateText" class="msg" role="status" hidden></p>
   <div id="gateForms" hidden>
     <div class="tabs" role="tablist"><button type="button" role="tab" id="tabIn" aria-selected="true">Sign in</button><button type="button" role="tab" id="tabUp" aria-selected="false">Create account</button></div>
@@ -504,9 +657,127 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   <button type="button" class="go" id="gateButton" hidden></button>
   <button type="button" class="installLink" id="gateInstall">Get the app for Windows, iPhone or Android</button>
   <p class="small privacy">The site's owner can see each account's email, name, photo and how often it is used, and can send messages to accounts. Your logbook itself stays private.</p>
-</div><p class="credit">Created by Nahin Sarker</p></div>`;
+</div></div>
+  </div>
+</section>
+<section class="lsec" id="lts-features">
+  <span class="eyebrow rv">Features</span>
+  <h2 class="st rv">Everything a pilot logs, in one place</h2>
+  <p class="sl rv">Built by a pilot for pilots: the logbook you need for your licence, with the tools you wish your paper logbook had.</p>
+  <div class="fgrid"><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8.5 7.5h7M8.5 11h7"/></svg></span><h3>A real EASA logbook</h3><p>Every column of the EASA FCL.050 logbook, page totals and brought-forward hours, in UTC.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/></svg></span><h3>Your hours at a glance</h3><p>Total, PIC, dual, night, IFR, single- and multi-engine and simulator time, always added up.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16.2 9.5"/></svg></span><h3>Stay current</h3><p>Takeoffs and landings in the last 90 days, rating hours, and a check that your counts match.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.2 4.2 0 0 1-.7-8.35A5.6 5.6 0 0 1 17.1 9a4.75 4.75 0 0 1 .4 9.5z"/><path d="M11 13.5l-1.5 3h3l-1.5 3"/></svg></span><h3>Live airport weather</h3><p>METAR and TAF in plain language, a runway wind dial with crosswind, and a CAVOK check.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9M12 3c-2.6 2.6-3.8 5.6-3.8 9s1.2 6.4 3.8 9"/></svg></span><h3>Every route on a globe</h3><p>See everywhere you have flown on a 3D globe, with your airfields and countries counted.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z"/></svg></span><h3>A 3D hangar</h3><p>Turn every aircraft you have flown in 3D, painted in its livery, with mastery levels and badges.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg></span><h3>Licence and medical</h3><p>Keep your licence, medical and ratings together, with reminders before anything expires.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span><h3>On every device</h3><p>Phone, tablet and computer stay in sync. Install it like an app, or use the Windows program offline.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><h3>Yours to keep</h3><p>Print a signed logbook in A4, or download a CSV or full backup whenever you like.</p></div></div>
+</section>
+<section class="lsec" id="lts-tour">
+  <span class="eyebrow rv">See it in action</span>
+  <h2 class="st rv">This is what you get</h2>
+  <p class="sl rv">Real screens from Log the Sky, filled with the logbook of a demo pilot.</p>
+  <div class="tour rv">
+    <div class="ttabs" role="tablist" aria-label="App screens"><button type="button" role="tab" id="tt-log" aria-controls="tp-log" aria-selected="true" tabindex="0">Logbook</button><button type="button" role="tab" id="tt-dash" aria-controls="tp-dash" aria-selected="false" tabindex="-1">Dashboard</button><button type="button" role="tab" id="tt-ac" aria-controls="tp-ac" aria-selected="false" tabindex="-1">3D hangar</button><button type="button" role="tab" id="tt-wx" aria-controls="tp-wx" aria-selected="false" tabindex="-1">Weather</button></div>
+    <div class="tframe"><div class="tbar" aria-hidden="true"><i></i><i></i><i></i><span>logthesky.com</span></div><div class="tview"><figure class="tpane on" role="tabpanel" id="tp-log" aria-labelledby="tt-log"><div class="tshot paper"><img src="app-log.webp" alt="Two pages of an EASA pilot logbook filled in with sample flights" loading="lazy" width="1280" height="530"></div><figcaption><b>The EASA logbook, page by page</b><span>Every column of the FCL.050 logbook on white pages, with page totals and hours brought forward. Print it and sign it whenever you need it.</span></figcaption></figure><figure class="tpane" role="tabpanel" id="tp-dash" aria-labelledby="tt-dash" aria-hidden="true"><div class="tshot"><img src="app-dash.webp" alt="The dashboard showing 185 total flight hours and the hours split by category" loading="lazy" width="1280" height="800"></div><figcaption><b>Your hours at a glance</b><span>Total, PIC, dual, single- and multi-engine, night and simulator time, all added up the moment you save a flight.</span></figcaption></figure><figure class="tpane" role="tabpanel" id="tp-ac" aria-labelledby="tt-ac" aria-hidden="true"><div class="tshot"><img src="app-ac.webp" alt="A Cessna 172 shown in 3D in the hangar view" loading="lazy" width="1280" height="800"></div><figcaption><b>Every aircraft you have flown</b><span>Turn each type in 3D, painted in its livery, with your flights, airfields and landings counted.</span></figcaption></figure><figure class="tpane" role="tabpanel" id="tp-wx" aria-labelledby="tt-wx" aria-hidden="true"><div class="tshot"><img src="app-wx.webp" alt="Decoded METAR and TAF for Frankfurt-Egelsbach with a runway wind dial" loading="lazy" width="1280" height="800"></div><figcaption><b>Weather for your airfield</b><span>METAR and TAF in plain language, with a runway wind dial that works out headwind and crosswind for you.</span></figcaption></figure></div></div>
+    <p class="tnote">Sample flights from a made-up pilot. Your own logbook looks exactly like this. <button type="button" data-demo>Open the demo</button></p>
+  </div>
+</section>
+<section class="lsec" id="lts-journey">
+  <div class="story">
+    <div class="pic rv"><img src="sky-3.webp" alt="An airliner flying past a full moon above the clouds" loading="lazy"></div>
+    <div>
+      <span class="eyebrow rv">Your journey</span>
+      <h2 class="st rv">From first solo to the flight deck</h2>
+      <p class="sl rv" style="text-align:left;margin:0">Log the Sky grows with you, and notices the milestones along the way.</p>
+      <ol class="steps">
+        <li class="rv"><b>1</b><div><h3>Student pilot</h3><p>First solo, solo cross-country and the 150 NM qualifying flight are picked out for you.</p></div></li>
+        <li class="rv"><b>2</b><div><h3>Building hours</h3><p>Night rating hours, the 300 NM CPL cross-country and rating hours are checked as you log.</p></div></li>
+        <li class="rv"><b>3</b><div><h3>Every type you fly</h3><p>Mastery levels from Familiar to Legend, with stars, badges and the registrations you have flown.</p></div></li>
+        <li class="rv"><b>4</b><div><h3>Airline and beyond</h3><p>Totals, currency and a printable logbook ready for every check ride and job application.</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+<section class="lsec" id="lts-pricing">
+  <span class="eyebrow rv">Pricing</span>
+  <h2 class="st rv">Simple, pilot-friendly pricing</h2>
+  <p class="sl rv">Start free and log your first flights with every feature. Upgrade when your logbook grows.</p>
+  <div class="plans">
+    <div class="plan rv"><h3>Free</h3><p class="who">For your first flights</p><div class="price">€0</div>
+      <ul><li>Every feature included</li><li>Your first 50 flights</li><li>Weather, map and 3D hangar</li><li>Export your data any time</li></ul>
+      <button type="button" class="cta ghost" data-start>Start free</button></div>
+    <div class="plan pro rv"><span class="tag">Founding price · limited time</span><h3>Pro</h3><p class="who">For pilots who keep flying</p><div class="price">€20<small>/ year</small></div>
+      <ul><li>Unlimited flights and simulator sessions</li><li>Every new feature as it arrives</li><li>Sync on all your devices</li><li>Printable logbook and full backups</li></ul>
+      <button type="button" class="cta" data-start>Get started</button></div>
+  </div>
+  <p class="pnote rv">Paid plans open soon. Until then everything is free, and pilots who join now keep the €20 founding price for as long as they stay subscribed.</p>
+</section>
+<section class="lsec" id="lts-faq">
+  <span class="eyebrow rv">Questions</span>
+  <h2 class="st rv">Good to know</h2>
+  <div class="faq rv">
+    <details><summary>What happens if I stop paying?</summary><p>Nothing is locked away. Your logbook stays yours to open, print and download as a CSV file or full backup. Only adding new flights needs an active plan.</p></details>
+    <details><summary>Who can see my logbook?</summary><p>Only you. The site owner can see your account's email, name, photo and how often it is used, but never your entries.</p></details>
+    <details><summary>Can I bring my existing logbook?</summary><p>Yes. Enter your brought-forward totals from your paper logbook, or import a CSV file or a backup made by Log the Sky.</p></details>
+    <details><summary>Which devices does it work on?</summary><p>Any modern browser on a phone, tablet or computer. You can add it to your home screen like an app, or use the Windows program, which also works offline.</p></details>
+    <details><summary>Which logbook format does it use?</summary><p>The EASA FCL.050 columns with all times in UTC, plus a printable A4 logbook with a left and right sheet for every page, ready to sign.</p></details>
+  </div>
+  <div class="final">
+    <h2 class="st rv">Ready for your next flight?</h2>
+    <div class="ctas rv"><button type="button" class="cta" data-start>Create your free account</button><button type="button" class="cta ghost" data-demo>Try the demo</button></div>
+  </div>
+</section>
+<footer class="lfoot"><button type="button" class="brand" data-go="top" aria-label="Log the Sky, back to top">${LOGO("f")}<span>LOG THE SKY</span></button>
+<nav aria-label="Footer"><button type="button" data-go="features">Features</button><button type="button" data-go="tour">See it</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="faq">Questions</button><button type="button" data-demo>Demo</button><button type="button" id="footApp">Get the app</button></nav>
+<span>© <span id="ltsYear">2026</span> Log the Sky · Created by Nahin Sarker</span></footer>`;
   document.body.appendChild(gate);
   const $g = id => gate.querySelector("#" + id);
+  /* --- front page: smooth scrolling links, sticky menu, reveal on scroll, demo and sign-up shortcuts --- */
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try { if (localStorage.getItem("lts-in") === "1") gate.classList.add("returning"); } catch (e) {}
+  const goTo = id => { const el = gate.querySelector("#lts-" + id); if (el) el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); };
+  gate.querySelectorAll("[data-go]").forEach(b => { b.onclick = () => goTo(b.dataset.go); });
+
+  /* app tour: tabs show one screen at a time, and move on by themselves every 6 seconds while in view until someone picks a tab */
+  (() => {
+    const tour = gate.querySelector(".tour"); if (!tour) return;
+    const tabs = [...tour.querySelectorAll('[role="tab"]')], panes = [...tour.querySelectorAll(".tpane")];
+    let cur = 0, picked = false, seen = false, hover = false;
+    const show = (i, focus) => {
+      cur = (i + tabs.length) % tabs.length;
+      tabs.forEach((t, k) => { const on = k === cur; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+      panes.forEach((p, k) => { const on = k === cur; p.classList.toggle("on", on); if (on) p.removeAttribute("aria-hidden"); else p.setAttribute("aria-hidden", "true"); });
+      if (focus) tabs[cur].focus();
+    };
+    tabs.forEach((t, k) => {
+      t.onclick = () => { picked = true; show(k); };
+      t.onkeydown = e => {
+        const step = { ArrowRight: 1, ArrowLeft: -1, Home: -cur, End: tabs.length - 1 - cur }[e.key];
+        if (step === undefined) return;
+        e.preventDefault(); picked = true; show(cur + step, true);
+      };
+    });
+    tour.addEventListener("pointerenter", () => { hover = true; });
+    tour.addEventListener("pointerleave", () => { hover = false; });
+    if (calm) return;
+    if ("IntersectionObserver" in window) new IntersectionObserver(l => { seen = l[0].isIntersecting; }, { root: gate, threshold: 0.35 }).observe(tour);
+    setInterval(() => { if (!picked && seen && !hover && !gate.hidden && !document.hidden) show(cur + 1); }, 6000);
+  })();
+  const toCard = up => {
+    const card = gate.querySelector(".card");
+    card.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+    const tab = gate.querySelector(up ? "#tabUp" : "#tabIn");
+    if (tab && !gate.querySelector("#gateForms").hidden) tab.click();
+    setTimeout(() => { const f = gate.querySelector(up ? "#upName" : "#inEmail"); if (f && f.offsetParent) f.focus({ preventScroll: true }); }, calm ? 0 : 450);
+  };
+  gate.querySelector("#navIn").onclick = () => toCard(false);
+  gate.querySelectorAll("[data-start]").forEach(b => { b.onclick = () => toCard(true); });
+  gate.querySelectorAll("[data-demo]").forEach(b => { b.onclick = () => {
+    fetch("guest-logbook.csv", { method: "HEAD", cache: "no-store" })
+      .then(r => { if (r.ok) enterGuest(); else { toCard(false); say("formMsg", "The demo is not ready yet. Try again later."); } })
+      .catch(() => { toCard(false); say("formMsg", "No connection. Check your internet and try again."); });
+  }; });
+  const navBar = gate.querySelector(".lnav");
+  gate.addEventListener("scroll", () => { navBar.classList.toggle("solid", gate.scrollTop > 8); }, { passive: true });
+  const yearEl = gate.querySelector("#ltsYear"); if (yearEl) yearEl.textContent = new Date().getFullYear();
+  if ("IntersectionObserver" in window && !calm) {
+    const io = new IntersectionObserver(list => list.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { root: gate, threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    gate.querySelectorAll(".rv").forEach(el => io.observe(el));
+  } else gate.querySelectorAll(".rv").forEach(el => el.classList.add("in"));
   /* the other photos load after the page, then fade in turn every 7 seconds while the sign-in screen shows */
   addEventListener("load", () => {
     const pics = [...gate.querySelectorAll(".photos img")];
@@ -523,9 +794,12 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   const text = $g("gateText"), button = $g("gateButton");
   $g("gateInstall").hidden = installedNow();
   $g("gateInstall").onclick = install;
+  $g("footApp").hidden = installedNow();
+  $g("footApp").onclick = install;
 
   function screen(which) {
     gate.hidden = false;
+    if (which === "forms") { gate.classList.remove("returning"); try { localStorage.removeItem("lts-in"); } catch (e) {} }
     $g("gateForms").hidden = which !== "forms";
     $g("verifyBox").hidden = which !== "verify";
   }
@@ -754,6 +1028,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       if (signedIn) return;
       signedIn = user.uid;
       gate.hidden = true;
+      try { localStorage.setItem("lts-in", "1"); } catch (e) {}
       const bar = document.createElement("div");
       bar.id = "account";
       const who = document.createElement("span");
@@ -768,7 +1043,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       if (right && !installedNow()) {
         const ib = document.createElement("button");
         ib.type = "button"; ib.className = "installBtn"; ib.innerHTML = DL_ICON + "<span>Get the app</span>";
-        ib.title = "Download Pilot Logbook for Windows, or install it on your phone";
+        ib.title = "Download Log the Sky for Windows, or install it on your phone";
         ib.onclick = install;
         right.prepend(ib);
       }
