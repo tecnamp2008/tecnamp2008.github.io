@@ -65,6 +65,16 @@ h3{font:600 18px/1.2 var(--display);margin:0 0 8px}
 .themeBtn{font-size:14px;color:#e4e8fb;background:#ffffff14;border:1px solid #ffffff38;border-radius:99px;padding:5px 14px;display:flex;align-items:center;gap:7px}
 .themeBtn:hover{background:#ffffff26}
 .themeBtn svg{width:15px;height:15px}
+/* see-through panels (default): the blocks of information let the night-Earth background show through, frosted; "Solid" brings back the plain panels */
+:root[data-glass=on] :is(.card,.panel,.docCard,.hItem,fieldset){background:#ffffffad;border-color:#ffffffa8;-webkit-backdrop-filter:blur(9px) saturate(1.2);backdrop-filter:blur(9px) saturate(1.2)}
+:root[data-glass=on][data-theme=dark] :is(.card,.panel,.docCard,.hItem,fieldset){background:#0e17347a;border-color:#ffffff24}
+@media (prefers-color-scheme:dark){:root[data-glass=on]:not([data-theme=light]) :is(.card,.panel,.docCard,.hItem,fieldset){background:#0e17347a;border-color:#ffffff24}}
+:root[data-glass=on] :is(.card,.panel,.docCard,.hItem) :is(fieldset,.panel,.card){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-glass=on] .ck .pnl{background:linear-gradient(180deg,#121d40db,#0e1734d1);border-color:#ffffff24;-webkit-backdrop-filter:blur(9px) saturate(1.2);backdrop-filter:blur(9px) saturate(1.2)}
+:root[data-glass=on][data-theme=dark] .ck .pnl{background:linear-gradient(180deg,#121d4094,#0e17347a)}
+@media (prefers-color-scheme:dark){:root[data-glass=on]:not([data-theme=light]) .ck .pnl{background:linear-gradient(180deg,#121d4094,#0e17347a)}}
+:root[data-glass=on] .ck .pnl .pnl{background:#0b12303d;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-transparency:reduce){:root[data-glass=on] :is(.card,.panel,.docCard,.hItem,fieldset,.ck .pnl){-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}}
 #status{font-size:14px;color:#e4e8fb;display:flex;align-items:center;gap:8px;border:1px solid #ffffff38;border-radius:99px;padding:5px 14px}
 #status::before{content:"";width:9px;height:9px;border-radius:50%;background:#f0bd55}
 #status[data-s="ok"]::before{background:#62d6a2}
@@ -577,13 +587,13 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
 .ledger tfoot td.cert{font:500 11px var(--display);color:var(--print);white-space:normal;vertical-align:middle;padding:4px 8px}
 .cert .sig{display:block;border-top:1px solid var(--rule);margin-top:34px;padding-top:3px;text-transform:uppercase;font-size:10px}
 </style>
-<script>try{var t=localStorage.getItem("logbook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("logbook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}document.documentElement.dataset.glass="on";try{if(localStorage.getItem("logbook-glass")==="off")document.documentElement.dataset.glass="off"}catch(e){}</script>
 </head>
 <body>
 <div class="cover"><div class="in">
 <header>
   <div class="pilot"><button type="button" id="avatar" class="avatar" title="Add your photo" aria-label="Add your photo"><img id="avatarImg" alt="" hidden><span id="avatarText" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z"/></svg></span></button><div><h1 id="title">Pilot Logbook</h1><p id="holder">EASA flight crew record. All times in UTC.</p></div></div>
-  <div class="headR"><button type="button" id="bellBtn" class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Reminders</span><b id="bellCount" hidden></b></button><button type="button" id="themeBtn" class="themeBtn" aria-pressed="false"></button><div id="status" role="status">Connecting to cloud storage</div></div>
+  <div class="headR"><button type="button" id="bellBtn" class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Reminders</span><b id="bellCount" hidden></b></button><button type="button" id="themeBtn" class="themeBtn" aria-pressed="false"></button><button type="button" id="glassBtn" class="themeBtn" aria-pressed="true"></button><div id="status" role="status">Connecting to cloud storage</div></div>
 </header>
 <div class="strip" id="strip"></div>
 <nav role="tablist">
@@ -1873,6 +1883,11 @@ function renderTheme(){const d=isDark(),b=$("themeBtn");b.innerHTML=(d?SUN:MOON)
 $("themeBtn").addEventListener("click",()=>{const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("logbook-theme",t)}catch(e){}renderTheme()});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",renderTheme);
 renderTheme();
+const GLASS_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="13" rx="2" stroke-dasharray="3 2.2"/><rect x="8" y="3" width="13" height="13" rx="2"/></svg>';
+const SOLID_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="13" rx="2" fill="currentColor" fill-opacity=".35"/><rect x="8" y="3" width="13" height="13" rx="2" fill="currentColor" fill-opacity=".8"/></svg>';
+function renderGlass(){const on=document.documentElement.dataset.glass!=="off",b=$("glassBtn");b.innerHTML=(on?SOLID_ICON:GLASS_ICON)+"<span>"+(on?"Solid":"See-through")+"</span>";b.setAttribute("aria-pressed",String(on));b.title=on?"Make the information panels solid":"Make the information panels see-through"}
+$("glassBtn").addEventListener("click",()=>{const on=document.documentElement.dataset.glass==="off";document.documentElement.dataset.glass=on?"on":"off";try{localStorage.setItem("logbook-glass",on?"on":"off")}catch(e){}renderGlass()});
+renderGlass();
 function render(){if(ready&&typeof wxStart==="function")wxStart();renderDash();renderDocs();renderAlerts();if($("historyDlg").open)renderHistory();if(!$("tab-map").hidden)renderMap();if(!$("tab-ac").hidden)renderHangar();renderPilot();$("holder").textContent=(profile.lic?"Licence "+profile.lic+" · ":"")+"EASA flight crew record. All times in UTC.";renderStrip();renderRows();renderTotals();renderLists()}
 function renderStrip(){
   const t=totals(entries,profile.opening);
