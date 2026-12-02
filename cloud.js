@@ -210,6 +210,148 @@
       catch (e) { msg.textContent = "Copying is blocked here. Use Copy widget key above instead."; }
     };
   }
+  /* --- the site's account list and messages ---
+     Each account keeps a short card in directory/{uid}: email, name, photo, when it joined and was last active,
+     how often it signed in and changed its logbook, and how many entries it has. Only the site's admin can read
+     the cards (see the database rules); the logbook itself stays private. Messages the admin sends are in notices. */
+  const MAIL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+  const TAB_NAMES = { dash: "Dashboard", log: "Logbook", ac: "Aircraft", map: "Map", wx: "Weather", docs: "Documents", totals: "Totals", data: "Pilot details" };
+  function siteLink(s, user, bar, before) {
+    const F = s.F, store = s.store, ok = typeof F.increment === "function" && typeof F.serverTimestamp === "function";
+    if (!ok) return { changed() {}, counts() {} };
+    const me = F.doc(store, "directory", user.uid);
+    const day = () => new Date().toISOString().slice(0, 10);
+    const put = data => F.setDoc(me, data, { merge: true }).catch(() => {});
+    const card = { email: user.email || "", last: F.serverTimestamp(), verified: !!user.emailVerified, dev: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "phone" : "computer" };
+    if (user.metadata && user.metadata.creationTime) card.created = new Date(user.metadata.creationTime).toISOString();
+    if (user.photoURL && /^https:\/\//.test(user.photoURL)) card.gphoto = user.photoURL.slice(0, 500);
+    if (user.displayName) card.name = user.displayName.slice(0, 80);
+    let fresh = true;
+    try { fresh = sessionStorage.getItem("lb-seen") !== user.uid; sessionStorage.setItem("lb-seen", user.uid); } catch (e) {}
+    if (fresh) { card.signIns = F.increment(1); card.act = { [day()]: { s: F.increment(1) } }; }
+    put(card).then(() => fresh && tidy());
+    /* activity is kept for 120 days */
+    async function tidy() {
+      try {
+        const snap = await F.getDoc(me), act = (snap.exists() && snap.data().act) || {}, cut = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10), gone = {};
+        Object.keys(act).forEach(d => { if (d < cut) gone[d] = F.deleteField(); });
+        if (Object.keys(gone).length) put({ act: gone });
+      } catch (e) {}
+    }
+    /* logbook changes are counted and sent together, at most every 20 seconds */
+    let pending = 0, timer = null;
+    const flush = () => { clearTimeout(timer); timer = null; if (!pending) return; const n = pending; pending = 0; put({ changes: F.increment(n), lastChange: F.serverTimestamp(), last: F.serverTimestamp(), act: { [day()]: { c: F.increment(n) } } }); };
+    addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+    /* entry counts, name and photo follow the logbook */
+    let shown = "", countTimer = null;
+    function counts(docs) {
+      clearTimeout(countTimer);
+      countTimer = setTimeout(async () => {
+        let flights = 0, sims = 0, prof = {};
+        docs.forEach(d => {
+          const v = d.data() || {};
+          if (d.id === "profile") prof = v;
+          else if (/^m-/.test(d.id)) Object.values(v.entries || {}).forEach(e => { if (e && !e.del) { if (e.t === "s") sims++; else flights++; } });
+        });
+        const out = { flights, sims };
+        const nm = String(prof.name || "").trim().slice(0, 80);
+        if (nm) out.name = nm;
+        out.photo = await thumb(prof.photo);
+        const sig = JSON.stringify(out);
+        if (sig !== shown) { shown = sig; put(out); }
+      }, 2500);
+    }
+    function thumb(src) {
+      return new Promise(done => {
+        if (typeof src !== "string" || !/^data:image\/(png|jpe?g|webp);base64,/.test(src)) { done(""); return; }
+        const im = new Image();
+        im.onload = () => {
+          try {
+            const c = document.createElement("canvas"), n = 128, k = Math.max(n / im.width, n / im.height);
+            c.width = c.height = n;
+            c.getContext("2d").drawImage(im, (n - im.width * k) / 2, (n - im.height * k) / 2, im.width * k, im.height * k);
+            done(c.toDataURL("image/jpeg", .78));
+          } catch (e) { done(""); }
+        };
+        im.onerror = () => done("");
+        im.src = src;
+      });
+    }
+    messages(s, user, bar, before, put);
+    adminCheck(s, bar, before);
+    return { changed(n) { if (!(n > 0)) return; pending += n; if (!timer) timer = setTimeout(flush, 20000); }, counts };
+  }
+  async function adminCheck(s, bar, before) {
+    const F = s.F;
+    if (typeof F.getDocs !== "function") return;
+    try { await F.getDocs(F.query(F.collection(s.store, "directory"), F.limit(1))); }
+    catch (e) { return; }
+    const a = document.createElement("a");
+    a.className = "adminLink"; a.href = "admin.html"; a.textContent = "Site control";
+    a.title = "Accounts, activity and messages";
+    bar.insertBefore(a, before);
+  }
+  async function messages(s, user, bar, before, put) {
+    const F = s.F;
+    if (typeof F.getDocs !== "function") return;
+    const col = F.collection(s.store, "notices");
+    let list = [], seen = "";
+    try {
+      const [a, b, mine] = await Promise.all([
+        F.getDocs(F.query(col, F.where("all", "==", true))),
+        F.getDocs(F.query(col, F.where("to", "array-contains", user.uid))),
+        F.getDoc(F.doc(s.store, "directory", user.uid))
+      ]);
+      const byId = {};
+      [...a.docs, ...b.docs].forEach(d => { byId[d.id] = Object.assign({ id: d.id }, d.data()); });
+      list = Object.values(byId).map(m => Object.assign(m, { ms: stamp(m.at) })).filter(m => m.title).sort((x, y) => y.ms - x.ms).slice(0, 40);
+      seen = (mine.exists() && mine.data().seen) || "";
+    } catch (e) { return; }
+    if (!list.length) return;
+    const unread = () => list.filter(m => new Date(m.ms).toISOString() > seen);
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "msgBtn";
+    const paint = () => { const n = unread().length; btn.innerHTML = MAIL_ICON + "<span>Messages</span>" + (n ? "<b>" + n + "</b>" : ""); btn.title = n ? n + " new message" + (n === 1 ? "" : "s") + " from the site" : "Messages from the site"; };
+    paint();
+    bar.insertBefore(btn, before);
+    const dlg = document.createElement("dialog");
+    dlg.id = "siteMsgs";
+    dlg.setAttribute("aria-label", "Messages from the site");
+    document.body.appendChild(dlg);
+    function markRead() { if (!unread().length) return; seen = new Date(list[0].ms).toISOString(); put({ seen }); paint(); const t = document.getElementById("siteToast"); if (t) t.remove(); }
+    function go(tab) { dlg.close(); const b = document.querySelector('[data-tab="' + tab + '"]'); if (b) { b.click(); scrollTo(0, 0); } }
+    function open() {
+      const fresh = new Set(unread().map(m => m.id));
+      dlg.innerHTML = '<div class="hd"><h3>Messages from the site</h3><button type="button" class="x" aria-label="Close">&times;</button></div><div class="list"></div>';
+      const box = dlg.querySelector(".list");
+      list.forEach(m => {
+        const el = document.createElement("div");
+        el.className = "m" + (fresh.has(m.id) ? " new" : "");
+        const b = document.createElement("b"); b.textContent = m.title;
+        const t = document.createElement("time"); t.textContent = new Date(m.ms).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) + (fresh.has(m.id) ? " · new" : "");
+        const p = document.createElement("p"); p.textContent = m.body || "";
+        el.append(b, t, p);
+        if (m.link && TAB_NAMES[m.link]) { const o = document.createElement("button"); o.type = "button"; o.textContent = "Open " + TAB_NAMES[m.link]; o.onclick = () => go(m.link); el.append(o); }
+        box.append(el);
+      });
+      dlg.querySelector(".x").onclick = () => dlg.close();
+      dlg.showModal();
+      markRead();
+    }
+    btn.onclick = open;
+    const first = unread()[0];
+    if (first) {
+      const t = document.createElement("div");
+      t.id = "siteToast"; t.setAttribute("role", "status");
+      t.innerHTML = '<div class="t"><span>New message</span><b></b></div><button type="button" class="open">Read</button><button type="button" class="x" aria-label="Dismiss">&times;</button>';
+      t.querySelector("b").textContent = first.title + (unread().length > 1 ? " (+" + (unread().length - 1) + " more)" : "");
+      t.querySelector(".open").onclick = open;
+      t.querySelector(".x").onclick = () => t.remove();
+      document.body.appendChild(t);
+    }
+  }
+  const stamp = v => v && typeof v.toMillis === "function" ? v.toMillis() : typeof v === "number" ? v : Date.parse(v) || 0;
   const DL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
 
   const style = document.createElement("style");
@@ -297,7 +439,24 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cover{background-image:var(--skyfade),url(cover-sky.jpg)!important}}
 @media (max-width:900px){.cover{--skyfade:linear-gradient(180deg,#08102a99 0,#08102ac0 60%,#08102a 100%),linear-gradient(#0000,#0000)}}
 #account{text-shadow:0 1px 4px #000a;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;max-width:1840px;margin:0 auto;padding:8px 16px 0;font-size:13px;color:#c9d1f2}
-#account button{font-size:13px;padding:4px 10px;background:none;color:#fff;border-color:#ffffff55}`;
+#account button{font-size:13px;padding:4px 10px;background:none;color:#fff;border-color:#ffffff55}
+#account a.adminLink{font-size:13px;padding:4px 10px;border:1px solid #d9bd78aa;border-radius:6px;color:#f0d79a;text-decoration:none}
+#account a.adminLink:hover{background:#d9bd7826}
+#account .msgBtn{display:inline-flex;align-items:center;gap:6px}#account .msgBtn svg{width:14px;height:14px}
+#account .msgBtn b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d9bd78;color:#101c3d;font-size:11px;line-height:18px;text-align:center}
+#gate .privacy{margin:14px 0 0;font-size:12px;color:#aeb6da;text-align:center}
+#siteMsgs{max-width:460px;width:calc(100% - 24px);border:1px solid #ffffff2e;border-radius:16px;padding:0;background:#0b1230;color:#e6e9fb;box-shadow:0 20px 50px #0009;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#siteMsgs::backdrop{background:#050a1aa6}
+#siteMsgs .hd{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px}#siteMsgs h3{margin:0;color:#d9bd78;font-size:17px;letter-spacing:.04em}
+#siteMsgs .x{background:none;border:0;color:#dfe5ff;font-size:22px;line-height:1;width:32px;height:32px;border-radius:8px;cursor:pointer}#siteMsgs .x:hover{background:#ffffff14}
+#siteMsgs .list{max-height:min(60vh,520px);overflow:auto;padding:0 18px 16px}
+#siteMsgs .m{padding:12px 14px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff14;margin-top:10px}#siteMsgs .m.new{border-color:#d9bd7899;background:#d9bd7814}
+#siteMsgs .m b{display:block;color:#fff}#siteMsgs .m time{display:block;font-size:12px;color:#9fa9cf;margin:2px 0 6px}#siteMsgs .m p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe3fa}
+#siteMsgs .m button{margin-top:10px;padding:6px 14px;border:0;border-radius:8px;background:#d9bd78;color:#101c3d;font-weight:600;cursor:pointer}
+#siteMsgs .none{color:#9fa9cf;margin:6px 0 4px}
+#siteToast{position:fixed;z-index:90;right:16px;bottom:16px;max-width:min(380px,calc(100% - 32px));padding:14px 16px;border-radius:14px;background:#0b1230f2;border:1px solid #d9bd7880;color:#e6e9fb;box-shadow:0 14px 34px #0008;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;gap:12px;align-items:flex-start}
+#siteToast .t{flex:1;min-width:0}#siteToast .t span{display:block;font-size:12px;color:#d9bd78;letter-spacing:.06em;text-transform:uppercase}#siteToast .t b{display:block;overflow-wrap:anywhere}
+#siteToast button{border:0;border-radius:8px;cursor:pointer;font:inherit}#siteToast .open{background:#d9bd78;color:#101c3d;font-weight:600;padding:6px 12px}#siteToast .x{background:none;color:#dfe5ff;font-size:20px;line-height:1;padding:2px 6px}`;
   document.head.appendChild(style);
 
   const G_ICON = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-16.9z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.7l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
@@ -344,6 +503,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   </div>
   <button type="button" class="go" id="gateButton" hidden></button>
   <button type="button" class="installLink" id="gateInstall">Get the app for Windows, iPhone or Android</button>
+  <p class="small privacy">The site's owner can see each account's email, name, photo and how often it is used, and can send messages to accounts. Your logbook itself stays private.</p>
 </div><p class="credit">Created by Nahin Sarker</p></div>`;
   document.body.appendChild(gate);
   const $g = id => gate.querySelector("#" + id);
@@ -612,7 +772,9 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
         ib.onclick = install;
         right.prepend(ib);
       }
-      ready({ uid: user.uid, store, F, reader });
+      const sess = { uid: user.uid, store, F, reader };
+      try { sess.link = siteLink(sess, user, bar, out); } catch (e) {}
+      ready(sess);
       passwordCard(user, U);
       widgetCard(user);
       emailCard(user);
@@ -672,7 +834,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 
   function database(s) {
     if (s.guest) return guestDb();
-    const F = s.F;
+    const F = s.F, link = s.link || { changed() {}, counts() {} };
     const CODES = { "permission-denied": "permission_denied", "unauthenticated": "revoked", "resource-exhausted": "resource_exhausted", "invalid-argument": "invalid_argument" };
     const problem = error => ({ code: CODES[error && error.code] || "unavailable" });
     async function send(job) {
@@ -685,11 +847,13 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
         return {
           doc(id) {
             const ref = F.doc(s.store, path, id);
+            /* each item in the history of changes is one logbook change */
+            const counted = data => r => { if (/^log-/.test(id)) link.changed(Object.keys((data && data.items) || {}).length); return r; };
             return {
               get: () => send(async () => { const snap = await F.getDoc(ref); return { exists: snap.exists(), data: () => snap.data() }; }),
-              set: data => send(() => F.setDoc(ref, data)),
+              set: data => send(() => F.setDoc(ref, data)).then(counted(data)),
               /* merge keeps the other entries in the same month; updateDoc would replace them all */
-              update: data => send(() => F.setDoc(ref, data, { merge: true }))
+              update: data => send(() => F.setDoc(ref, data, { merge: true })).then(counted(data))
             };
           },
           limit(count) {
@@ -699,7 +863,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
                   /* scans of documents ("zf-" files) are left out here and fetched one at a time when opened */
                   F.query(F.collection(s.store, path), F.where(F.documentId(), "<", "zf-"), F.limit(count)),
                   { includeMetadataChanges: true },
-                  snap => next({ docs: snap.docs.map(d => ({ id: d.id, data: () => d.data() })), metadata: { fromCache: snap.metadata.fromCache } }),
+                  snap => { const docs = snap.docs.map(d => ({ id: d.id, data: () => d.data() })); try { link.counts(docs); } catch (e) {} next({ docs, metadata: { fromCache: snap.metadata.fromCache } }); },
                   error => fail(problem(error))
                 );
               }
