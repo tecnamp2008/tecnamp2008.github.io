@@ -1,15 +1,30 @@
 {
-  "name": "Pilot Logbook",
-  "short_name": "Logbook",
-  "description": "Your EASA pilot logbook, saved in your own cloud.",
+  "name": "Log the Sky",
+  "short_name": "Log the Sky",
+  "description": "Your EASA pilot logbook in the cloud.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#101c3d",
   "theme_color": "#101c3d",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
