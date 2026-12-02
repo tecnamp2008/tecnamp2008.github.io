@@ -464,7 +464,8 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .lnav.solid{background:#070d22e6;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 #ffffff14}
 #gate .brand{display:flex;align-items:center;gap:11px;background:none;border:0;padding:0;color:#fff;cursor:pointer}
 #gate .brand svg{width:40px;height:40px;flex:none}
-#gate .brand span{font:600 19px/1 Jost,"Century Gothic",system-ui,sans-serif;letter-spacing:.24em;color:#f0d79a;white-space:nowrap}
+#gate .brand span{font:400 23px/1 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.14em;color:#f4efe3;white-space:nowrap}
+#gate .brand:hover span{color:#fff}
 #gate .lnav nav{display:flex;gap:2px;margin-left:auto}
 #gate .lnav nav button{background:none;border:0;color:#c9d1f2;font:500 15px Jost,system-ui,sans-serif;padding:8px 13px;border-radius:9px;cursor:pointer}
 #gate .lnav nav button:hover{color:#fff;background:#ffffff12}
@@ -492,7 +493,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 @keyframes ltsZoom{from{transform:scale(1.09)}to{transform:scale(1)}}
 #gate .heroArt .photos::after{background:linear-gradient(200deg,#08102a00 35%,#08102a8c 75%,#08102acc 100%)}
 #gate .heroArt .wrap{position:relative;min-height:0;display:block;padding:0;width:min(400px,100%);margin:0}
-#gate .heroArt .card{max-width:none;background:#0b1230d9;box-shadow:0 26px 70px #000b}
+#gate .heroArt .card{max-width:none;background:#0b1230b8;-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1);box-shadow:0 26px 70px #000b}
 #gate .card h2{font-family:Jost,"Century Gothic",system-ui,sans-serif}
 #gate .lsec{position:relative;max-width:1240px;margin:0 auto;padding:96px 5vw}
 #gate .st{font:600 clamp(30px,3.2vw,44px)/1.12 Jost,"Century Gothic",system-ui,sans-serif;color:#fff;margin:12px 0 14px;text-align:center;letter-spacing:-.005em}
@@ -555,6 +556,31 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate.returning .hero{display:flex;justify-content:center;min-height:100vh;padding:20px}
 #gate.returning .heroArt{width:min(560px,100%);justify-content:center}
 #gate.returning .heroArt .photos{inset:0}
+#gate .lockup{margin:0 0 30px}
+#gate .lockup svg{display:block;width:min(300px,62%);height:auto;margin:0 0 10px -8px}
+#gate .wordmark{margin:0;font:400 clamp(30px,3.2vw,40px)/1 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.17em;color:#f4efe3}
+#gate .lockup .under{margin:12px 0 0;font:500 12px Jost,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#d9bd78}
+#gate .lockup+.eyebrow{padding-top:22px;border-top:1px solid #ffffff1a}
+#gate .lhang{max-width:1080px;margin:0 auto}
+#gate .lhbox{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(120% 120% at 50% 15%,#16254f,#070d22 70%);border:1px solid #ffffff1c;box-shadow:0 36px 80px #000a}
+#gate .lhbox canvas{display:block;width:100%;height:min(62vh,520px);touch-action:pan-y;cursor:grab}
+#gate .lhbox.grab canvas{cursor:grabbing}
+#gate .lhcap{position:absolute;left:0;right:0;bottom:0;margin:0;display:flex;flex-direction:column;gap:2px;padding:46px 26px 22px;background:linear-gradient(0deg,#070d22e6,#070d2200);pointer-events:none}
+#gate .lhcap b{font:400 26px Cardo,Georgia,serif;letter-spacing:.04em;color:#fff}
+#gate .lhcap span{font:500 12px Jost,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#d9bd78}
+#gate .lhwait,#gate .lhoff{position:absolute;inset:auto 0 46%;margin:0;text-align:center;color:#aeb6da;font-size:15px;pointer-events:none}
+#gate .lhoff{inset:auto 10% 46%;line-height:1.5}
+#gate .lhhint{position:absolute;top:16px;right:18px;margin:0;font:500 11px Jost,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ffffff6e;pointer-events:none}
+#gate .lhpick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 0;border:0;background:none;box-shadow:none;padding:0;position:static}
+#gate .lhpick button{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0;border:1px solid #ffffff1f;background:#0b1230b3;border-radius:14px;padding:10px 18px;cursor:pointer;box-shadow:none;text-transform:none;transition:border-color .25s,background .25s}
+#gate .lhpick button b{font:500 15px Jost,system-ui,sans-serif;color:#dfe5ff}
+#gate .lhpick button i{font:400 11px Jost,system-ui,sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#8d96bf}
+#gate .lhpick button:hover{border-color:#d9bd7866}
+#gate .lhpick button[aria-selected="true"]{background:linear-gradient(180deg,#f0d79a,#d2b46e);border-color:transparent}
+#gate .lhpick button[aria-selected="true"] b{color:#141a33;font-weight:600}
+#gate .lhpick button[aria-selected="true"] i{color:#3c3a2c}
+#gate .lhpick button:focus-visible{outline:2px solid #f0d79a;outline-offset:3px}
+#gate .lhnote{max-width:46em;margin:24px auto 0;text-align:center;color:#8d96bf;font-size:14px;line-height:1.6}
 #gate .tour{max-width:1080px;margin:0 auto}
 #gate .ttabs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 22px;border:0;background:none;box-shadow:none;padding:0;position:static}
 #gate .ttabs button{appearance:none;border:1px solid #ffffff1f;background:#0b1230b3;color:#c9cfea;font:500 15px Jost,system-ui,sans-serif;padding:10px 20px;border-radius:999px;cursor:pointer;text-transform:none;letter-spacing:.01em;transition:background .25s,color .25s,border-color .25s;box-shadow:none;margin:0}
@@ -595,24 +621,28 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .plans{grid-template-columns:minmax(0,1fr)}
 #gate .lfoot{padding:26px 18px 36px}
 }
-@media (max-width:600px){#gate .fgrid{grid-template-columns:minmax(0,1fr)}#gate .ttabs{gap:6px}#gate .ttabs button{padding:8px 14px;font-size:14px}#gate .tframe{border-radius:14px}#gate .tbar{padding:8px 12px}#gate .tbar span{display:none}#gate .tpane figcaption{padding:14px 16px 16px}#gate .tpane figcaption b{font-size:16px}#gate .tpane figcaption span{font-size:14px}#gate .lnav .brand span{font-size:14px;letter-spacing:.16em}#gate .eyebrow{letter-spacing:.16em}}
+@media (max-width:960px){#gate .lockup svg{width:min(260px,70%)}#gate .lhbox canvas{height:min(48vh,380px)}#gate .lhcap{padding:34px 18px 16px}#gate .lhcap b{font-size:21px}}
+@media (max-width:600px){#gate .lhpick{gap:6px}#gate .lhpick button{padding:8px 13px}#gate .lhpick button b{font-size:14px}#gate .lockup .under{letter-spacing:.14em}#gate .fgrid{grid-template-columns:minmax(0,1fr)}#gate .ttabs{gap:6px}#gate .ttabs button{padding:8px 14px;font-size:14px}#gate .tframe{border-radius:14px}#gate .tbar{padding:8px 12px}#gate .tbar span{display:none}#gate .tpane figcaption{padding:14px 16px 16px}#gate .tpane figcaption b{font-size:16px}#gate .tpane figcaption span{font-size:14px}#gate .lnav .brand span{font-size:14px;letter-spacing:.16em}#gate .eyebrow{letter-spacing:.16em}}
 `;
   document.head.appendChild(style);
 
   const G_ICON = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-16.9z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.7l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
-  const LOGO = k => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ltsG${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2ad"/><stop offset="1" stop-color="#c9a65a"/></linearGradient></defs><circle cx="32" cy="32" r="29.5" fill="#0b1433" stroke="url(#ltsG${k})" stroke-width="2.4"/><path d="M9.5 42 Q32 35.5 54.5 42" fill="none" stroke="#d9bd7870" stroke-width="1.6" stroke-linecap="round"/><path class="ltsPath" d="M12.5 48.5 C21.5 47.5 30 41 37.6 29.2" fill="none" stroke="url(#ltsG${k})" stroke-width="2.3" stroke-linecap="round" stroke-dasharray="2.6 4"/><g transform="translate(43.2 22) rotate(38)" fill="url(#ltsG${k})"><path d="M0-9.4c1.1 0 1.5 1.7 1.5 3.5v4.1L9.4 3v2L1.5 2.6v4.4l2.7 2v1.3L0 9.3l-4.2 1V9l2.7-2V2.6L-9.4 5V3l7.9-4.8v-4.1c0-1.8.4-3.5 1.5-3.5z"/></g><circle cx="19.5" cy="18" r="1.4" fill="#f0d79a"/><circle cx="27.5" cy="11.5" r=".95" fill="#f0d79aaa"/><circle cx="14" cy="27.5" r=".85" fill="#f0d79a88"/></svg>`;
+  /* the Log the Sky mark: pilot wings around an attitude indicator (night sky over a dark ground) */
+  const CREST = k => `<svg viewBox="0 0 300 108" aria-hidden="true"><path d="M124.2 40.8 C92.07 39.6 66.06 24.3 47.7 22.2 C63.0 26.1 93.6 43.95 124.2 43.35 Z" fill="#d4b97c"/><path d="M124.2 44.55 C95.6 43.35 72.44 30.75 56.1 28.65 C69.72 32.55 96.96 47.7 124.2 47.1 Z" fill="#d4b97c"/><path d="M124.2 48.3 C99.13 47.1 78.83 37.2 64.5 35.1 C76.44 39.0 100.32 51.45 124.2 50.85 Z" fill="#d4b97c"/><path d="M124.2 52.05 C102.65 50.85 85.21 43.65 72.9 41.55 C83.16 45.45 103.68 55.2 124.2 54.6 Z" fill="#d4b97c"/><path d="M124.2 55.8 C106.18 54.6 91.6 50.1 81.3 48.0 C89.88 51.9 107.04 58.95 124.2 58.35 Z" fill="#d4b97c"/><path d="M124.2 59.55 C109.71 58.35 97.98 56.55 89.7 54.45 C96.6 58.35 110.4 62.7 124.2 62.1 Z" fill="#d4b97c"/><path d="M124.2 63.3 C113.24 62.1 104.36 63.0 98.1 60.9 C103.32 64.8 113.76 66.45 124.2 65.85 Z" fill="#d4b97c"/><path d="M175.8 40.8 C207.93 39.6 233.94 24.3 252.3 22.2 C237.0 26.1 206.4 43.95 175.8 43.35 Z" fill="#d4b97c"/><path d="M175.8 44.55 C204.4 43.35 227.56 30.75 243.9 28.65 C230.28 32.55 203.04 47.7 175.8 47.1 Z" fill="#d4b97c"/><path d="M175.8 48.3 C200.87 47.1 221.17 37.2 235.5 35.1 C223.56 39.0 199.68 51.45 175.8 50.85 Z" fill="#d4b97c"/><path d="M175.8 52.05 C197.35 50.85 214.79 43.65 227.1 41.55 C216.84 45.45 196.32 55.2 175.8 54.6 Z" fill="#d4b97c"/><path d="M175.8 55.8 C193.82 54.6 208.4 50.1 218.7 48.0 C210.12 51.9 192.96 58.95 175.8 58.35 Z" fill="#d4b97c"/><path d="M175.8 59.55 C190.29 58.35 202.02 56.55 210.3 54.45 C203.4 58.35 189.6 62.7 175.8 62.1 Z" fill="#d4b97c"/><path d="M175.8 63.3 C186.76 62.1 195.64 63.0 201.9 60.9 C196.68 64.8 186.24 66.45 175.8 65.85 Z" fill="#d4b97c"/><defs><linearGradient id="sk${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1638"/><stop offset=".6" stop-color="#1a2d62"/><stop offset=".62" stop-color="#0a1129"/><stop offset="1" stop-color="#070c1f"/></linearGradient><clipPath id="cp${k}"><circle cx="150" cy="54" r="24.0"/></clipPath></defs><circle cx="150" cy="54" r="30" fill="#0a1330"/><g clip-path="url(#cp${k})"><g transform="rotate(-7 150 61.2)"><rect x="90" y="-6" width="120" height="67.2" fill="#132457"/><rect x="90" y="61.2" width="120" height="60" fill="#080e24"/></g><g transform="rotate(-7 150 61.2)"><line x1="90" y1="61.2" x2="210" y2="61.2" stroke="#d4b97c" stroke-width="1.2"/><line x1="90" y1="65.1" x2="210" y2="65.1" stroke="#d4b97c" stroke-opacity="0.5" stroke-width="0.52"/><line x1="90" y1="68.7" x2="210" y2="68.7" stroke="#d4b97c" stroke-opacity="0.3" stroke-width="0.52"/><line x1="90" y1="72.3" x2="210" y2="72.3" stroke="#d4b97c" stroke-opacity="0.16" stroke-width="0.52"/></g><circle cx="139.2" cy="42.6" r="0.9" fill="#e9d6a6"/><circle cx="159.0" cy="40.8" r="0.72" fill="#e9d6a6"/><circle cx="148.8" cy="36.6" r="0.6" fill="#e9d6a6"/><circle cx="164.4" cy="50.4" r="0.48" fill="#e9d6a6"/></g><circle cx="150" cy="54" r="30" fill="none" stroke="#d4b97c" stroke-width="1.5"/><circle cx="150" cy="54" r="24.0" fill="none" stroke="#d4b97c" stroke-width="0.6"/><line x1="128.18" y1="41.4" x2="125.19" y2="39.68" stroke="#d4b97c" stroke-width="0.75"/><line x1="132.18" y1="36.18" x2="130.91" y2="34.91" stroke="#d4b97c" stroke-width="0.52"/><line x1="137.4" y1="32.18" x2="135.68" y2="29.19" stroke="#d4b97c" stroke-width="0.75"/><line x1="162.6" y1="32.18" x2="164.32" y2="29.19" stroke="#d4b97c" stroke-width="0.75"/><line x1="167.82" y1="36.18" x2="169.09" y2="34.91" stroke="#d4b97c" stroke-width="0.52"/><line x1="171.82" y1="41.4" x2="174.81" y2="39.68" stroke="#d4b97c" stroke-width="0.75"/><path d="M150 30.3 l-1.95 -3.0 h3.9 z" fill="#d4b97c"/><path d="M135.0 54 h8.1 l2.55 2.55 M165.0 54 h-8.1 l-2.55 2.55" fill="none" stroke="#d4b97c" stroke-width="1.58" stroke-linecap="round" stroke-linejoin="round"/><circle cx="150" cy="54" r="1.5" fill="#d4b97c"/></svg>`;
+  const LOGO = k => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="sk${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1638"/><stop offset=".6" stop-color="#1a2d62"/><stop offset=".62" stop-color="#0a1129"/><stop offset="1" stop-color="#070c1f"/></linearGradient><clipPath id="cp${k}"><circle cx="32" cy="32" r="24.0"/></clipPath></defs><circle cx="32" cy="32" r="30" fill="#0a1330"/><g clip-path="url(#cp${k})"><g transform="rotate(-7 32 39.2)"><rect x="-28" y="-28" width="120" height="67.2" fill="#132457"/><rect x="-28" y="39.2" width="120" height="60" fill="#080e24"/></g><g transform="rotate(-7 32 39.2)"><line x1="-28" y1="39.2" x2="92" y2="39.2" stroke="#d4b97c" stroke-width="1.2"/><line x1="-28" y1="43.1" x2="92" y2="43.1" stroke="#d4b97c" stroke-opacity="0.5" stroke-width="0.52"/><line x1="-28" y1="46.7" x2="92" y2="46.7" stroke="#d4b97c" stroke-opacity="0.3" stroke-width="0.52"/><line x1="-28" y1="50.3" x2="92" y2="50.3" stroke="#d4b97c" stroke-opacity="0.16" stroke-width="0.52"/></g><circle cx="21.2" cy="20.6" r="0.9" fill="#e9d6a6"/><circle cx="41.0" cy="18.8" r="0.72" fill="#e9d6a6"/><circle cx="30.8" cy="14.6" r="0.6" fill="#e9d6a6"/><circle cx="46.4" cy="28.4" r="0.48" fill="#e9d6a6"/></g><circle cx="32" cy="32" r="30" fill="none" stroke="#d4b97c" stroke-width="1.5"/><circle cx="32" cy="32" r="24.0" fill="none" stroke="#d4b97c" stroke-width="0.6"/><line x1="10.18" y1="19.4" x2="7.19" y2="17.68" stroke="#d4b97c" stroke-width="0.75"/><line x1="14.18" y1="14.18" x2="12.91" y2="12.91" stroke="#d4b97c" stroke-width="0.52"/><line x1="19.4" y1="10.18" x2="17.68" y2="7.19" stroke="#d4b97c" stroke-width="0.75"/><line x1="44.6" y1="10.18" x2="46.33" y2="7.19" stroke="#d4b97c" stroke-width="0.75"/><line x1="49.82" y1="14.18" x2="51.09" y2="12.91" stroke="#d4b97c" stroke-width="0.52"/><line x1="53.82" y1="19.4" x2="56.81" y2="17.68" stroke="#d4b97c" stroke-width="0.75"/><path d="M32 8.3 l-1.95 -3.0 h3.9 z" fill="#d4b97c"/><path d="M17.0 32 h8.1 l2.55 2.55 M47.0 32 h-8.1 l-2.55 2.55" fill="none" stroke="#d4b97c" stroke-width="1.58" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="1.5" fill="#d4b97c"/></svg>`;
   const gate = document.createElement("div");
   gate.id = "gate";
   gate.innerHTML = `
-<header class="lnav"><button type="button" class="brand" data-go="top" aria-label="Log the Sky, back to top">${LOGO("n")}<span>LOG THE SKY</span></button>
-<nav aria-label="Page"><button type="button" data-go="features">Features</button><button type="button" data-go="tour">See it</button><button type="button" data-go="journey">Your journey</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="faq">Questions</button></nav>
+<header class="lnav"><button type="button" class="brand" data-go="top" aria-label="Log the Sky, back to top">${LOGO("n")}<span>Log the Sky</span></button>
+<nav aria-label="Page"><button type="button" data-go="features">Features</button><button type="button" data-go="hangar">Hangar</button><button type="button" data-go="tour">See it</button><button type="button" data-go="journey">Your journey</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="faq">Questions</button></nav>
 <button type="button" class="navIn" id="navIn">Sign in</button></header>
 <section class="hero" id="lts-top">
   <div class="heroText">
-    <span class="eyebrow">The EASA pilot logbook in the cloud</span>
+    <div class="lockup">${CREST("h")}<p class="wordmark">Log the Sky</p><p class="under">Your digital flying career dashboard</p></div>
+    <span class="eyebrow">Made by pilots, for pilots</span>
     <h1>Every hour you fly,<br><em>beautifully logged.</em></h1>
     <p class="lead">Log the Sky keeps your flights, totals, currency and documents in one place, with live airport weather, a globe of everywhere you have flown and a 3D hangar of every aircraft in your logbook.</p>
-    <div class="ctas"><button type="button" class="cta" data-start>Start free</button><button type="button" class="cta ghost" data-demo>Try the demo</button></div>
+    <div class="ctas"><button type="button" class="cta" data-start>Start free</button><button type="button" class="cta ghost" data-demo>Try our site</button></div>
     <ul class="ticks"><li>EASA FCL.050 format</li><li>Phone, tablet and computer</li><li>Export your data any time</li></ul>
   </div>
   <div class="heroArt">
@@ -666,14 +696,29 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   <p class="sl rv">Built by a pilot for pilots: the logbook you need for your licence, with the tools you wish your paper logbook had.</p>
   <div class="fgrid"><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8.5 7.5h7M8.5 11h7"/></svg></span><h3>A real EASA logbook</h3><p>Every column of the EASA FCL.050 logbook, page totals and brought-forward hours, in UTC.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/></svg></span><h3>Your hours at a glance</h3><p>Total, PIC, dual, night, IFR, single- and multi-engine and simulator time, always added up.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16.2 9.5"/></svg></span><h3>Stay current</h3><p>Takeoffs and landings in the last 90 days, rating hours, and a check that your counts match.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.2 4.2 0 0 1-.7-8.35A5.6 5.6 0 0 1 17.1 9a4.75 4.75 0 0 1 .4 9.5z"/><path d="M11 13.5l-1.5 3h3l-1.5 3"/></svg></span><h3>Live airport weather</h3><p>METAR and TAF in plain language, a runway wind dial with crosswind, and a CAVOK check.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9M12 3c-2.6 2.6-3.8 5.6-3.8 9s1.2 6.4 3.8 9"/></svg></span><h3>Every route on a globe</h3><p>See everywhere you have flown on a 3D globe, with your airfields and countries counted.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z"/></svg></span><h3>A 3D hangar</h3><p>Turn every aircraft you have flown in 3D, painted in its livery, with mastery levels and badges.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg></span><h3>Licence and medical</h3><p>Keep your licence, medical and ratings together, with reminders before anything expires.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span><h3>On every device</h3><p>Phone, tablet and computer stay in sync. Install it like an app, or use the Windows program offline.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><h3>Yours to keep</h3><p>Print a signed logbook in A4, or download a CSV or full backup whenever you like.</p></div></div>
 </section>
+<section class="lsec" id="lts-hangar">
+  <span class="eyebrow rv">Your hangar</span>
+  <h2 class="st rv">The aircraft you fly, in 3D</h2>
+  <p class="sl rv">Every aircraft in your logbook lands in your hangar. Here are four of them, live in your browser: drag to turn one around.</p>
+  <div class="lhang rv">
+    <div class="lhbox"><canvas id="ltsHgCv" aria-label="3D model of an aircraft. Drag to turn it."></canvas>
+      <p class="lhcap"><b id="ltsHgName">Cessna 172 Skyhawk</b><span id="ltsHgSub">Single-engine</span></p>
+      <p class="lhwait" id="ltsHgWait" hidden>Loading the model&hellip;</p>
+      <p class="lhhint" aria-hidden="true">Drag to turn</p>
+      <p class="lhoff" id="ltsHgOff" hidden>Your browser cannot show 3D here. Everything else works as usual.</p>
+    </div>
+    <div class="lhpick" id="ltsHgPick" role="tablist" aria-label="Aircraft"></div>
+  </div>
+  <p class="lhnote rv">Fly a type, and it appears here with your hours, landings, airfields, a mastery level and badges. Airliners are in the hangar too, waiting for the day you fly one.</p>
+</section>
 <section class="lsec" id="lts-tour">
   <span class="eyebrow rv">See it in action</span>
-  <h2 class="st rv">This is what you get</h2>
-  <p class="sl rv">Real screens from Log the Sky, filled with the logbook of a demo pilot.</p>
+  <h2 class="st rv">The rest of your logbook</h2>
+  <p class="sl rv">Real screens from Log the Sky, filled with the logbook of a made-up pilot.</p>
   <div class="tour rv">
-    <div class="ttabs" role="tablist" aria-label="App screens"><button type="button" role="tab" id="tt-log" aria-controls="tp-log" aria-selected="true" tabindex="0">Logbook</button><button type="button" role="tab" id="tt-dash" aria-controls="tp-dash" aria-selected="false" tabindex="-1">Dashboard</button><button type="button" role="tab" id="tt-ac" aria-controls="tp-ac" aria-selected="false" tabindex="-1">3D hangar</button><button type="button" role="tab" id="tt-wx" aria-controls="tp-wx" aria-selected="false" tabindex="-1">Weather</button></div>
-    <div class="tframe"><div class="tbar" aria-hidden="true"><i></i><i></i><i></i><span>logthesky.com</span></div><div class="tview"><figure class="tpane on" role="tabpanel" id="tp-log" aria-labelledby="tt-log"><div class="tshot paper"><img src="app-log.webp" alt="Two pages of an EASA pilot logbook filled in with sample flights" loading="lazy" width="1280" height="530"></div><figcaption><b>The EASA logbook, page by page</b><span>Every column of the FCL.050 logbook on white pages, with page totals and hours brought forward. Print it and sign it whenever you need it.</span></figcaption></figure><figure class="tpane" role="tabpanel" id="tp-dash" aria-labelledby="tt-dash" aria-hidden="true"><div class="tshot"><img src="app-dash.webp" alt="The dashboard showing 185 total flight hours and the hours split by category" loading="lazy" width="1280" height="800"></div><figcaption><b>Your hours at a glance</b><span>Total, PIC, dual, single- and multi-engine, night and simulator time, all added up the moment you save a flight.</span></figcaption></figure><figure class="tpane" role="tabpanel" id="tp-ac" aria-labelledby="tt-ac" aria-hidden="true"><div class="tshot"><img src="app-ac.webp" alt="A Cessna 172 shown in 3D in the hangar view" loading="lazy" width="1280" height="800"></div><figcaption><b>Every aircraft you have flown</b><span>Turn each type in 3D, painted in its livery, with your flights, airfields and landings counted.</span></figcaption></figure><figure class="tpane" role="tabpanel" id="tp-wx" aria-labelledby="tt-wx" aria-hidden="true"><div class="tshot"><img src="app-wx.webp" alt="Decoded METAR and TAF for Frankfurt-Egelsbach with a runway wind dial" loading="lazy" width="1280" height="800"></div><figcaption><b>Weather for your airfield</b><span>METAR and TAF in plain language, with a runway wind dial that works out headwind and crosswind for you.</span></figcaption></figure></div></div>
-    <p class="tnote">Sample flights from a made-up pilot. Your own logbook looks exactly like this. <button type="button" data-demo>Open the demo</button></p>
+    <div class="ttabs" role="tablist" aria-label="App screens"><button type="button" role="tab" id="tt-log" aria-controls="tp-log" aria-selected="true" tabindex="0">Logbook</button><button type="button" role="tab" id="tt-dash" aria-controls="tp-dash" aria-selected="false" tabindex="-1">Dashboard</button><button type="button" role="tab" id="tt-wx" aria-controls="tp-wx" aria-selected="false" tabindex="-1">Weather</button></div>
+    <div class="tframe"><div class="tbar" aria-hidden="true"><i></i><i></i><i></i><span>logthesky.com</span></div><div class="tview"><figure class="tpane on" role="tabpanel" id="tp-log" aria-labelledby="tt-log"><div class="tshot paper"><img src="app-log.webp" alt="Two pages of an EASA pilot logbook filled in with sample flights" loading="lazy" width="1280" height="530"></div><figcaption><b>The EASA logbook, page by page</b><span>Every column of the FCL.050 logbook on white pages, with page totals and hours brought forward. Print it and sign it whenever you need it.</span></figcaption></figure><figure class="tpane" role="tabpanel" id="tp-dash" aria-labelledby="tt-dash" aria-hidden="true"><div class="tshot"><img src="app-dash.webp" alt="The dashboard showing 185 total flight hours and the hours split by category" loading="lazy" width="1280" height="800"></div><figcaption><b>Your hours at a glance</b><span>Total, PIC, dual, single- and multi-engine, night and simulator time, all added up the moment you save a flight.</span></figcaption></figure><figure class="tpane" role="tabpanel" id="tp-wx" aria-labelledby="tt-wx" aria-hidden="true"><div class="tshot"><img src="app-wx.webp" alt="Decoded METAR and TAF for Frankfurt-Egelsbach with a runway wind dial" loading="lazy" width="1280" height="800"></div><figcaption><b>Weather for your airfield</b><span>METAR and TAF in plain language, with a runway wind dial that works out headwind and crosswind for you.</span></figcaption></figure></div></div>
+    <p class="tnote">Sample flights from a made-up pilot. Your own logbook looks exactly like this. <button type="button" data-demo>Try our site</button></p>
   </div>
 </section>
 <section class="lsec" id="lts-journey">
@@ -718,11 +763,11 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   </div>
   <div class="final">
     <h2 class="st rv">Ready for your next flight?</h2>
-    <div class="ctas rv"><button type="button" class="cta" data-start>Create your free account</button><button type="button" class="cta ghost" data-demo>Try the demo</button></div>
+    <div class="ctas rv"><button type="button" class="cta" data-start>Create your free account</button><button type="button" class="cta ghost" data-demo>Try our site</button></div>
   </div>
 </section>
-<footer class="lfoot"><button type="button" class="brand" data-go="top" aria-label="Log the Sky, back to top">${LOGO("f")}<span>LOG THE SKY</span></button>
-<nav aria-label="Footer"><button type="button" data-go="features">Features</button><button type="button" data-go="tour">See it</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="faq">Questions</button><button type="button" data-demo>Demo</button><button type="button" id="footApp">Get the app</button></nav>
+<footer class="lfoot"><button type="button" class="brand" data-go="top" aria-label="Log the Sky, back to top">${LOGO("f")}<span>Log the Sky</span></button>
+<nav aria-label="Footer"><button type="button" data-go="features">Features</button><button type="button" data-go="hangar">Hangar</button><button type="button" data-go="tour">See it</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="faq">Questions</button><button type="button" data-demo>Try our site</button><button type="button" id="footApp">Get the app</button></nav>
 <span>© <span id="ltsYear">2026</span> Log the Sky · Created by Nahin Sarker</span></footer>`;
   document.body.appendChild(gate);
   const $g = id => gate.querySelector("#" + id);
@@ -756,6 +801,52 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     if (calm) return;
     if ("IntersectionObserver" in window) new IntersectionObserver(l => { seen = l[0].isIntersecting; }, { root: gate, threshold: 0.35 }).observe(tour);
     setInterval(() => { if (!picked && seen && !hover && !gate.hidden && !document.hidden) show(cur + 1); }, 6000);
+  })();
+
+  /* the live hangar on the front page: the app's own 3D viewer, with four aircraft to look at.
+     It starts only when the section comes into view, and each model is downloaded when it is picked. */
+  (() => {
+    const box = gate.querySelector(".lhbox"), cv = gate.querySelector("#ltsHgCv"), pick = gate.querySelector("#ltsHgPick");
+    if (!box || !cv || !pick) return;
+    const SHOW = ["c172", "p2008", "atr", "b737"];
+    const SUB = { c172: "Single-engine · training", p2008: "Single-engine · modern trainer", atr: "Turboprop airliner", b737: "Jet airliner" };
+    let started = false, list = [];
+    const wait = gate.querySelector("#ltsHgWait"), nameEl = gate.querySelector("#ltsHgName"), subEl = gate.querySelector("#ltsHgSub");
+    const tick = () => { if (window.ltsHangar) wait.hidden = !window.ltsHangar.loading(); };
+    const paint = (i, a) => {
+      nameEl.textContent = a.name;
+      subEl.textContent = SUB[a.id] || "";
+      [...pick.children].forEach((b, k) => { const on = k === i; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+      tick(); setTimeout(tick, 400); setTimeout(tick, 1500); setTimeout(tick, 4000);
+    };
+    const start = () => {
+      if (started || !window.ltsHangar) return;
+      started = true;
+      list = window.ltsHangar.mount(cv, box, SHOW, paint) || [];
+      if (!list.length) { gate.querySelector("#ltsHgOff").hidden = false; cv.hidden = true; return; }
+      pick.innerHTML = list.map((a, i) => `<button type="button" role="tab" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><b>${a.name}</b><i>${a.air ? "Airliner" : a.me ? "Multi-engine" : "Single-engine"}</i></button>`).join("");
+      [...pick.children].forEach((b, i) => {
+        b.onclick = () => window.ltsHangar.select(i);
+        b.onkeydown = e => {
+          const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+          if (!step) return;
+          e.preventDefault();
+          const n = (i + step + list.length) % list.length;
+          window.ltsHangar.select(n); pick.children[n].focus();
+        };
+      });
+      paint(0, list[0]);
+    };
+    const ready = () => { if (seen) start(); };
+    let seen = false;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(l => { if (l[0].isIntersecting) { seen = true; ready(); } }, { root: gate, rootMargin: "400px" }).observe(box);
+      /* and a second one, without the margin, that tells the viewer when it is really on screen */
+      new IntersectionObserver(l => { if (window.ltsHangar) window.ltsHangar.visible(l[0].isIntersecting); }, { root: gate, threshold: 0.01 }).observe(box);
+    } else { seen = true; ready(); }
+    addEventListener("lts-hangar-ready", ready);
+    /* once someone signs in or opens the demo, the app needs the 3D context back */
+    gate.addEventListener("lts-leaving", () => { if (window.ltsHangar) window.ltsHangar.unmount(); });
   })();
   const toCard = up => {
     const card = gate.querySelector(".card");
@@ -830,6 +921,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   function enterGuest() {
     try { sessionStorage.setItem("lb-guest", "1"); } catch (e) {}
     gate.hidden = true;
+    gate.dispatchEvent(new Event("lts-leaving"));
     const bar = document.createElement("div");
     bar.id = "account";
     const who = document.createElement("span");
@@ -1028,6 +1120,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       if (signedIn) return;
       signedIn = user.uid;
       gate.hidden = true;
+      gate.dispatchEvent(new Event("lts-leaving"));
       try { localStorage.setItem("lts-in", "1"); } catch (e) {}
       const bar = document.createElement("div");
       bar.id = "account";
