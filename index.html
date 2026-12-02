@@ -2,17 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
+<meta name="description" content="Log the Sky is an EASA pilot logbook in the cloud: your flights, totals, currency and documents, with live airport weather, a globe of your routes and a 3D hangar of every aircraft you have flown.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Log the Sky">
+<meta property="og:title" content="Log the Sky · EASA pilot logbook in the cloud">
+<meta property="og:description" content="Log the Sky is an EASA pilot logbook in the cloud: your flights, totals, currency and documents, with live airport weather, a globe of your routes and a 3D hangar of every aircraft you have flown.">
+<meta property="og:url" content="https://logthesky.com/">
+<meta property="og:image" content="https://logthesky.com/sky-1.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://logthesky.com/">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#101c3d">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Logbook">
+<meta name="apple-mobile-web-app-title" content="Log the Sky">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pilot Flight Logbook</title>
+<title>Log the Sky · EASA pilot logbook in the cloud</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* The paper logbook on its navy cover board: lavender-blue paper, navy printed rules, every third row banded, entries in ballpoint blue. Layout: cover masthead, totals, then a two-page spread. */
@@ -592,7 +600,7 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
 <body>
 <div class="cover"><div class="in">
 <header>
-  <div class="pilot"><button type="button" id="avatar" class="avatar" title="Add your photo" aria-label="Add your photo"><img id="avatarImg" alt="" hidden><span id="avatarText" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z"/></svg></span></button><div><h1 id="title">Pilot Logbook</h1><p id="holder">EASA flight crew record. All times in UTC.</p></div></div>
+  <div class="pilot"><button type="button" id="avatar" class="avatar" title="Add your photo" aria-label="Add your photo"><img id="avatarImg" alt="" hidden><span id="avatarText" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z"/></svg></span></button><div><h1 id="title">Log the Sky</h1><p id="holder">EASA flight crew record. All times in UTC.</p></div></div>
   <div class="headR"><button type="button" id="bellBtn" class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Reminders</span><b id="bellCount" hidden></b></button><button type="button" id="themeBtn" class="themeBtn" aria-pressed="false"></button><button type="button" id="glassBtn" class="themeBtn" aria-pressed="true"></button><div id="status" role="status">Connecting to cloud storage</div></div>
 </header>
 <div class="strip" id="strip"></div>
@@ -1864,8 +1872,8 @@ let PLANE_ICON="";
 function renderPilot(){
   if(!PLANE_ICON)PLANE_ICON=$("avatarText").innerHTML;
   const name=(profile.name||"").trim(),photo=goodPhoto(profile.photo)?profile.photo:"";
-  $("title").textContent=name?name+" Logbook":"Pilot Logbook";
-  document.title=name?name+" · Logbook":"Pilot Logbook";
+  $("title").textContent=name?name+" Logbook":"Log the Sky";
+  document.title=name?name+" · Log the Sky":"Log the Sky";
   const draft=photoDraft===undefined?photo:photoDraft;
   [["avatarImg","avatarText",photo],["photoImg","photoText",draft]].forEach(([i,t,photo])=>{
     const img=$(i);if(photo){if(img.getAttribute("src")!==photo)img.src=photo;img.hidden=false;$(t).hidden=true}else{img.removeAttribute("src");img.hidden=true;$(t).hidden=false}
