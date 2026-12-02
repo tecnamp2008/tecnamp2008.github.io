@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log the Sky · EASA pilot logbook in the cloud</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Cardo:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* The paper logbook on its navy cover board: lavender-blue paper, navy printed rules, every third row banded, entries in ballpoint blue. Layout: cover masthead, totals, then a two-page spread. */
 :root{
@@ -3328,7 +3328,7 @@ const M4={
 };
 function hgGL(){
   if(HG.gl||HG.fail)return HG.gl;
-  const cv=$("hgCv");let gl=null;
+  const cv=hgCvEl();let gl=null;
   try{gl=cv.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:false,stencil:true})||cv.getContext("experimental-webgl",{antialias:true,stencil:true})}catch(e){gl=null}
   if(!gl){HG.fail="Your browser cannot show 3D here, so the models are hidden. Your stats are still here.";return null}
   const prog=(vs,fs)=>{const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s};const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);return gl.getProgramParameter(p,gl.LINK_STATUS)?p:null};
@@ -3677,6 +3677,8 @@ const HG_GLB={
   q400:{t:"Dash-8 q400 (with cockpit) ver IX",by:"TonyWony",u:"https://sketchfab.com/3d-models/dash-8-q400-with-cockpitver-ix-140a2d7680504e9b98ec4def5d4a7bdf",a:"https://sketchfab.com/TonyWony"}
 };
 HG.glb={};
+/* the hangar can also be shown on the front page: HG.cv / HG.view point at whichever canvas is in use */
+const hgCvEl=()=>HG.cv||$("hgCv"),hgViewEl=()=>HG.view||$("hgView");
 function hgModelURL(f){return(/^https?:$/.test(location.protocol)?"":"https://logthesky.com/")+"models/"+f+".glb"}
 /* starts the download once; state 1 loading, 2 ready, 3 failed */
 function hgFetchGLB(name){
@@ -3687,7 +3689,7 @@ function hgFetchGLB(name){
     .catch(e=>{console.warn("Aircraft model "+name+" did not load:",e);if(g.tries<2){g.state=0;setTimeout(()=>{hgFetchGLB(name);hgLoadMsg()},1500)}else{g.state=3;hgLoadMsg();hgStart()}});
   return g;
 }
-function hgLoadMsg(){const el=$("hgLoad");if(!el)return;const a=HG.list[HG.i],n=a&&a.shape&&a.shape.glb,g=n&&HG.glb[n];el.hidden=!(g&&g.state===1)}
+function hgLoadMsg(){const el=HG.show?HG.loadEl:$("hgLoad");if(!el)return;const a=HG.list[HG.i],n=a&&a.shape&&a.shape.glb,g=n&&HG.glb[n];el.hidden=!(g&&g.state===1)}
 async function hgParseGLB(buf,name){
   const SKIN=(HG_LIV[name]&&HG_LIV[name].skin)||[],SPIN=HG_LIV[name]&&HG_LIV[name].spinner,SPC=SPIN?hgC(SPIN.col):null;
   const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error("not glb");
@@ -3770,7 +3772,7 @@ function hgModel(a){
   const S=a?a.shape:acShape("","",false),b=hgBuild(S,a?a.color:"#5d6785"),k=10/Math.max(b.len,b.span);
   return HG.cache[key]={body:hgUpload(b.body),rotors:b.rotors.map(hgUpload),props:b.props,k,h:b.h,tex:hgLivery(b,S,a),blob:hgUpload(hgBlob(b.len*.42,Math.min(b.span*.2,b.len*.3)))};
 }
-function hgVisible(){return !$("tab-ac").hidden&&HG.seen&&document.visibilityState==="visible"}
+function hgVisible(){return (HG.show?true:!$("tab-ac").hidden)&&HG.seen&&document.visibilityState==="visible"}
 function hgStart(){if(!HG.raf&&HG.gl&&hgVisible()){HG.last=0;HG.raf=requestAnimationFrame(hgFrame)}hgSky()}
 /* the night sky: cover-sky.jpg made seamless (its two ends cross-faded) so it can wrap all the way round; one full turn of the aircraft = one full turn of the sky */
 function hgSky(){
@@ -3781,10 +3783,10 @@ function hgSky(){
     const a=document.createElement("canvas");a.width=W;a.height=H;const ga=a.getContext("2d");ga.drawImage(im,0,0);
     const m=ga.createLinearGradient(0,0,W,0);m.addColorStop(0,"#0000");m.addColorStop(.28,"#000f");m.addColorStop(.72,"#000f");m.addColorStop(1,"#0000");
     ga.globalCompositeOperation="destination-in";ga.fillStyle=m;ga.fillRect(0,0,W,H);g.drawImage(a,0,0);
-    const url=c.toDataURL("image/jpeg",.82),v=$("hgView");HG.sky={ar:W/H};v.style.setProperty("--hgsky",`url(${url})`);v.classList.add("sky");hgSkyMove();
+    const url=c.toDataURL("image/jpeg",.82),v=hgViewEl();if(!v)return;HG.sky={ar:W/H};v.style.setProperty("--hgsky",`url(${url})`);v.classList.add("sky");hgSkyMove();
   }catch(e){}};im.src="cover-sky.jpg";
 }
-function hgSkyMove(){const v=$("hgView");if(!HG.sky||!v)return;const h=v.clientHeight,tw=h*HG.sky.ar,x=-((HG.yaw/(2*Math.PI))%1)*tw;v.style.setProperty("--sx",x.toFixed(1)+"px")}
+function hgSkyMove(){const v=hgViewEl();if(!HG.sky||!v)return;const h=v.clientHeight,tw=h*HG.sky.ar,x=-((HG.yaw/(2*Math.PI))%1)*tw;v.style.setProperty("--sx",x.toFixed(1)+"px")}
 function hgStop(){if(HG.raf)cancelAnimationFrame(HG.raf);HG.raf=0}
 const hgReduce=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function hgFrame(ts){
@@ -3801,7 +3803,7 @@ function hgFrame(ts){
      capped at about 4.2 million pixels, and stepped down when frames get slow */
   if(HG.ss==null){HG.ss=2;HG.ft=0;HG.ftT=0}
   if(dt>0){HG.ft=HG.ft?HG.ft*.92+dt*.08:dt;HG.ftT+=dt;if(HG.ftT>1.2){HG.ftT=0;if(HG.ft>.026&&HG.ss>1){HG.ss=Math.max(1,HG.ss-.25);HG.ft=0}}}
-  const cv=$("hgCv"),dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.max(1,cv.clientWidth),chh=Math.max(1,cv.clientHeight),
+  const cv=hgCvEl(),dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.max(1,cv.clientWidth),chh=Math.max(1,cv.clientHeight),
     ss=Math.max(1,Math.min(HG.ss,Math.sqrt(4.2e6/(cw*chh*dpr*dpr)))),w=Math.max(1,Math.round(cw*dpr*ss)),h=Math.max(1,Math.round(chh*dpr*ss));
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const a=HG.list[HG.i],md=hgModel(a)||{empty:true,k:1,h:2},asp=w/h,ty=md.h*md.k*.62,D=13.8/Math.min(1,asp/1.3)*(HG.zoom||1);
@@ -4009,9 +4011,63 @@ document.addEventListener("pointerdown",e=>{const P=$("hgSet");if(P&&!P.hidden&&
   v.addEventListener("click",e=>{const b=e.target.closest("[data-hg]");if(b)hgSelect(HG.i+(+b.dataset.hg))});
   v.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest(".hgset"))return;if(e.key==="ArrowRight"){hgSelect(HG.i+1);e.preventDefault()}else if(e.key==="ArrowLeft"){hgSelect(HG.i-1);e.preventDefault()}});
   $("hgThumbs").addEventListener("click",e=>{const b=e.target.closest("[data-hgi]");if(b)hgSelect(+b.dataset.hgi)});
-  if(window.IntersectionObserver)new IntersectionObserver(es=>{HG.seen=es[0].isIntersecting;HG.seen?hgStart():hgStop()}).observe(v);
+  if(window.IntersectionObserver)new IntersectionObserver(es=>{if(HG.show)return;HG.seen=es[0].isIntersecting;HG.seen?hgStart():hgStop()}).observe(v);
   document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"?hgStart():hgStop());
 })();
+
+/* ===== front-page hangar: the same 3D viewer, on the signed-out welcome page ===== */
+function hgDropGL(){
+  hgStop();
+  const v=HG.view;if(v){v.classList.remove("sky");v.style.removeProperty("--hgsky")}
+  HG.gl=null;HG.P=null;HG.cache={};HG.stage=null;HG.sm=null;HG.white=null;HG.clear=null;HG.sky=undefined;HG.ss=null;
+}
+function hgCatCard(id,i){
+  const c=HG_CAT.find(x=>x.id===id);if(!c)return null;
+  const a={key:"cat:"+c.id,id:c.id,code:c.code,name:c.name,fl:[],me:!!c.me,air:!!c.air,unflown:true,n:0,time:0,regs:{},color:HG_PAL[i%HG_PAL.length]};
+  a.shape=acShape(c.code,c.name,a.me);if(a.shape.col)a.color=a.shape.col;
+  return a;
+}
+window.ltsHangar={
+  /* cv: canvas, view: the box around it, ids: catalogue ids, onPick: called with (index, aircraft) */
+  mount(cv,view,ids,onPick){
+    if(HG.show)this.unmount();
+    hgDropGL();
+    HG.show=true;HG.cv=cv;HG.view=view;HG.loadEl=null;HG.seen=true;
+    HG.list=ids.map(hgCatCard).filter(Boolean);HG.i=0;HG.anim=0;HG.yaw=.75;HG.el=.26;HG.zoom=1;HG.vy=0;HG.spin=0;HG.idle=performance.now();
+    HG.pick=onPick||null;
+    if(!hgGL()){HG.show=false;return null}
+    const drag=e=>{cv.setPointerCapture(e.pointerId);HG.drag={x:e.clientX,y:e.clientY,t:performance.now()};HG.spin=0;HG.vy=0;view.classList.add("grab")};
+    const move=e=>{const d=HG.drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y,now=performance.now(),dt=Math.max(1,now-d.t)/1000;
+      HG.yaw+=dx*.011;HG.el=Math.max(.06,Math.min(.62,HG.el+dy*.004));HG.vy=dx*.011/dt*.6;d.x=e.clientX;d.y=e.clientY;d.t=now;if(!HG.raf)hgStart()};
+    const up=()=>{if(!HG.drag)return;HG.drag=null;HG.idle=performance.now();view.classList.remove("grab")};
+    cv.addEventListener("pointerdown",drag);cv.addEventListener("pointermove",move);
+    cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+    HG.off=()=>{cv.removeEventListener("pointerdown",drag);cv.removeEventListener("pointermove",move);cv.removeEventListener("pointerup",up);cv.removeEventListener("pointercancel",up)};
+    this.select(0);
+    return HG.list.map(a=>({id:a.id,code:a.code,name:a.name,air:!!a.air,me:!!a.me}));
+  },
+  /* the page says when the viewer is on screen, so it only draws then */
+  visible(on){if(!HG.show)return;HG.seen=!!on;on?hgStart():hgStop()},
+  select(i){
+    if(!HG.show||!HG.list.length)return;
+    const n=HG.list.length;HG.i=((i%n)+n)%n;HG.anim=0;HG.spin=Math.max(HG.spin,.2);
+    const a=HG.list[HG.i],cur=a&&a.shape&&a.shape.glb;
+    /* only the aircraft on show is downloaded, so the front page stays light; the others load when picked */
+    if(cur)hgFetchGLB(cur);
+    hgStart();if(HG.pick)HG.pick(HG.i,{id:a.id,code:a.code,name:a.name});
+  },
+  next(){this.select(HG.i+1)},
+  prev(){this.select(HG.i-1)},
+  /* true while the model of the aircraft on show is still downloading */
+  loading(){const a=HG.list[HG.i],n=a&&a.shape&&a.shape.glb,g=n&&HG.glb[n];return !!(g&&g.state===1)},
+  unmount(){
+    if(!HG.show)return;
+    if(HG.off)HG.off();HG.off=null;
+    hgDropGL();
+    HG.show=false;HG.cv=null;HG.view=null;HG.pick=null;HG.list=[];HG.i=0;HG.seen=true;HG.zoom=1;HG.yaw=.75;HG.el=.26;
+  }
+};
+try{dispatchEvent(new Event("lts-hangar-ready"))}catch(e){}
 
 function renderToCheck(){
   const box=$("toCheck");if(!box)return;
