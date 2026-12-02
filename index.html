@@ -3538,7 +3538,7 @@ const HG_LIV={
 const HG_IMG={};
 function hgImg(f){let e=HG_IMG[f];if(e)return e.ok?e.im:null;e=HG_IMG[f]={im:new Image(),ok:false};
   e.im.onload=()=>{e.ok=true;Object.values(HG.cache||{}).forEach(m=>{if(m&&m.liv)m.liv={}})};
-  e.im.src=(/^https?:$/.test(location.protocol)?"":"https://tecnamp2008.github.io/")+f;return null}
+  e.im.src=(/^https?:$/.test(location.protocol)?"":"https://logthesky.com/")+f;return null}
 function hgLiveryTex(name,reg){
   const L=HG_LIV[name];if(!L)return null;reg=regPaint(reg);
   const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
@@ -3669,7 +3669,7 @@ const HG_GLB={
   q400:{t:"Dash-8 q400 (with cockpit) ver IX",by:"TonyWony",u:"https://sketchfab.com/3d-models/dash-8-q400-with-cockpitver-ix-140a2d7680504e9b98ec4def5d4a7bdf",a:"https://sketchfab.com/TonyWony"}
 };
 HG.glb={};
-function hgModelURL(f){return(/^https?:$/.test(location.protocol)?"":"https://tecnamp2008.github.io/")+"models/"+f+".glb"}
+function hgModelURL(f){return(/^https?:$/.test(location.protocol)?"":"https://logthesky.com/")+"models/"+f+".glb"}
 /* starts the download once; state 1 loading, 2 ready, 3 failed */
 function hgFetchGLB(name){
   const g=HG.glb[name]||(HG.glb[name]={state:0,tries:0});
