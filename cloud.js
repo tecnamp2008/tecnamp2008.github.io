@@ -475,10 +475,10 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 @keyframes ltsDraw{to{stroke-dashoffset:0}}
 #gate .hero{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:4vw;align-items:center;min-height:calc(100vh - 68px);box-sizing:border-box;padding:10px 5vw 56px;max-width:1500px;margin:0 auto}
 #gate .eyebrow{display:block;font:500 13px Jost,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#d9bd78}
-#gate .heroText h1{font:600 clamp(38px,4.7vw,68px)/1.04 Jost,"Century Gothic",system-ui,sans-serif;letter-spacing:-.01em;margin:16px 0 20px;color:#fff}
-#gate .heroText h1 em{font-style:normal;background:linear-gradient(90deg,#f6e2ad,#d9bd78 60%,#c9a65a);-webkit-background-clip:text;background-clip:text;color:transparent}
-#gate .lead{font-size:clamp(17px,1.35vw,20px);line-height:1.55;color:#c9d1f2;max-width:33em;margin:0}
-#gate .ctas{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 22px}
+#gate .heroText h1{font:400 clamp(38px,4.5vw,62px)/1.1 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.004em;margin:0 0 20px;color:#fff}
+#gate .heroText h1 em{font-style:normal;color:#e3c47e}
+#gate .lead{font-size:clamp(16px,1.2vw,18px);line-height:1.7;color:#aeb6da;max-width:31em;margin:0}
+#gate .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:28px 0 0}
 #gate .cta{font:600 16px Jost,system-ui,sans-serif;padding:14px 28px;border-radius:99px;border:0;background:linear-gradient(180deg,#f3dda4,#d9bd78);color:#101c3d;cursor:pointer;box-shadow:0 10px 28px #d9bd783d;transition:transform .2s,box-shadow .2s}
 #gate .cta:hover{transform:translateY(-2px);box-shadow:0 14px 34px #d9bd7855}
 #gate .cta.ghost{background:#ffffff12;color:#fff;border:1px solid #ffffff38;box-shadow:none}
@@ -496,7 +496,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .heroArt .card{max-width:none;background:#0b1230b8;-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1);box-shadow:0 26px 70px #000b}
 #gate .card h2{font-family:Jost,"Century Gothic",system-ui,sans-serif}
 #gate .lsec{position:relative;max-width:1240px;margin:0 auto;padding:96px 5vw}
-#gate .st{font:600 clamp(30px,3.2vw,44px)/1.12 Jost,"Century Gothic",system-ui,sans-serif;color:#fff;margin:12px 0 14px;text-align:center;letter-spacing:-.005em}
+#gate .st{font:400 clamp(29px,3vw,42px)/1.18 Cardo,Georgia,"Times New Roman",serif;color:#fff;margin:12px 0 14px;text-align:center;letter-spacing:.008em}
 #gate .lsec>.eyebrow{text-align:center}
 #gate .sl{color:#aeb6da;text-align:center;max-width:40em;margin:0 auto 46px;font-size:17px;line-height:1.6}
 #gate .fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -519,9 +519,9 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .plan{position:relative;display:flex;flex-direction:column;padding:32px 30px 30px;border-radius:24px;background:#0b1230e6;border:1px solid #ffffff1f}
 #gate .plan.pro{border-color:#d9bd78;background:linear-gradient(180deg,#1b2a57,#0b1230 70%);box-shadow:0 24px 70px #d9bd7824}
 #gate .plan .tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#d9bd78;color:#101c3d;font:600 12px Jost,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border-radius:99px;white-space:nowrap}
-#gate .plan h3{font:600 21px Jost,system-ui,sans-serif;margin:0;color:#fff}
+#gate .plan h3{font:400 23px Cardo,Georgia,serif;letter-spacing:.04em;margin:0;color:#fff}
 #gate .plan .who{margin:4px 0 0;color:#aeb6da;font-size:15px}
-#gate .price{display:flex;align-items:baseline;gap:8px;font:600 50px/1 Jost,system-ui,sans-serif;color:#fff;margin:20px 0 2px}
+#gate .price{display:flex;align-items:baseline;gap:8px;font:400 52px/1 Cardo,Georgia,serif;color:#fff;margin:20px 0 2px}
 #gate .price small{font-size:16px;color:#aeb6da;font-weight:500}
 #gate .plan ul{list-style:none;padding:0;margin:20px 0 26px;flex:1}
 #gate .plan li{position:relative;padding:7px 0 7px 28px;color:#d6dcf5;font-size:15px;line-height:1.45}
@@ -530,7 +530,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .pnote{text-align:center;color:#aeb6da;font-size:15px;margin:26px auto 0;max-width:38em;line-height:1.55}
 #gate .faq{max-width:780px;margin:0 auto}
 #gate .faq details{border-bottom:1px solid #ffffff1a}
-#gate .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font:500 18px Jost,system-ui,sans-serif;color:#fff}
+#gate .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font:400 19px Cardo,Georgia,serif;letter-spacing:.01em;color:#fff}
 #gate .faq summary::-webkit-details-marker{display:none}
 #gate .faq summary::after{content:"+";flex:none;color:#d9bd78;font-size:26px;line-height:1;transition:transform .25s}
 #gate .faq details[open] summary::after{transform:rotate(45deg)}
@@ -548,7 +548,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 @media (prefers-reduced-motion:reduce){#gate .rv{opacity:1;transform:none;transition:none}#gate .heroArt .photos img.on{animation:none}#gate .ltsPath{animation:none;stroke-dashoffset:0}}
 #gate .credit{display:none}
 #gate .heroText h1,#gate .st,#gate .feat h3,#gate .steps h3,#gate .plan h3{text-transform:none}
-#gate .st{letter-spacing:-.005em}
+#gate .st{letter-spacing:.008em}
 #gate .lnav nav,#gate .lfoot nav{border:0;background:none;box-shadow:none;padding:0;position:static;margin-top:0}
 #gate .lnav nav{margin-left:auto}
 #gate .lsec,#gate .hero{scroll-margin-top:76px}
@@ -556,11 +556,22 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate.returning .hero{display:flex;justify-content:center;min-height:100vh;padding:20px}
 #gate.returning .heroArt{width:min(560px,100%);justify-content:center}
 #gate.returning .heroArt .photos{inset:0}
-#gate .lockup{margin:0 0 30px}
-#gate .lockup svg{display:block;width:min(300px,62%);height:auto;margin:0 0 10px -8px}
-#gate .wordmark{margin:0;font:400 clamp(30px,3.2vw,40px)/1 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.17em;color:#f4efe3}
-#gate .lockup .under{margin:12px 0 0;font:500 12px Jost,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#d9bd78}
-#gate .lockup+.eyebrow{padding-top:22px;border-top:1px solid #ffffff1a}
+#gate .mark{width:min(230px,52%);margin:0 0 8px -5px}
+#gate .mark svg{display:block;width:100%;height:auto}
+#gate .kick{margin:0 0 26px;font:400 13px Cardo,Georgia,"Times New Roman",serif;letter-spacing:.26em;text-transform:uppercase;color:#d9bd78}
+#gate .quiet{background:none;border:0;border-bottom:1px solid #ffffff33;border-radius:0;padding:10px 3px;margin:0;color:#dfe5ff;font:500 15px Jost,system-ui,sans-serif;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0;transition:color .2s,border-color .2s}
+#gate .quiet:hover{color:#f0d79a;border-color:#d9bd78}
+#gate .fndr{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,5vw,70px);align-items:center;max-width:1000px;margin:0 auto}
+#gate .fpic{position:relative;margin:0;border-radius:24px;overflow:hidden;aspect-ratio:4/5;background:linear-gradient(170deg,#16254f,#0a1230);border:1px solid #ffffff1a;box-shadow:0 30px 70px #0009;display:grid;place-items:center}
+#gate .fpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+#gate .fpic.none img{display:none}
+#gate .fini{font:400 54px Cardo,Georgia,serif;letter-spacing:.14em;color:#d9bd7866}
+#gate .fpic:not(.none) .fini{display:none}
+#gate .ftxt .eyebrow,#gate .ftxt .st{text-align:left}
+#gate .ftxt .st{margin:10px 0 18px}
+#gate .ftxt p{margin:0 0 16px;color:#aeb6da;font-size:16px;line-height:1.75;max-width:34em}
+#gate .sig{margin:26px 0 0!important;font:400 19px Cardo,Georgia,serif;letter-spacing:.06em;color:#f4efe3;display:flex;flex-direction:column;gap:5px}
+#gate .sig span{font:500 11px Jost,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#d9bd78}
 #gate .lhang{max-width:1080px;margin:0 auto}
 #gate .lhbox{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(120% 120% at 50% 15%,#16254f,#070d22 70%);border:1px solid #ffffff1c;box-shadow:0 36px 80px #000a}
 #gate .lhbox canvas{display:block;width:100%;height:min(62vh,520px);touch-action:pan-y;cursor:grab}
@@ -610,7 +621,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .brand svg{width:34px;height:34px}#gate .brand span{font-size:16px;letter-spacing:.2em}
 #gate .hero{display:block;min-height:0;padding:4px 14px 30px}
 #gate .heroText{padding:14px 6px 26px}
-#gate .heroText h1{font-size:clamp(34px,9vw,46px)}
+#gate .heroText h1{font-size:clamp(32px,8.4vw,44px)}#gate .mark{width:min(200px,62%)}#gate .kick{margin-bottom:20px;letter-spacing:.2em}
 #gate .heroArt{display:block;min-height:0;padding:34vh 0 0}
 #gate .heroArt .photos{inset:0 0 auto 0;height:calc(34vh + 170px);border-radius:24px}
 #gate .heroArt .photos img:nth-child(1){object-position:50% 47%}#gate .heroArt .photos img:nth-child(2){object-position:50% 62%}#gate .heroArt .photos img:nth-child(3){object-position:50% 45%}
@@ -618,6 +629,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate.returning .heroArt{padding-top:30vh;width:100%}
 #gate .lsec{padding:64px 18px}
 #gate .story{grid-template-columns:1fr;gap:28px}#gate .story .pic{aspect-ratio:4/3}
+#gate .fndr{grid-template-columns:1fr;gap:26px}#gate .fpic{aspect-ratio:3/2;max-width:420px}
 #gate .plans{grid-template-columns:minmax(0,1fr)}
 #gate .lfoot{padding:26px 18px 36px}
 }
@@ -634,16 +646,15 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   gate.id = "gate";
   gate.innerHTML = `
 <header class="lnav"><button type="button" class="brand" data-go="top" aria-label="Log the Sky, back to top">${LOGO("n")}<span>Log the Sky</span></button>
-<nav aria-label="Page"><button type="button" data-go="features">Features</button><button type="button" data-go="hangar">Hangar</button><button type="button" data-go="tour">See it</button><button type="button" data-go="journey">Your journey</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="faq">Questions</button></nav>
+<nav aria-label="Page"><button type="button" data-go="features">Features</button><button type="button" data-go="hangar">Hangar</button><button type="button" data-go="tour">See it</button><button type="button" data-go="journey">Your journey</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="founder">Why</button></nav>
 <button type="button" class="navIn" id="navIn">Sign in</button></header>
 <section class="hero" id="lts-top">
   <div class="heroText">
-    <div class="lockup">${CREST("h")}<p class="wordmark">Log the Sky</p><p class="under">Your digital flying career dashboard</p></div>
-    <span class="eyebrow">Made by pilots, for pilots</span>
+    <div class="mark">${CREST("h")}</div>
+    <p class="kick">Made by pilots, for pilots</p>
     <h1>Every hour you fly,<br><em>beautifully logged.</em></h1>
-    <p class="lead">Log the Sky keeps your flights, totals, currency and documents in one place, with live airport weather, a globe of everywhere you have flown and a 3D hangar of every aircraft in your logbook.</p>
-    <div class="ctas"><button type="button" class="cta" data-start>Start free</button><button type="button" class="cta ghost" data-demo>Try our site</button></div>
-    <ul class="ticks"><li>EASA FCL.050 format</li><li>Phone, tablet and computer</li><li>Export your data any time</li></ul>
+    <p class="lead">Your digital EASA logbook: every hour, your currency, live airport weather, and every aircraft you have flown waiting in your hangar.</p>
+    <div class="ctas"><button type="button" class="cta" data-start>Start free</button><button type="button" class="quiet" data-demo>Try our site</button></div>
   </div>
   <div class="heroArt">
     <div class="photos" aria-hidden="true"><img src="sky-1.webp" alt="" class="on"><img alt="" data-src="sky-2.webp"><img alt="" data-src="sky-3.webp"></div>
@@ -751,6 +762,18 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   </div>
   <p class="pnote rv">Paid plans open soon. Until then everything is free, and pilots who join now keep the €20 founding price for as long as they stay subscribed.</p>
 </section>
+<section class="lsec" id="lts-founder">
+  <div class="fndr">
+    <figure class="fpic none rv"><img id="fndrPhoto" alt="Nahin Sarker" loading="lazy" hidden><span class="fini" aria-hidden="true">NS</span></figure>
+    <div class="ftxt">
+      <span class="eyebrow rv">Why it exists</span>
+      <h2 class="st rv">The logbook I wanted for myself</h2>
+      <p class="rv">I am a student pilot. Like everyone else I started with a paper logbook and a spreadsheet, and every time an instructor signed a page I added the columns up again by hand. Working out my night hours, or my landings in the last 90 days, meant counting rows.</p>
+      <p class="rv">So I built the logbook I wanted to use. The EASA columns exactly as they have to be, totals that add themselves up, the weather for the airfield I am flying to, and a hangar with every aircraft I have flown. I use it for my own flying, and every part of it exists because I needed it on a real flying day.</p>
+      <p class="sig rv">Nahin Sarker<span>Student pilot &middot; founder of Log the Sky</span></p>
+    </div>
+  </div>
+</section>
 <section class="lsec" id="lts-faq">
   <span class="eyebrow rv">Questions</span>
   <h2 class="st rv">Good to know</h2>
@@ -767,7 +790,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   </div>
 </section>
 <footer class="lfoot"><button type="button" class="brand" data-go="top" aria-label="Log the Sky, back to top">${LOGO("f")}<span>Log the Sky</span></button>
-<nav aria-label="Footer"><button type="button" data-go="features">Features</button><button type="button" data-go="hangar">Hangar</button><button type="button" data-go="tour">See it</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="faq">Questions</button><button type="button" data-demo>Try our site</button><button type="button" id="footApp">Get the app</button></nav>
+<nav aria-label="Footer"><button type="button" data-go="features">Features</button><button type="button" data-go="hangar">Hangar</button><button type="button" data-go="tour">See it</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="founder">Why</button><button type="button" data-go="faq">Questions</button><button type="button" data-demo>Try our site</button><button type="button" id="footApp">Get the app</button></nav>
 <span>© <span id="ltsYear">2026</span> Log the Sky · Created by Nahin Sarker</span></footer>`;
   document.body.appendChild(gate);
   const $g = id => gate.querySelector("#" + id);
@@ -869,11 +892,16 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     const io = new IntersectionObserver(list => list.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { root: gate, threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
     gate.querySelectorAll(".rv").forEach(el => io.observe(el));
   } else gate.querySelectorAll(".rv").forEach(el => el.classList.add("in"));
+  /* the founder photo: until one is uploaded, the frame shows the initials instead */
+  (() => { const im = gate.querySelector("#fndrPhoto"); if (!im || !im.getAttribute("src")) return;
+    im.hidden = false; im.closest(".fpic").classList.remove("none");
+    im.addEventListener("error", () => { im.hidden = true; im.closest(".fpic").classList.add("none"); });
+  })();
   /* the other photos load after the page, then fade in turn every 7 seconds while the sign-in screen shows */
   addEventListener("load", () => {
     const pics = [...gate.querySelectorAll(".photos img")];
     pics.forEach(p => { if (p.dataset.src) p.src = p.dataset.src; });
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (pics.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let n = 0;
     setInterval(() => {
       if (gate.hidden || document.hidden) return;
