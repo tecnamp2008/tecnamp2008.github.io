@@ -464,7 +464,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .lnav.solid{background:#070d22e6;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 #ffffff14}
 #gate .brand{display:flex;align-items:center;gap:11px;background:none;border:0;padding:0;color:#fff;cursor:pointer}
 #gate .brand svg{width:40px;height:40px;flex:none}
-#gate .brand span{font:400 23px/1 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.14em;color:#f4efe3;white-space:nowrap}
+#gate .brand span{font:400 23px/1 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.14em;text-transform:uppercase;color:#f4efe3;white-space:nowrap}
 #gate .brand:hover span{color:#fff}
 #gate .lnav nav{display:flex;gap:2px;margin-left:auto}
 #gate .lnav nav button{background:none;border:0;color:#c9d1f2;font:500 15px Jost,system-ui,sans-serif;padding:8px 13px;border-radius:9px;cursor:pointer}
