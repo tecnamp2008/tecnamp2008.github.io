@@ -461,7 +461,9 @@ nav button.add:not([aria-selected="true"]){color:var(--foil)}
 /* Map */
 .mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
 @media (max-width:900px){.mapgrid{grid-template-columns:1fr}}
-.mapbox{padding:0;overflow:hidden;height:min(640px,72vh);min-height:380px}
+.mapbox{padding:0;overflow:hidden;height:min(640px,72vh);min-height:380px;transition:border-radius .25s}
+.mapbox.fs{position:fixed;inset:0;z-index:9999;height:100vh!important;width:100vw!important;max-height:none;border-radius:0;margin:0}
+body.mapfs-on{overflow:hidden}
 #mapCanvas{position:absolute;inset:0;background:#0b1430;border-radius:18px}
 #mapMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--ck-dim);z-index:2}
 .mapside{display:flex;flex-direction:column;gap:16px}
@@ -486,11 +488,11 @@ nav button.add:not([aria-selected="true"]){color:var(--foil)}
 .mapsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mapsel select{width:auto;background:#ffffff0d;color:var(--ck-text);border-color:#ffffff2e}
 .mapsel select option{color:#000}
-.leaflet-container{font:13px var(--body)!important;background:#070d22!important;transition:background .3s}
+.leaflet-container{font:13px var(--body)!important;background:#030617!important;transition:background .3s}
 #mapCanvas.ivory .leaflet-container{background:#eef1f5!important}
-/* Navy theme — sepia+hue-rotate collapses every tile colour to the blue family so vegetation can't bleed green at high zoom */
-#mapCanvas .leaflet-tile-pane{filter:invert(.95) sepia(1) hue-rotate(178deg) saturate(.95) brightness(.78) contrast(.92);transition:filter .3s}
-/* Ivory theme — a clean, warm, low-contrast daylight tile */
+/* Navy theme runs on NASA GIBS "Earth at Night" tiles — city lights on deep space-blue. A subtle warm hue-shift pulls the lights toward the site's gold without recolouring the oceans */
+#mapCanvas .leaflet-tile-pane{filter:hue-rotate(-14deg) saturate(1.12) brightness(1.06) contrast(1.02);transition:filter .3s}
+/* Ivory theme — a clean, warm, low-contrast daylight tile (OSM, re-tinted) */
 #mapCanvas.ivory .leaflet-tile-pane{filter:sepia(.18) saturate(.65) brightness(1.03) contrast(.94) hue-rotate(-8deg)}
 /* soft vignette over the map; on ivory it's a gentle gold wash instead of a navy one */
 #mapCanvas::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#0000 55%,#0b1a3a55 100%),linear-gradient(180deg,#0b1a3a2a 0,#0000 15%,#0000 85%,#0b1a3a2a 100%);z-index:400;mix-blend-mode:multiply;transition:background .3s}
@@ -511,6 +513,19 @@ nav button.add:not([aria-selected="true"]){color:var(--foil)}
 .mapthm button{border:0;background:none;color:var(--ck-dim);font:600 12px var(--body,inherit);padding:5px 11px;border-radius:7px;cursor:pointer;letter-spacing:.02em}
 .mapthm[data-thm=ivory] button{color:#5a4514}
 .mapthm button[aria-pressed=true]{background:var(--ck-gold);color:#14183a}
+/* fullscreen toggle on the flat map (bottom-right corner) */
+.mapfs{position:absolute;z-index:500;bottom:12px;right:12px;display:flex;align-items:center;gap:6px;background:#0b1430e6;border:1px solid #ffffff24;border-radius:10px;padding:6px 11px;color:var(--ck-text);font:600 12px var(--body,inherit);cursor:pointer;letter-spacing:.02em;transition:background .2s,border-color .2s,transform .18s}
+.mapfs:hover{background:#12204be6;transform:translateY(-1px)}
+.mapfs svg{width:14px;height:14px;display:block}
+#mapCanvas.ivory ~ .mapfs,.mapbox:has(#mapCanvas.ivory) .mapfs{background:#f4ecd8ea;border-color:#a88a4566;color:#5a4514}
+/* visited-countries flags — themed to the site with a gold rim and a quiet navy/gold wash */
+.mflags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid #ffffff1a}
+.mflags h4{margin:0 0 6px;width:100%;font:500 11px var(--body);color:var(--ck-dim);text-transform:uppercase;letter-spacing:.14em}
+.mflags .fg{position:relative;display:inline-block;width:30px;height:22px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #d9bd78aa,0 2px 6px #00000080;filter:saturate(.78) contrast(.96);transition:transform .22s cubic-bezier(.3,1.4,.4,1),box-shadow .22s,filter .22s;cursor:default;background:#0b1430}
+.mflags .fg:hover{transform:scale(1.55) translateY(-2px);z-index:5;box-shadow:0 0 0 1.5px var(--ck-gold),0 6px 14px #000000bb;filter:saturate(1) contrast(1)}
+.mflags .fg img{width:100%;height:100%;display:block;object-fit:cover}
+.mflags .fg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#d9bd781f 0%,transparent 45%,#0b143080 100%);pointer-events:none;mix-blend-mode:multiply}
+.mflags .fg[data-cc]:not(:has(img))::before{content:attr(data-cc);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 10px var(--mono);color:#d9bd78;background:#0b1430}
 .leaflet-tooltip.ap{background:#0b1433;color:#e7eaf7;border:1px solid #d9bd7880;box-shadow:0 6px 18px #0009;font:500 12px var(--body);padding:5px 9px;border-radius:5px}
 #mapCanvas.ivory .leaflet-tooltip.ap{background:#fffaef;color:#2d1f05;border-color:#a88a4588;box-shadow:0 6px 16px #0003}
 .leaflet-tooltip.ap::before{display:none}
@@ -657,8 +672,9 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
 
 <section id="tab-map" class="ck" hidden>
   <div class="mapgrid">
-    <div class="pnl mapbox"><div class="mapmode" role="group" aria-label="Map style"><button type="button" data-mode="globe" aria-pressed="true">Globe</button><button type="button" data-mode="flat" aria-pressed="false">Flat map</button></div>
+    <div class="pnl mapbox" id="mapBox"><div class="mapmode" role="group" aria-label="Map style"><button type="button" data-mode="globe" aria-pressed="true">Globe</button><button type="button" data-mode="flat" aria-pressed="false">Flat map</button></div>
       <div class="mapthm" id="mapThm" data-thm="navy" role="group" aria-label="Flat map theme" hidden><button type="button" data-thm="navy" aria-pressed="true">Navy</button><button type="button" data-thm="ivory" aria-pressed="false">Ivory</button></div>
+      <button type="button" class="mapfs" id="mapFs" aria-label="Full screen" title="Full screen (Esc to exit)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><span>Full screen</span></button>
       <div id="mapGlobe" role="region" aria-label="Globe of your flights"><div id="globeMap"></div><div class="gctl"><button type="button" data-g="in" aria-label="Zoom in">+</button><button type="button" data-g="out" aria-label="Zoom out">−</button><button type="button" data-g="fit">Fit</button></div><div class="gtip" id="globeTip" hidden></div><p class="ghint">Drag to turn the globe · scroll or pinch to zoom</p></div>
       <div id="mapCanvas" role="region" aria-label="Map of your flights" hidden></div><p id="mapMsg" role="status" hidden></p>
       <div class="mlegend"><span><i style="background:#d9bd78"></i>Controlled</span><span><i style="background:#b89968"></i>Uncontrolled</span><span><i style="background:#fff2b8;box-shadow:0 0 0 1.5px #d9bd78"></i>International</span></div></div>
@@ -666,6 +682,7 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
       <div class="pnl fdetail" id="mapDetail" hidden></div>
       <div class="pnl"><div class="hd"><h3>Where you have flown</h3><div class="mapsel"><select id="mapYear" aria-label="Show flights from"></select></div></div>
         <div class="mstats" id="mapStats"></div>
+        <div class="mflags" id="mapFlags" aria-label="Countries visited" hidden></div>
         <p class="sub" id="mapMissing"></p>
         <div class="flist" id="mapList" style="margin-top:12px"></div>
         <p class="sub">Choose a flight to see its route. Routes are rhumb lines: straight on this map, at a constant true course. Airports from OurAirports.</p>
@@ -2611,7 +2628,7 @@ $("dash").addEventListener("click",ev=>{
 $("dash").addEventListener("keydown",ev=>{const tr=ev.target.closest("[data-flight]");if(tr&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();openMap(tr.dataset.flight)}});
 
 /* ---------- map of flights ---------- */
-let leaflet=null,leafletP=null,lmap=null,lroutes=null,lsel=null,mapFlight=null,mapAirport=null,mapYear="";
+let leaflet=null,leafletP=null,lmap=null,lroutes=null,lsel=null,ltiles=null,ltilesTheme=null,mapFlight=null,mapAirport=null,mapYear="";
 const LEAFLET="https://unpkg.com/leaflet@1.9.4/dist/leaflet.";
 function loadLeaflet(){
   if(window.L&&window.L.map)return Promise.resolve(window.L);
@@ -2630,6 +2647,9 @@ function mapMsg(text){$("mapMsg").textContent=text||"";$("mapMsg").hidden=!text}
 const PLANE='<svg viewBox="0 0 40 40" fill="currentColor"><path d="M20 2.2c-1.2 0-1.9 1.3-1.9 3.4v10.2L2.8 20.6v2.2l15.3-3.1v8.5l-3.6 2.7v1.6l5.5-1.3 5.5 1.3v-1.6l-3.6-2.7v-8.5l15.3 3.1v-2.2L21.9 15.8V5.6c0-2.1-.7-3.4-1.9-3.4z"/><ellipse cx="11.5" cy="20.2" rx="1.3" ry="2.1"/><ellipse cx="28.5" cy="20.2" rx="1.3" ry="2.1"/></svg>';
 /* flat-map theme (navy by default, ivory as a light alternative) */
 function flatTheme(){try{return localStorage.getItem("logbook-flat-theme")==="ivory"?"ivory":"navy"}catch(e){return"navy"}}
+/* ISO-3166 alpha-2 → country display name, resolved by the browser's own locale data */
+const _regionNames=(()=>{try{return new Intl.DisplayNames(["en"],{type:"region"})}catch(e){return null}})();
+function countryName(cc){if(!cc)return"";try{return _regionNames?_regionNames.of(cc)||cc:cc}catch(e){return cc}}
 /* Airport marker — golden dot with soft glow and two staggered pulse rings; size scales by movement count, international airports get a brighter core */
 function apIcon(n,k,ivory,selected){
   const r=Math.min(10,3.8+Math.sqrt(n)*1.1);
@@ -2708,6 +2728,16 @@ async function renderMap(){
   shown.forEach(e=>{const g=geo.get(e.id);if(!g){[e.dep,e.arr].forEach(p=>{if(p&&!findAirport(airports,p))missing.add(p)});return}aps.add(g.a.icao);aps.add(g.b.icao);if(!g.local){dist+=g.nm;if(!longest||g.nm>longest.g.nm)longest={e,g}}});
   const countries=new Set([...aps].map(i=>airports.by[i].cc));
   $("mapStats").innerHTML=`<div><span>Airfields</span><b>${aps.size}</b></div><div><span>Countries</span><b>${countries.size}</b></div><div><span>Route distance</span><b>${Math.round(dist).toLocaleString("en")} nm</b></div><div><span>Longest leg</span><b>${longest?Math.round(longest.g.nm)+" nm":"–"}</b></div>`;
+  /* visited-country flags — small gold-rimmed thumbnails from flagcdn, countries sorted alphabetically by name */
+  const mapFlags=$("mapFlags");
+  if(mapFlags){
+    const ccs=[...countries].filter(c=>c&&/^[A-Z]{2}$/.test(c));
+    if(ccs.length){
+      const named=ccs.map(cc=>({cc,name:countryName(cc)})).sort((a,b)=>a.name.localeCompare(b.name));
+      mapFlags.hidden=false;
+      mapFlags.innerHTML=`<h4>${ccs.length===1?"1 country":ccs.length+" countries"} visited</h4>`+named.map(({cc,name})=>`<span class="fg" data-cc="${esc(cc)}" title="${esc(name)}" aria-label="${esc(name)}"><img loading="lazy" width="40" height="30" alt="" src="https://flagcdn.com/w40/${cc.toLowerCase()}.png" onerror="this.remove()"></span>`).join("");
+    }else mapFlags.hidden=true;
+  }
   renderApTypes(shown,geo);
   $("mapMissing").textContent=missing.size?"Not on the map, because the place is not in the airport list: "+[...missing].slice(0,8).join(", ")+(missing.size>8?" and more":"")+".":"";
   /* selected flight */
@@ -2725,14 +2755,14 @@ async function renderMap(){
   const globe=mapMode()==="globe";
   $("mapGlobe").hidden=!globe;$("mapCanvas").hidden=globe;
   if($("mapThm"))$("mapThm").hidden=globe;
+  if($("mapFs"))$("mapFs").hidden=false;
   document.querySelectorAll(".mapmode button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mapMode())));
   if(globe){globeShow(pairs,moves,sel,sg);return}
   let L;
   try{mapMsg(lmap?"":"Loading the map");L=await loadLeaflet()}catch(x){mapMsg("The map could not be loaded. Check your connection and open Map again. Your flights are still listed here.");return}
   mapMsg("");
   if(!lmap){
-    lmap=L.map("mapCanvas",{worldCopyJump:true,zoomSnap:.5,attributionControl:true,preferCanvas:true}).setView([47.5,19.5],6);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(lmap);
+    lmap=L.map("mapCanvas",{worldCopyJump:true,zoomSnap:.5,attributionControl:true,preferCanvas:true,maxZoom:14}).setView([47.5,19.5],5);
     lroutes=L.layerGroup().addTo(lmap);lsel=L.layerGroup().addTo(lmap);
   }
   lmap.invalidateSize();
@@ -2741,12 +2771,27 @@ async function renderMap(){
   const ivy=flatTheme()==="ivory";
   const mc=$("mapCanvas");mc.classList.toggle("ivory",ivy);
   const mt=$("mapThm");if(mt){mt.hidden=false;mt.dataset.thm=ivy?"ivory":"navy";mt.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.thm==="ivory")===ivy)))}
+  const mfs=$("mapFs");if(mfs)mfs.hidden=false;
+  /* swap tile source when the theme changes: NASA GIBS Earth-at-Night for navy, OSM for ivory */
+  if(ltilesTheme!==(ivy?"ivory":"navy")){
+    if(ltiles){lmap.removeLayer(ltiles);ltiles=null}
+    if(ivy){
+      ltiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(lmap);
+    }else{
+      ltiles=L.tileLayer("https://map1.vis.earthdata.nasa.gov/wmts-webmerc/VIIRS_CityLights_2012/default/2012-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg",{
+        attribution:'Imagery &copy; <a href="https://earthdata.nasa.gov/eosdis/science-system-description/eosdis-components/gibs">NASA EOSDIS GIBS</a>',
+        bounds:[[-85.0511287776,-179.999999975],[85.0511287776,179.999999975]],
+        minZoom:1,maxNativeZoom:8,maxZoom:14,tileSize:256,noWrap:false
+      }).addTo(lmap);
+    }
+    ltilesTheme=ivy?"ivory":"navy";
+  }
   const routeCol=ivy?"#8a5f14":"#d9bd78";
   const selCol=ivy?"#162947":"#fff2b8";
   const selPt=ivy?"#2a1f06":"#fff8df";
   Object.values(pairs).forEach(({g,n})=>{
     if(g.local)L.circle([g.a.lat,g.a.lon],{radius:9000,color:routeCol,weight:1.2,opacity:dim?.25:.55,fill:false,dashArray:"4 6",interactive:false}).addTo(lroutes);
-    else L.polyline(arcPts(g.a,g.b,48),{color:routeCol,weight:Math.min(6,1.5+Math.log2(n)),opacity:dim?.25:.75,interactive:false,smoothFactor:.4}).addTo(lroutes);
+    else L.polyline(arcPts(g.a,g.b,128),{color:routeCol,weight:Math.min(6,1.5+Math.log2(n)),opacity:dim?.25:.75,interactive:false,smoothFactor:0}).addTo(lroutes);
   });
   const selIcaos=sg?new Set([sg.a.icao,sg.b.icao]):null;
   Object.entries(moves).forEach(([icao,n])=>{const a=airports.by[icao],k=apKind(a),isSel=selIcaos&&selIcaos.has(icao);L.marker([a.lat,a.lon],{icon:apIcon(n,k,ivy,isSel),keyboard:false,riseOnHover:true}).bindTooltip(`<b>${esc(icao)}</b> ${esc(a.name)}<br>${esc(apTags(a).map(t=>t[1]).join(" · "))}<br>${n} movement${n===1?"":"s"}`,{className:"ap",direction:"top"}).on("click",()=>{mapAirport=icao;mapFlight=null;renderMap()}).addTo(lroutes)});
@@ -2754,8 +2799,8 @@ async function renderMap(){
     const A=[sg.a.lat,sg.a.lon],B=[sg.b.lat,sg.b.lon];
     if(sg.local){L.circle(A,{radius:9000,color:selCol,weight:2.5,fill:false,className:"routeSel"}).addTo(lsel);lmap.setView(A,10)}
     else{
-      const arc=arcPts(sg.a,sg.b,64);
-      L.polyline(arc,{color:selCol,weight:4,opacity:1,className:"routeSel",smoothFactor:.4}).addTo(lsel);
+      const arc=arcPts(sg.a,sg.b,160);
+      L.polyline(arc,{color:selCol,weight:4,opacity:1,className:"routeSel",smoothFactor:0}).addTo(lsel);
       [[A,sg.a],[B,sg.b]].forEach(([p,a])=>L.circleMarker(p,{radius:6.5,color:selCol,weight:2,fillColor:selPt,fillOpacity:1}).bindTooltip(a.icao,{permanent:true,className:"ap",direction:"top",offset:[0,-6]}).addTo(lsel));
       /* place the plane at the midpoint of the arc and orient along the arc's local heading */
       const mid=arc[Math.floor(arc.length/2)],nxt=arc[Math.min(arc.length-1,Math.floor(arc.length/2)+1)];
@@ -2860,6 +2905,10 @@ async function globeShow(pairs,moves,sel,sg){
   const gctl=el.querySelector(".gctl");if(gctl)gctl.addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b||!gmap)return;if(b.dataset.g==="in")gmap.zoomIn();else if(b.dataset.g==="out")gmap.zoomOut();else renderMap()});
   document.querySelectorAll(".mapmode button").forEach(b=>b.addEventListener("click",()=>{try{localStorage.setItem("logbook-map",b.dataset.mode)}catch(e){}renderMap()}));
   document.querySelectorAll(".mapthm button").forEach(b=>b.addEventListener("click",()=>{try{localStorage.setItem("logbook-flat-theme",b.dataset.thm)}catch(e){}renderMap()}));
+  /* fullscreen toggle on the flat map (also handles the globe pane while fullscreened) */
+  function setFs(on){const b=$("mapBox");if(!b)return;b.classList.toggle("fs",on);document.body.classList.toggle("mapfs-on",on);const lbl=$("mapFs")?.querySelector("span");if(lbl)lbl.textContent=on?"Exit full screen":"Full screen";setTimeout(()=>{try{lmap&&lmap.invalidateSize()}catch(e){}try{gmap&&gmap.resize()}catch(e){}},260)}
+  $("mapFs")?.addEventListener("click",()=>setFs(!$("mapBox").classList.contains("fs")));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("mapBox")?.classList.contains("fs")){e.preventDefault();setFs(false)}});
 })();
 /* controlled or not: the user's own choice first, then a tower frequency in OurAirports */
 function apKind(a){const o=(profile.apCtl||{})[a.icao];return{ctl:o!=null?!!o:!!(a.fl&1),edited:o!=null,intl:!!(a.fl&8)||a.type==="L",air:!!(a.fl&2),afis:!!(a.fl&4),grass:!!(a.fl&16)}}
