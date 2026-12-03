@@ -360,7 +360,7 @@
 #gate .photos{position:fixed;inset:0}
 #gate .photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2.2s ease}
 #gate .photos img.on{opacity:1}
-#gate .photos img:nth-child(2){object-position:50% 55%}#gate .photos img:nth-child(3){object-position:58% 58%}#gate .photos img:nth-child(4){object-position:40% 60%}
+#gate .photos img:nth-child(2){object-position:50% 55%}#gate .photos img:nth-child(3){object-position:50% 50%}#gate .photos img:nth-child(4){object-position:50% 45%}#gate .photos img:nth-child(5){object-position:50% 40%}
 @media (prefers-reduced-motion:reduce){#gate .photos img{transition:none}}
 #gate .photos img:nth-child(1){object-position:62% 63%}
 #gate .photos::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08102acc 0%,#08102a88 34%,#08102a00 62%),linear-gradient(0deg,#08102a99,#08102a00 30%)}
@@ -485,7 +485,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .cta.ghost:hover{background:#ffffff1f}
 #gate .hero>.photos{position:absolute;inset:0;height:auto;border-radius:0;overflow:hidden}
 #gate .hero>.photos img{object-position:62% 42%}
-#gate .hero>.photos img:nth-child(2){object-position:58% 55%}#gate .hero>.photos img:nth-child(3){object-position:66% 44%}
+#gate .hero>.photos img:nth-child(2){object-position:58% 55%}#gate .hero>.photos img:nth-child(3){object-position:50% 50%}#gate .hero>.photos img:nth-child(4){object-position:50% 45%}#gate .hero>.photos img:nth-child(5){object-position:50% 40%}
 #gate .hero>.photos img.on{animation:ltsZoom 14s ease-out both}
 @keyframes ltsZoom{from{transform:scale(1.09)}to{transform:scale(1)}}
 #gate .hero>.photos::after{background:linear-gradient(96deg,#060b1cf7 26%,#070d22e0 46%,#070d2270 78%,#070d2259 100%)}
@@ -603,9 +603,12 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .ttabs button[aria-selected="true"]{background:linear-gradient(180deg,#f0d79a,#d2b46e);color:#141a33;border-color:transparent;font-weight:600}
 #gate .ttabs button:focus-visible{outline:2px solid #f0d79a;outline-offset:3px}
 #gate .tframe{border-radius:20px;overflow:hidden;background:#070c22;border:1px solid #ffffff1c;box-shadow:0 40px 90px #000c,0 0 0 1px #00000040,0 0 80px #d9bd7812}
-#gate .tbar{display:flex;align-items:center;gap:7px;padding:11px 16px;background:#0d1533;border-bottom:1px solid #ffffff12}
-#gate .tbar i{width:11px;height:11px;border-radius:50%;background:#ffffff26}
-#gate .tbar span{margin:0 auto;transform:translateX(-27px);font:12px ui-monospace,Menlo,monospace;color:#8d96bf;background:#ffffff0d;padding:4px 16px;border-radius:999px}
+#gate .tbar{display:flex;align-items:center;gap:8px;padding:11px 16px;background:#0d1533;border-bottom:1px solid #ffffff12}
+#gate .tbar i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 .5px #00000055}
+#gate .tbar i:nth-child(1){background:#ff5f57}
+#gate .tbar i:nth-child(2){background:#febc2e}
+#gate .tbar i:nth-child(3){background:#28c840}
+#gate .tbar span{margin:0 auto;transform:translateX(-30px);font:12px ui-monospace,Menlo,monospace;color:#8d96bf;background:#ffffff0d;padding:4px 16px;border-radius:999px}
 #gate .tview{display:grid}
 #gate .tpane{grid-area:1/1;margin:0;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
 #gate .tpane.on{opacity:1;visibility:visible;transition:opacity .6s ease}
@@ -616,6 +619,19 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .tpane figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:18px 22px 20px;background:#0d1533;border-top:1px solid #ffffff12}
 #gate .tpane figcaption b{font:600 18px Jost,system-ui,sans-serif;color:#fff}
 #gate .tpane figcaption span{color:#aeb6da;font-size:15px;line-height:1.5;flex:1 1 380px}
+#gate .fshow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:0 0 40px;align-items:start}
+#gate .fshot{margin:0;border-radius:18px;overflow:hidden;background:#070c22;border:1px solid #ffffff1c;box-shadow:0 30px 70px #000a,0 0 0 1px #00000040,0 0 60px #d9bd7812}
+#gate .fshot .tbar{padding:10px 14px}
+#gate .fshot .tbar span{transform:translateX(-27px)}
+#gate .fview{overflow:hidden;background:#070c22}
+#gate .fview img{display:block;width:100%;height:auto;image-rendering:auto}
+#gate .fview.paper{background:#e9ecf6}
+#gate .fshot figcaption{display:flex;flex-direction:column;gap:6px;padding:16px 20px 18px;background:#0d1533;border-top:1px solid #ffffff12}
+#gate .fshot figcaption b{font:600 17px Jost,system-ui,sans-serif;color:#fff}
+#gate .fshot figcaption span{color:#aeb6da;font-size:14.5px;line-height:1.55}
+@media (max-width:860px){#gate .fshow{grid-template-columns:1fr;gap:18px}}
+#gate .feat h3{font-weight:600}
+#gate .feat strong{color:#f0d79a;font-weight:600}
 #gate .tnote{text-align:center;color:#8d96bf;font-size:14px;margin:18px 0 0}
 #gate .tnote button{background:none;border:0;padding:0;margin-left:6px;color:#f0d79a;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#gate .tpane,#gate .tpane.on{transition:none}}
@@ -651,7 +667,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 <nav aria-label="Page"><button type="button" data-go="features">Features</button><button type="button" data-go="hangar">Hangar</button><button type="button" data-go="tour">See it</button><button type="button" data-go="journey">Your journey</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="founder">Why</button></nav>
 <button type="button" class="navIn" id="navIn">Sign in</button></header>
 <section class="hero" id="lts-top">
-  <div class="photos" aria-hidden="true"><img src="sky-1.webp" alt="" class="on"><img alt="" data-src="sky-2.webp"><img alt="" data-src="sky-3.webp"></div>
+  <div class="photos" aria-hidden="true"><img src="sky-1.webp" alt="" class="on"><img alt="" data-src="sky-2.webp"><img alt="" data-src="sky-3.webp"><img alt="" data-src="sky-4.webp"><img alt="" data-src="sky-5.webp"></div>
   <div class="heroText">
     <div class="lockup"><div class="mark">${CREST("h")}</div><p class="kick">Your digital flying<br>career dashboard</p></div>
     <h1>Every hour you fly,<br><em>beautifully logged.</em></h1>
@@ -705,10 +721,22 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 </div></div>
 </div>
 <section class="lsec" id="lts-features">
-  <span class="eyebrow rv">Features</span>
-  <h2 class="st rv">Everything a pilot logs, in one place</h2>
-  <p class="sl rv">Built by a pilot for pilots: the logbook you need for your licence, with the tools you wish your paper logbook had.</p>
-  <div class="fgrid"><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8.5 7.5h7M8.5 11h7"/></svg></span><h3>A real EASA logbook</h3><p>Every column of the EASA FCL.050 logbook, page totals and brought-forward hours, in UTC.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/></svg></span><h3>Your hours at a glance</h3><p>Total, PIC, dual, night, IFR, single- and multi-engine and simulator time, always added up.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16.2 9.5"/></svg></span><h3>Stay current</h3><p>Takeoffs and landings in the last 90 days, rating hours, and a check that your counts match.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.2 4.2 0 0 1-.7-8.35A5.6 5.6 0 0 1 17.1 9a4.75 4.75 0 0 1 .4 9.5z"/><path d="M11 13.5l-1.5 3h3l-1.5 3"/></svg></span><h3>Live airport weather</h3><p>METAR and TAF in plain language, a runway wind dial with crosswind, and a CAVOK check.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9M12 3c-2.6 2.6-3.8 5.6-3.8 9s1.2 6.4 3.8 9"/></svg></span><h3>Every route on a globe</h3><p>See everywhere you have flown on a 3D globe, with your airfields and countries counted.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z"/></svg></span><h3>A 3D hangar</h3><p>Turn every aircraft you have flown in 3D, painted in its livery, with mastery levels and badges.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg></span><h3>Licence and medical</h3><p>Keep your licence, medical and ratings together, with reminders before anything expires.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span><h3>On every device</h3><p>Phone, tablet and computer stay in sync. Install it like an app, or use the Windows program offline.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><h3>Yours to keep</h3><p>Print a signed logbook in A4, or download a CSV or full backup whenever you like.</p></div></div>
+  <span class="eyebrow rv">Your flying life, in one place</span>
+  <h2 class="st rv">Your digital logbook, your stats</h2>
+  <p class="sl rv">Fill in a flight the moment you shut down. Watch your hours, your ratings and your badges tick up. Lay your paper logbook open next to it on the taxiway &mdash; the lines match, column for column.</p>
+  <div class="fshow">
+    <figure class="fshot rv">
+      <div class="tbar" aria-hidden="true"><i></i><i></i><i></i><span>logthesky.com &mdash; Logbook</span></div>
+      <div class="fview paper"><img src="app-log.webp" alt="Two pages of a white EASA pilot logbook filled in with sample flights, one line per flight" loading="lazy" width="1280" height="530" decoding="async"></div>
+      <figcaption><b>The EASA paper logbook, on your screen</b><span>Every column of FCL.050 on white pages, in UTC, with page totals and hours brought forward. Keep your real logbook open beside it and copy across in seconds &mdash; you can see each line cleanly, cross-check it, print it and sign it whenever you need to.</span></figcaption>
+    </figure>
+    <figure class="fshot rv">
+      <div class="tbar" aria-hidden="true"><i></i><i></i><i></i><span>logthesky.com &mdash; Dashboard</span></div>
+      <div class="fview"><img src="app-dash.webp" alt="The whole dashboard: your name, 185 total hours, a gauge toward your next licence, and the splits by category" loading="lazy" width="1280" height="800" decoding="async"></div>
+      <figcaption><b>Your dashboard, the moment you save a flight</b><span>You can see your total time, PIC, dual, night, IFR, single- and multi-engine and simulator time &mdash; all added up for you the instant you tap save. A gauge ticks round toward your next licence, and 90-day takeoffs and landings stay in sight.</span></figcaption>
+    </figure>
+  </div>
+  <div class="fgrid"><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8.5 7.5h7M8.5 11h7"/></svg></span><h3>Cross-check with your paper logbook</h3><p>Lay the real one next to the screen &mdash; every column of <strong>FCL.050</strong> lines up, in UTC. You can print a signed A4 copy whenever an examiner asks.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/></svg></span><h3>Every hour, always adding up</h3><p>PIC, dual, night, IFR, cross-country, single- and multi-engine, simulator &mdash; the totals move the instant you save a flight. No more Sunday-night adding up.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z"/></svg></span><h3>A 3D hangar of what you've flown</h3><p>Every aircraft in your logbook turns up here in 3D, in its livery. You can drag to turn one around, read your hours on it, see your mastery level and the badges you've earned.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.2 4.2 0 0 1-.7-8.35A5.6 5.6 0 0 1 17.1 9a4.75 4.75 0 0 1 .4 9.5z"/><path d="M11 13.5l-1.5 3h3l-1.5 3"/></svg></span><h3>Live weather for the field you're off to</h3><p>METAR and TAF in plain English, a <strong>runway wind dial</strong> that works out headwind and crosswind for you, and a CAVOK check before you walk to the aircraft.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9M12 3c-2.6 2.6-3.8 5.6-3.8 9s1.2 6.4 3.8 9"/></svg></span><h3>Every route traced on a globe</h3><p>Spin the planet and watch every leg you've ever flown draw itself in &mdash; the airfields you've touched and the countries you've crossed, counted up.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16.2 9.5"/></svg></span><h3>Know you're current</h3><p>Takeoffs and landings in the last 90 days. The site tells you exactly when the three in ninety roll off, so you can book the flight before you need it.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg></span><h3>Licence, medical and ratings</h3><p>Keep them all in one drawer, scans and all, with a nudge before anything expires. Never stand on a ramp with an out-of-date medical again.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span><h3>On every screen you own</h3><p>Phone, tablet, laptop stay in sync. Install it like an app, run the Windows program offline, or glance at an iPhone widget between sorties.</p></div><div class="feat rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><h3>Always yours to take with you</h3><p>Print a signed A4 logbook, or download a CSV or full backup whenever you want. Your flying history belongs to you &mdash; and we make it easy to prove it.</p></div></div>
 </section>
 <section class="lsec" id="lts-hangar">
   <span class="eyebrow rv">Your hangar</span>
@@ -737,7 +765,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 </section>
 <section class="lsec" id="lts-journey">
   <div class="story">
-    <div class="pic rv"><img src="sky-3.webp" alt="An airliner flying past a full moon above the clouds" loading="lazy"></div>
+    <div class="pic rv"><img src="sky-2.webp" alt="A Cessna on the ramp at sunset, propeller glinting in the warm light" loading="lazy"></div>
     <div>
       <span class="eyebrow rv">Your journey</span>
       <h2 class="st rv">From first solo to the flight deck</h2>
