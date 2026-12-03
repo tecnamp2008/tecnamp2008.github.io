@@ -562,7 +562,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .lockup{display:inline-block;text-align:center;margin:0 0 30px}
 #gate .mark{width:212px;margin:0 auto 11px}
 #gate .mark svg{display:block;width:100%;height:auto}
-#gate .kick{margin:0;font:400 12.5px/1.95 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.26em;text-transform:uppercase;color:#d9bd78}
+#gate .kick{margin:0;font:400 12.5px/1.95 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.26em;text-transform:uppercase;color:#f4efe3}
 #gate .quiet{background:none;border:0;border-bottom:1px solid #ffffff33;border-radius:0;padding:10px 3px;margin:0;color:#dfe5ff;font:500 15px Jost,system-ui,sans-serif;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0;transition:color .2s,border-color .2s}
 #gate .quiet:hover{color:#f0d79a;border-color:#d9bd78}
 #gate .fndr{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,5vw,70px);align-items:center;max-width:1000px;margin:0 auto}
