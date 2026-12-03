@@ -631,7 +631,7 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
 
 <section id="tab-map" class="ck" hidden>
   <div class="mapgrid">
-    <div class="pnl mapbox"><div class="mapmode" role="group" aria-label="Map style"><button type="button" data-mode="globe" aria-pressed="true">Globe</button><button type="button" data-mode="flat" aria-pressed="false">Flat map</button></div>
+    <div class="pnl mapbox"><div class="mapmode" role="group" aria-label="Map style" hidden><button type="button" data-mode="globe" aria-pressed="true">Globe</button><button type="button" data-mode="flat" aria-pressed="false">Flat map</button></div>
       <div id="mapGlobe" role="region" aria-label="Globe of your flights"><canvas id="globeCv"></canvas><div class="gctl"><button type="button" data-g="in" aria-label="Zoom in">+</button><button type="button" data-g="out" aria-label="Zoom out">−</button><button type="button" data-g="fit">Fit</button></div><div class="gtip" id="globeTip" hidden></div><p class="ghint">Drag to turn the globe · scroll or pinch to zoom</p></div>
       <div id="mapCanvas" role="region" aria-label="Map of your flights" hidden></div><p id="mapMsg" role="status" hidden></p>
       <div class="mlegend"><span><i style="background:#8fa8ff"></i>Controlled (tower)</span><span><i style="background:#62d6a2"></i>Uncontrolled</span><span><i style="background:#0000;border:2.5px solid #f0d79a;width:8px;height:8px"></i>International</span></div></div>
@@ -2696,7 +2696,7 @@ const GLIBS=[["https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"
 const GWORLD=["https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json","sha384-Aw4s9pX1PTPntIYkZ/qV9IYiF5Gv8eTl6Dd/TT56zfO1Wwd+owFwYUuuXNUMrWkc"];
 let globeP=null;
 const G={rot:[-19.5,-47.5],scale:0,land:null,borders:null,pairs:{},moves:{},sel:null,sg:null,fitted:"",anim:0,pts:[]};
-function mapMode(){try{return localStorage.getItem("logbook-map")==="flat"?"flat":"globe"}catch(e){return"globe"}}
+function mapMode(){return"globe"}
 function loadScript(src,sri){return new Promise((ok,fail)=>{const s=document.createElement("script");s.src=src;s.integrity=sri;s.crossOrigin="anonymous";s.onload=ok;s.onerror=()=>fail(new Error("load"));document.head.append(s)})}
 function loadGlobe(){
   if(!globeP)globeP=(async()=>{
