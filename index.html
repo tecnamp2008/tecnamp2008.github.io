@@ -488,25 +488,25 @@ body.mapfs-on{overflow:hidden}
 .mapsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mapsel select{width:auto;background:#ffffff0d;color:var(--ck-text);border-color:#ffffff2e}
 .mapsel select option{color:#000}
-.leaflet-container{font:13px var(--body)!important;background:#030617!important;transition:background .3s}
+.leaflet-container{font:13px var(--body)!important;background:#0a1430!important;transition:background .3s}
 #mapCanvas.ivory .leaflet-container{background:#eef1f5!important}
-/* Navy theme runs on NASA GIBS "Earth at Night" tiles — city lights on deep space-blue. A subtle warm hue-shift pulls the lights toward the site's gold without recolouring the oceans */
-#mapCanvas .leaflet-tile-pane{filter:hue-rotate(-14deg) saturate(1.12) brightness(1.06) contrast(1.02);transition:filter .3s}
+/* Navy theme — OSM tiles pushed into a cool studio-blue by sepia + hue-rotate; close to the soft blue backdrop the 3D pushpin is modelled against */
+#mapCanvas .leaflet-tile-pane{filter:invert(.96) sepia(1) hue-rotate(186deg) saturate(1.05) brightness(.74) contrast(.94);transition:filter .3s}
 /* Ivory theme — a clean, warm, low-contrast daylight tile (OSM, re-tinted) */
 #mapCanvas.ivory .leaflet-tile-pane{filter:sepia(.18) saturate(.65) brightness(1.03) contrast(.94) hue-rotate(-8deg)}
 /* soft vignette over the map; on ivory it's a gentle gold wash instead of a navy one */
 #mapCanvas::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#0000 55%,#0b1a3a55 100%),linear-gradient(180deg,#0b1a3a2a 0,#0000 15%,#0000 85%,#0b1a3a2a 100%);z-index:400;mix-blend-mode:multiply;transition:background .3s}
 #mapCanvas.ivory::after{background:radial-gradient(ellipse at center,#0000 60%,#d9bd7820 100%);mix-blend-mode:normal}
-/* Airport markers — gold aesthetic, scaled by movement count, soft glow and quiet pulse */
-.apmk{pointer-events:auto;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.4,1);will-change:transform}
-.apmk:hover{transform:scale(1.22);z-index:500!important}
-.apmk svg{display:block;overflow:visible;filter:drop-shadow(0 0 6px #d9bd7855)}
-#mapCanvas.ivory .apmk svg{filter:drop-shadow(0 0 5px #8a6a2055)}
+/* Airport pushpins — chrome shaft with a glowing golden head; hover grows from the tip so the anchor stays put, pulse rings around the head */
+.apmk{pointer-events:auto;cursor:pointer;transform-origin:bottom center;transition:transform .2s cubic-bezier(.3,1.4,.4,1),filter .2s;will-change:transform,filter}
+.apmk:hover{transform:scale(1.18);z-index:500!important}
+.apmk svg{display:block;overflow:visible;filter:drop-shadow(0 2px 3px #000a) drop-shadow(0 0 6px #d9bd7855)}
+#mapCanvas.ivory .apmk svg{filter:drop-shadow(0 2px 3px #0005) drop-shadow(0 0 5px #8a6a2055)}
 .apmk .pulse{transform-origin:center center;transform-box:fill-box;animation:apPulse 3.4s ease-out infinite}
 .apmk .pulseA{animation-delay:0s}.apmk .pulseB{animation-delay:1.1s}
 @keyframes apPulse{0%{transform:scale(1);opacity:.55}70%{transform:scale(2.1);opacity:0}100%{transform:scale(2.1);opacity:0}}
-.apmk.sel svg{filter:drop-shadow(0 0 10px #fff2b8bb)}
-#mapCanvas.ivory .apmk.sel svg{filter:drop-shadow(0 0 7px #16294788)}
+.apmk.sel svg{filter:drop-shadow(0 2px 3px #000a) drop-shadow(0 0 12px #fff2b8dd)}
+#mapCanvas.ivory .apmk.sel svg{filter:drop-shadow(0 2px 3px #0005) drop-shadow(0 0 9px #16294788)}
 /* theme toggle on the flat map (top-right corner, mirrors .mapmode on the left) */
 .mapthm{position:absolute;z-index:500;top:12px;right:12px;display:flex;background:#0b1430e6;border:1px solid #ffffff24;border-radius:10px;padding:3px;transition:background .25s,border-color .25s,color .25s}
 .mapthm[data-thm=ivory]{background:#f4ecd8ea;border-color:#a88a4566}
@@ -2651,29 +2651,60 @@ function flatTheme(){try{return localStorage.getItem("logbook-flat-theme")==="iv
 const _regionNames=(()=>{try{return new Intl.DisplayNames(["en"],{type:"region"})}catch(e){return null}})();
 function countryName(cc){if(!cc)return"";try{return _regionNames?_regionNames.of(cc)||cc:cc}catch(e){return cc}}
 /* Airport marker — golden dot with soft glow and two staggered pulse rings; size scales by movement count, international airports get a brighter core */
+/* Pushpin inspired by phohale's "Push Pin" model (Sketchfab, CC-BY-4.0): glowing golden sphere head on a chrome ball-holder with a tapered chrome needle; size scales by movement count, international airports get a brighter core. Keeps the existing pulse rings and soft glow around the head. */
+let _apid=0;
 function apIcon(n,k,ivory,selected){
-  const r=Math.min(10,3.8+Math.sqrt(n)*1.1);
-  const sz=Math.ceil(r*2+26);
-  const c=sz/2;
-  const gold=ivory?"#a07820":"#d9bd78";
-  const dim=ivory?"#8a6a2a":"#b89968";
-  const bright=ivory?"#8a5f14":"#ffe8b8";
-  const core=k.intl?bright:(k.ctl?gold:dim);
-  const halo=k.intl?bright:gold;
-  const stroke=ivory?"#4a3610":"#0b1430";
-  const ringOp=k.ctl?.9:.55;
-  const inner=k.intl?`<circle cx="${c}" cy="${c}" r="${Math.max(1.6,r-2.3)}" fill="${ivory?'#fff7df':'#fff8e0'}" opacity=".92"/>`:"";
+  const scale=Math.min(1.35,0.78+Math.sqrt(n)*0.09);
+  const W=40,H=56;
+  const hx=W/2,hy=16;                               // head centre (inside viewBox)
+  const hr=10;                                      // head radius
+  const tx=W/2,ty=H-2;                              // needle tip
+  const u='p'+(++_apid);                            // unique gradient ids per marker
+  const gold=ivory?"#9a7020":"#d9bd78";
+  const bright=ivory?"#e8c773":"#ffe09a";
+  const core=ivory?"#fff5d2":"#fff6d8";
+  const chromeHi=ivory?"#eef1f7":"#eff3fb";
+  const chromeMid=ivory?"#8f99af":"#aab4c9";
+  const chromeLo=ivory?"#3d4659":"#2a3346";
+  const headStroke=ivory?"#5a3f10":"#5a3f10";
   return L.divIcon({
     className:"apmk"+(selected?" sel":""),
-    iconSize:[sz,sz],
-    iconAnchor:[c,c],
-    html:`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="${c}" cy="${c}" r="${r+7}" fill="${halo}" opacity=".18"/>
-      <circle class="pulse pulseA" cx="${c}" cy="${c}" r="${r+1}" fill="none" stroke="${halo}" stroke-width="1.1" opacity=".55"/>
-      <circle class="pulse pulseB" cx="${c}" cy="${c}" r="${r+1}" fill="none" stroke="${halo}" stroke-width="1.1" opacity=".55"/>
-      <circle cx="${c}" cy="${c}" r="${r+2.4}" fill="none" stroke="${halo}" stroke-width="1.1" opacity="${ringOp}"/>
-      <circle cx="${c}" cy="${c}" r="${r}" fill="${core}" stroke="${stroke}" stroke-width=".9"/>
-      ${inner}
+    iconSize:[W*scale,H*scale],
+    iconAnchor:[tx*scale,ty*scale],
+    html:`<svg width="${W*scale}" height="${H*scale}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="g${u}" cx="38%" cy="34%" r="68%">
+          <stop offset="0%" stop-color="${core}" stop-opacity="1"/>
+          <stop offset="35%" stop-color="${bright}"/>
+          <stop offset="78%" stop-color="${gold}"/>
+          <stop offset="100%" stop-color="${ivory?'#6a4a10':'#7a5a1a'}"/>
+        </radialGradient>
+        <linearGradient id="c${u}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="${chromeLo}"/>
+          <stop offset="48%" stop-color="${chromeHi}"/>
+          <stop offset="100%" stop-color="${chromeLo}"/>
+        </linearGradient>
+        <radialGradient id="h${u}" cx="30%" cy="30%" r="40%">
+          <stop offset="0%" stop-color="${core}" stop-opacity=".95"/>
+          <stop offset="100%" stop-color="${core}" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <!-- outer golden glow around the head -->
+      <circle cx="${hx}" cy="${hy}" r="${hr+9}" fill="${bright}" opacity=".22"/>
+      <!-- two staggered pulse rings centred on the head -->
+      <circle class="pulse pulseA" cx="${hx}" cy="${hy}" r="${hr+1}" fill="none" stroke="${bright}" stroke-width="1.1" opacity=".55"/>
+      <circle class="pulse pulseB" cx="${hx}" cy="${hy}" r="${hr+1}" fill="none" stroke="${bright}" stroke-width="1.1" opacity=".55"/>
+      <!-- cast shadow under the pin -->
+      <ellipse cx="${tx}" cy="${ty-1}" rx="3" ry="1.3" fill="#000" opacity=".4"/>
+      <!-- chrome needle: tapered triangle from collar down to the airport point -->
+      <path d="M ${hx-1.7} ${hy+hr+6} L ${tx} ${ty} L ${hx+1.7} ${hy+hr+6} Z" fill="url(#c${u})" stroke="#0a0f1c" stroke-width=".5" stroke-linejoin="round"/>
+      <!-- chrome ball-holder / collar -->
+      <ellipse cx="${hx}" cy="${hy+hr+4.2}" rx="5.4" ry="2.1" fill="url(#c${u})" stroke="#0a0f1c" stroke-width=".55"/>
+      <ellipse cx="${hx}" cy="${hy+hr+3.1}" rx="5" ry="1.3" fill="${chromeHi}" opacity=".55"/>
+      <!-- head sphere: golden radial gradient with a tight specular highlight -->
+      <circle cx="${hx}" cy="${hy}" r="${hr}" fill="url(#g${u})" stroke="${headStroke}" stroke-width=".7"/>
+      <ellipse cx="${hx-3.2}" cy="${hy-3.6}" rx="3.2" ry="2" fill="url(#h${u})"/>
+      ${k.intl?`<circle cx="${hx+3}" cy="${hy+2}" r="2" fill="${core}" opacity=".7"/>`:""}
     </svg>`
   });
 }
@@ -2762,7 +2793,7 @@ async function renderMap(){
   try{mapMsg(lmap?"":"Loading the map");L=await loadLeaflet()}catch(x){mapMsg("The map could not be loaded. Check your connection and open Map again. Your flights are still listed here.");return}
   mapMsg("");
   if(!lmap){
-    lmap=L.map("mapCanvas",{worldCopyJump:true,zoomSnap:.5,attributionControl:true,preferCanvas:true,maxZoom:14}).setView([47.5,19.5],5);
+    lmap=L.map("mapCanvas",{worldCopyJump:true,zoomSnap:.5,attributionControl:true,preferCanvas:true,maxZoom:18}).setView([47.5,19.5],5);
     lroutes=L.layerGroup().addTo(lmap);lsel=L.layerGroup().addTo(lmap);
   }
   lmap.invalidateSize();
@@ -2772,19 +2803,10 @@ async function renderMap(){
   const mc=$("mapCanvas");mc.classList.toggle("ivory",ivy);
   const mt=$("mapThm");if(mt){mt.hidden=false;mt.dataset.thm=ivy?"ivory":"navy";mt.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.thm==="ivory")===ivy)))}
   const mfs=$("mapFs");if(mfs)mfs.hidden=false;
-  /* swap tile source when the theme changes: NASA GIBS Earth-at-Night for navy, OSM for ivory */
-  if(ltilesTheme!==(ivy?"ivory":"navy")){
-    if(ltiles){lmap.removeLayer(ltiles);ltiles=null}
-    if(ivy){
-      ltiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(lmap);
-    }else{
-      ltiles=L.tileLayer("https://map1.vis.earthdata.nasa.gov/wmts-webmerc/VIIRS_CityLights_2012/default/2012-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg",{
-        attribution:'Imagery &copy; <a href="https://earthdata.nasa.gov/eosdis/science-system-description/eosdis-components/gibs">NASA EOSDIS GIBS</a>',
-        bounds:[[-85.0511287776,-179.999999975],[85.0511287776,179.999999975]],
-        minZoom:1,maxNativeZoom:8,maxZoom:14,tileSize:256,noWrap:false
-      }).addTo(lmap);
-    }
-    ltilesTheme=ivy?"ivory":"navy";
+  /* OpenStreetMap tiles for both themes; the CSS filter on #mapCanvas does the navy-vs-ivory re-colouring */
+  if(!ltiles){
+    ltiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(lmap);
+    ltilesTheme="osm";
   }
   const routeCol=ivy?"#8a5f14":"#d9bd78";
   const selCol=ivy?"#162947":"#fff2b8";
