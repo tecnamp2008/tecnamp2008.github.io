@@ -473,7 +473,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .navIn:hover{background:#d9bd78;color:#101c3d}
 #gate .ltsPath{stroke-dashoffset:60;animation:ltsDraw 2.4s .3s ease-out forwards}
 @keyframes ltsDraw{to{stroke-dashoffset:0}}
-#gate .hero{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:4vw;align-items:center;min-height:calc(100vh - 68px);box-sizing:border-box;padding:10px 5vw 56px;max-width:1500px;margin:0 auto}
+#gate .hero{position:relative;display:flex;align-items:center;min-height:calc(100vh - 68px);box-sizing:border-box;padding:40px 5vw 96px;overflow:hidden}
 #gate .eyebrow{display:block;font:500 13px Jost,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#d9bd78}
 #gate .heroText h1{font:400 clamp(38px,4.5vw,62px)/1.1 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.004em;margin:0 0 20px;color:#fff}
 #gate .heroText h1 em{font-style:normal;color:#e3c47e}
@@ -483,17 +483,24 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .cta:hover{transform:translateY(-2px);box-shadow:0 14px 34px #d9bd7855}
 #gate .cta.ghost{background:#ffffff12;color:#fff;border:1px solid #ffffff38;box-shadow:none}
 #gate .cta.ghost:hover{background:#ffffff1f}
-#gate .ticks{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 22px;color:#aeb6da;font-size:15px}
-#gate .ticks li::before{content:"";display:inline-block;width:11px;height:6px;margin:0 9px 3px 1px;border-left:2px solid #62d6a2;border-bottom:2px solid #62d6a2;transform:rotate(-45deg)}
-#gate .heroArt{position:relative;display:flex;align-items:center;min-height:min(80vh,780px);padding:40px 0}
-#gate .heroArt .photos{position:absolute;inset:0 0 0 14%;height:auto;border-radius:30px;overflow:hidden;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff1a}
-#gate .heroArt .photos img{object-position:50% 50%}
-#gate .heroArt .photos img:nth-child(1){object-position:50% 44%}#gate .heroArt .photos img:nth-child(2){object-position:50% 62%}#gate .heroArt .photos img:nth-child(3){object-position:50% 46%}
-#gate .heroArt .photos img.on{animation:ltsZoom 9s ease-out both}
+#gate .hero>.photos{position:absolute;inset:0;height:auto;border-radius:0;overflow:hidden}
+#gate .hero>.photos img{object-position:62% 42%}
+#gate .hero>.photos img:nth-child(2){object-position:58% 55%}#gate .hero>.photos img:nth-child(3){object-position:66% 44%}
+#gate .hero>.photos img.on{animation:ltsZoom 14s ease-out both}
 @keyframes ltsZoom{from{transform:scale(1.09)}to{transform:scale(1)}}
-#gate .heroArt .photos::after{background:linear-gradient(200deg,#08102a00 35%,#08102a8c 75%,#08102acc 100%)}
-#gate .heroArt .wrap{position:relative;min-height:0;display:block;padding:0;width:min(400px,100%);margin:0}
-#gate .heroArt .card{max-width:none;background:#0b1230b8;-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1);box-shadow:0 26px 70px #000b}
+#gate .hero>.photos::after{background:linear-gradient(96deg,#060b1cf7 26%,#070d22e0 46%,#070d2270 78%,#070d2259 100%)}
+#gate .heroText{position:relative;z-index:2;max-width:620px;width:100%}
+#gate .hstrip{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 34px;margin:0;padding:16px 5vw;border-top:1px solid #ffffff14;background:#070d2259;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#gate .hstrip span{font:500 10.5px Jost,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8d96bf}
+#gate .hstrip span.hi{color:#e3c47e}
+#gate .authwrap{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;overflow:auto;background:#04081ac4;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:ltsFade .2s ease}
+@keyframes ltsFade{from{opacity:0}to{opacity:1}}
+#gate .authwrap .wrap{position:relative;width:min(420px,100%);min-height:0;display:block;padding:0;margin:0}
+#gate .authwrap .card{max-width:none;background:#0b1230f7;box-shadow:0 40px 110px #000d;animation:ltsRise .26s cubic-bezier(.2,.8,.3,1)}
+@keyframes ltsRise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+#gate .authx{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#ffffff0f;color:#dfe5ff;font:300 24px/1 Jost,system-ui,sans-serif;cursor:pointer;padding:0;box-shadow:none}
+#gate .authx:hover{background:#ffffff1f;color:#fff}
+@media (prefers-reduced-motion:reduce){#gate .authwrap,#gate .authwrap .card{animation:none}}
 #gate .card h2{font-family:Jost,"Century Gothic",system-ui,sans-serif}
 #gate .lsec{position:relative;max-width:1240px;margin:0 auto;padding:96px 5vw}
 #gate .st{font:400 clamp(29px,3vw,42px)/1.18 Cardo,Georgia,"Times New Roman",serif;color:#fff;margin:12px 0 14px;text-align:center;letter-spacing:.008em}
@@ -545,20 +552,17 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
 #gate .rv.in{opacity:1;transform:none}
 #gate .fgrid .rv:nth-child(3n+2){transition-delay:.08s}#gate .fgrid .rv:nth-child(3n){transition-delay:.16s}
-@media (prefers-reduced-motion:reduce){#gate .rv{opacity:1;transform:none;transition:none}#gate .heroArt .photos img.on{animation:none}#gate .ltsPath{animation:none;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#gate .rv{opacity:1;transform:none;transition:none}#gate .hero>.photos img.on{animation:none}#gate .ltsPath{animation:none;stroke-dashoffset:0}}
 #gate .credit{display:none}
 #gate .heroText h1,#gate .st,#gate .feat h3,#gate .steps h3,#gate .plan h3{text-transform:none}
 #gate .st{letter-spacing:.008em}
 #gate .lnav nav,#gate .lfoot nav{border:0;background:none;box-shadow:none;padding:0;position:static;margin-top:0}
 #gate .lnav nav{margin-left:auto}
 #gate .lsec,#gate .hero{scroll-margin-top:76px}
-#gate.returning .lnav,#gate.returning .heroText,#gate.returning .lsec,#gate.returning .lfoot{display:none}
-#gate.returning .hero{display:flex;justify-content:center;min-height:100vh;padding:20px}
-#gate.returning .heroArt{width:min(560px,100%);justify-content:center}
-#gate.returning .heroArt .photos{inset:0}
-#gate .mark{width:min(230px,52%);margin:0 0 8px -5px}
+#gate .lockup{display:inline-block;text-align:center;margin:0 0 30px}
+#gate .mark{width:212px;margin:0 auto 11px}
 #gate .mark svg{display:block;width:100%;height:auto}
-#gate .kick{margin:0 0 26px;font:400 13px Cardo,Georgia,"Times New Roman",serif;letter-spacing:.26em;text-transform:uppercase;color:#d9bd78}
+#gate .kick{margin:0;font:400 12.5px/1.95 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.26em;text-transform:uppercase;color:#d9bd78}
 #gate .quiet{background:none;border:0;border-bottom:1px solid #ffffff33;border-radius:0;padding:10px 3px;margin:0;color:#dfe5ff;font:500 15px Jost,system-ui,sans-serif;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0;transition:color .2s,border-color .2s}
 #gate .quiet:hover{color:#f0d79a;border-color:#d9bd78}
 #gate .fndr{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,5vw,70px);align-items:center;max-width:1000px;margin:0 auto}
@@ -619,14 +623,12 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 @media (max-width:960px){
 #gate .lnav{padding:12px 16px;gap:10px}#gate .lnav nav{display:none}#gate .navIn{margin-left:auto;padding:8px 16px}
 #gate .brand svg{width:34px;height:34px}#gate .brand span{font-size:16px;letter-spacing:.2em}
-#gate .hero{display:block;min-height:0;padding:4px 14px 30px}
-#gate .heroText{padding:14px 6px 26px}
-#gate .heroText h1{font-size:clamp(32px,8.4vw,44px)}#gate .mark{width:min(200px,62%)}#gate .kick{margin-bottom:20px;letter-spacing:.2em}
-#gate .heroArt{display:block;min-height:0;padding:34vh 0 0}
-#gate .heroArt .photos{inset:0 0 auto 0;height:calc(34vh + 170px);border-radius:24px}
-#gate .heroArt .photos img:nth-child(1){object-position:50% 47%}#gate .heroArt .photos img:nth-child(2){object-position:50% 62%}#gate .heroArt .photos img:nth-child(3){object-position:50% 45%}
-#gate .heroArt .wrap{width:auto;margin:0 10px 10px;padding:0}
-#gate.returning .heroArt{padding-top:30vh;width:100%}
+#gate .hero{display:block;min-height:0;padding:30px 18px 90px}
+#gate .heroText{padding:0}
+#gate .heroText h1{font-size:clamp(32px,8.4vw,44px)}#gate .mark{width:176px}#gate .lockup{margin-bottom:24px}#gate .kick{font-size:11.5px;letter-spacing:.2em}
+#gate .hero>.photos::after{background:linear-gradient(170deg,#060b1ccc 0,#070d22e6 38%,#070d22f2 100%)}
+#gate .hero>.photos img{object-position:62% 30%}
+#gate .hstrip{gap:6px 20px;padding:12px 18px}#gate .hstrip span{font-size:9.5px;letter-spacing:.16em}
 #gate .lsec{padding:64px 18px}
 #gate .story{grid-template-columns:1fr;gap:28px}#gate .story .pic{aspect-ratio:4/3}
 #gate .fndr{grid-template-columns:1fr;gap:26px}#gate .fpic{aspect-ratio:3/2;max-width:420px}
@@ -649,16 +651,18 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 <nav aria-label="Page"><button type="button" data-go="features">Features</button><button type="button" data-go="hangar">Hangar</button><button type="button" data-go="tour">See it</button><button type="button" data-go="journey">Your journey</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="founder">Why</button></nav>
 <button type="button" class="navIn" id="navIn">Sign in</button></header>
 <section class="hero" id="lts-top">
+  <div class="photos" aria-hidden="true"><img src="sky-1.webp" alt="" class="on"><img alt="" data-src="sky-2.webp"><img alt="" data-src="sky-3.webp"></div>
   <div class="heroText">
-    <div class="mark">${CREST("h")}</div>
-    <p class="kick">Made by pilots, for pilots</p>
+    <div class="lockup"><div class="mark">${CREST("h")}</div><p class="kick">Your digital flying<br>career dashboard</p></div>
     <h1>Every hour you fly,<br><em>beautifully logged.</em></h1>
-    <p class="lead">Your digital EASA logbook: every hour, your currency, live airport weather, and every aircraft you have flown waiting in your hangar.</p>
+    <p class="lead">The EASA logbook with every hour, your currency, live airport weather, and every aircraft you have flown waiting in your hangar.</p>
     <div class="ctas"><button type="button" class="cta" data-start>Start free</button><button type="button" class="quiet" data-demo>Try our site</button></div>
   </div>
-  <div class="heroArt">
-    <div class="photos" aria-hidden="true"><img src="sky-1.webp" alt="" class="on"><img alt="" data-src="sky-2.webp"><img alt="" data-src="sky-3.webp"></div>
-    <div class="wrap"><div class="card">
+  <p class="hstrip"><span class="hi">Made by pilots, for pilots</span><span>EASA FCL.050 format</span><span>Phone, tablet and computer</span></p>
+</section>
+<div class="authwrap" id="authWrap" role="dialog" aria-modal="true" aria-label="Sign in to Log the Sky" hidden>
+  <div class="wrap"><div class="card">
+    <button type="button" class="authx" id="authX" aria-label="Close">&times;</button>
   <h2>Your logbook</h2>
   <p class="sub">Sign in, or create a free account in a minute.</p>
   <p id="gateText" class="msg" role="status" hidden></p>
@@ -699,8 +703,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   <button type="button" class="installLink" id="gateInstall">Get the app for Windows, iPhone or Android</button>
   <p class="small privacy">The site's owner can see each account's email, name, photo and how often it is used, and can send messages to accounts. Your logbook itself stays private.</p>
 </div></div>
-  </div>
-</section>
+</div>
 <section class="lsec" id="lts-features">
   <span class="eyebrow rv">Features</span>
   <h2 class="st rv">Everything a pilot logs, in one place</h2>
@@ -796,7 +799,6 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   const $g = id => gate.querySelector("#" + id);
   /* --- front page: smooth scrolling links, sticky menu, reveal on scroll, demo and sign-up shortcuts --- */
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  try { if (localStorage.getItem("lts-in") === "1") gate.classList.add("returning"); } catch (e) {}
   const goTo = id => { const el = gate.querySelector("#lts-" + id); if (el) el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); };
   gate.querySelectorAll("[data-go]").forEach(b => { b.onclick = () => goTo(b.dataset.go); });
 
@@ -871,13 +873,40 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     /* once someone signs in or opens the demo, the app needs the 3D context back */
     gate.addEventListener("lts-leaving", () => { if (window.ltsHangar) window.ltsHangar.unmount(); });
   })();
-  const toCard = up => {
-    const card = gate.querySelector(".card");
-    card.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+  /* the sign-in box is a dialog now, so the front page is not blocked by a form */
+  const auth$ = gate.querySelector("#authWrap");
+  let lastFocus = null;
+  const authOpen = () => auth$ && !auth$.hidden;
+  const openAuth = (up, keepTab) => {
+    if (!auth$) return;
+    if (!authOpen()) lastFocus = document.activeElement;
+    auth$.hidden = false;
+    gate.style.overflow = "hidden";
     const tab = gate.querySelector(up ? "#tabUp" : "#tabIn");
-    if (tab && !gate.querySelector("#gateForms").hidden) tab.click();
-    setTimeout(() => { const f = gate.querySelector(up ? "#upName" : "#inEmail"); if (f && f.offsetParent) f.focus({ preventScroll: true }); }, calm ? 0 : 450);
+    if (!keepTab && tab && !gate.querySelector("#gateForms").hidden) tab.click();
+    setTimeout(() => { const f = gate.querySelector(up ? "#upName" : "#inEmail"); if (f && f.offsetParent) f.focus({ preventScroll: true }); else { const g = auth$.querySelector("button:not(.authx),input"); if (g) g.focus(); } }, 30);
   };
+  const closeAuth = () => {
+    if (!authOpen()) return;
+    auth$.hidden = true; gate.style.overflow = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  };
+  const toCard = up => openAuth(up);
+  if (auth$) {
+    gate.querySelector("#authX").onclick = closeAuth;
+    auth$.addEventListener("pointerdown", e => { if (e.target === auth$) closeAuth(); });
+    addEventListener("keydown", e => {
+      if (!authOpen()) return;
+      if (e.key === "Escape") { e.preventDefault(); closeAuth(); return; }
+      if (e.key !== "Tab") return;
+      /* keep the keyboard inside the dialog while it is open */
+      const f = [...auth$.querySelectorAll('a[href],button:not([disabled]),input:not([type=hidden]),select,textarea')].filter(el => el.offsetParent);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
   gate.querySelector("#navIn").onclick = () => toCard(false);
   gate.querySelectorAll("[data-start]").forEach(b => { b.onclick = () => toCard(true); });
   gate.querySelectorAll("[data-demo]").forEach(b => { b.onclick = () => {
@@ -918,7 +947,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 
   function screen(which) {
     gate.hidden = false;
-    if (which === "forms") { gate.classList.remove("returning"); try { localStorage.removeItem("lts-in"); } catch (e) {} }
+    if (which !== "forms") openAuth(false, true); else closeAuth();
     $g("gateForms").hidden = which !== "forms";
     $g("verifyBox").hidden = which !== "verify";
   }
@@ -1058,7 +1087,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       $g("googleBox").hidden = name === "formReset";
       say("formMsg", "");
     }
-    function openForms(message, good) { screen("forms"); text.hidden = true; button.hidden = true; if (message !== undefined) say("formMsg", message, good); }
+    function openForms(message, good) { screen("forms"); text.hidden = true; button.hidden = true; if (message !== undefined) say("formMsg", message, good); if (message) openAuth(false, true); }
     $g("tabIn").onclick = () => form("formIn");
     $g("tabUp").onclick = () => form("formUp");
     $g("forgotLink").onclick = () => { $g("resetEmail").value = $g("inEmail").value; form("formReset"); $g("resetEmail").focus(); };
@@ -1149,7 +1178,6 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       signedIn = user.uid;
       gate.hidden = true;
       gate.dispatchEvent(new Event("lts-leaving"));
-      try { localStorage.setItem("lts-in", "1"); } catch (e) {}
       const bar = document.createElement("div");
       bar.id = "account";
       const who = document.createElement("span");
