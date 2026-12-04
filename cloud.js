@@ -438,6 +438,9 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 .cover{--skyfade:linear-gradient(90deg,#08102ae6 0,#08102aad 28%,#08102a59 58%,#08102a33 100%),linear-gradient(0deg,#08102a99 0,#08102a00 35%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cover{background-image:var(--skyfade),url(cover-sky.jpg)!important}}
 @media (max-width:900px){.cover{--skyfade:linear-gradient(180deg,#08102a99 0,#08102ac0 60%,#08102a 100%),linear-gradient(#0000,#0000)}}
+/* frosted glass over the banner: softens the grain in the photo; text and buttons sit above it and stay sharp */
+.cover{position:relative;isolation:isolate}
+.cover::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(160deg,#ffffff14,#ffffff05 45%,#ffffff0a);box-shadow:inset 0 -1px 0 #ffffff2e;-webkit-backdrop-filter:blur(5px) saturate(1.2);backdrop-filter:blur(5px) saturate(1.2)}
 #account{text-shadow:0 1px 4px #000a;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;max-width:1840px;margin:0 auto;padding:8px 16px 0;font-size:13px;color:#c9d1f2}
 #account button{font-size:13px;padding:4px 10px;background:none;color:#fff;border-color:#ffffff55}
 #account a.adminLink{font-size:13px;padding:4px 10px;border:1px solid #d9bd78aa;border-radius:6px;color:#f0d79a;text-decoration:none}
