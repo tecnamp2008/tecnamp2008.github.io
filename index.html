@@ -398,6 +398,13 @@ nav button.add:not([aria-selected="true"]){color:var(--foil)}
 .dgrid{display:grid;grid-template-columns:1fr;gap:16px}
 @media (min-width:520px){.dgrid{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:980px){.dgrid{grid-template-columns:repeat(4,1fr)}}
+/* hour figures on the dashboard: champagne numerals, smaller minutes and a short gold rule; no movement */
+.dhero .tot b{background:linear-gradient(180deg,#fbf1d4 20%,#d9bd78 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dgrid .pnl .big{color:#f4e5bc}
+.dgrid .pnl .lbl{color:#eef1ff;font:600 13.5px var(--display);letter-spacing:.14em}
+.dgrid .pnl::after{content:"";position:absolute;top:-1px;left:22px;width:36px;height:2px;border-radius:0 0 2px 2px;background:var(--ck-gold)}
+.dhero .tot b .mm,.dgrid .big .mm{font-style:normal;font-size:.68em}
+.dgrid .big .mm{color:#cdb987}
 .drow{display:flex;flex-wrap:wrap;gap:16px}
 .drow>.wide2{flex:999 1 540px}
 .drow>.side{flex:1 1 320px}
@@ -1950,7 +1957,19 @@ renderGlass();
 function render(){if(ready&&typeof wxStart==="function")wxStart();renderDash();renderDocs();renderAlerts();if($("historyDlg").open)renderHistory();if(!$("tab-map").hidden)renderMap();if(!$("tab-ac").hidden)renderHangar();renderPilot();$("holder").textContent=(profile.lic?"Licence "+profile.lic+" · ":"")+"EASA flight crew record. All times in UTC.";renderStrip();renderRows();renderTotals();renderLists()}
 function renderStrip(){
   const t=totals(entries,profile.opening);
-  $("strip").innerHTML=[["Total time",fmtDur(t.total)],["PIC",fmtDur(t.pt)],["Dual",fmtDur(t.dual)],["Night",fmtDur(t.night)],["IFR",fmtDur(t.ifr)],["Takeoffs",t.toD+t.toN],["Landings",t.ldgD+t.ldgN],["Simulator",fmtDur(t.fstd)]].map(x=>`<div><span>${x[0]}</span><b>${ready?x[1]:"–"}</b></div>`).join("");
+  $("strip").innerHTML=[["Total time",fmtDur(t.total)],["PIC",fmtDur(t.pt)],["Dual",fmtDur(t.dual)],["Night",fmtDur(t.night)],["IFR",fmtDur(t.ifr)],["Takeoffs",t.toD+t.toN],["Landings",t.ldgD+t.ldgN],["Simulator",fmtDur(t.fstd)]].map((x,i)=>`<div${i?"":' class="tot"'}><span>${x[0]}</span><b>${ready?x[1]:"–"}</b></div>`).join("");
+  totNow=t.total;countTotal();
+}
+/* Total time counts up when it first comes into view, and again from the old figure when it changes */
+var totNow=0,totShown=0,totRaf=0;
+function countTotal(){
+  cancelAnimationFrame(totRaf);
+  const el=$("strip").querySelector(".tot b"),to=totNow,from=totShown;
+  if(!el||!ready||$("strip").hidden)return;
+  if(from===to||matchMedia("(prefers-reduced-motion: reduce)").matches){totShown=to;el.textContent=fmtDur(to);return}
+  const t0=performance.now();el.textContent=fmtDur(from);
+  const step=now=>{const p=Math.max(0,Math.min(1,(now-t0)/1200));el.textContent=fmtDur(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)totRaf=requestAnimationFrame(step);else totShown=to};
+  totRaf=requestAnimationFrame(step);
 }
 const filtering=()=>!!($("search").value.trim()||$("fromDate").value||$("toDate").value);
 function renderRows(){
@@ -2036,7 +2055,7 @@ function showTab(name){
   ["dash","log","flight","fstd","map","wx","ac","docs","scan","totals","data"].forEach(t=>$("tab-"+t).hidden=t!==name);
   if(name==="ac")renderHangar();else hgStop();
   if(name==="wx"){wxRender();wxAuto()}
-  $("strip").hidden=name==="dash";
+  $("strip").hidden=name==="dash";countTotal();
   if(name==="map")renderMap();
   if(name==="docs"){renderDocs();notifyState()}
   if(name==="flight"){apNames();if(!airports)loadAirports().catch(()=>{})}
@@ -2549,27 +2568,29 @@ const PIC_FN=["PIC","SOLO","SPIC","PICUS"];
 function fnLabel(e){return e.fn==="SOLO"?"Solo":e.fn==="DUAL"?"Dual":e.fn==="COP"?"Co-pilot":e.fn==="SPLIT"?"Split":e.fn||(e.pt?"PIC":"Dual")}
 function routeText(e){return e.dep&&e.arr&&e.dep.toUpperCase()===e.arr.toUpperCase()?e.dep+" local":(e.dep||"?")+" – "+(e.arr||"?")}
 function gauge(min){
-  const goal=nextMilestone(min),f=Math.max(0,Math.min(1,min/60/goal)),a0=135,sweep=270,cx=125,cy=125,R=100;
-  const pt=(deg,r)=>{const t=deg*Math.PI/180;return[(cx+r*Math.cos(t)).toFixed(1),(cy+r*Math.sin(t)).toFixed(1)]};
-  const arc=(from,to,r)=>{const[a,b]=pt(from,r),[c,d]=pt(to,r);return`M${a} ${b}A${r} ${r} 0 ${to-from>180?1:0} 1 ${c} ${d}`};
-  let ticks="";for(let i=0;i<=50;i++){const d=a0+sweep*i/50,big=i%5===0,[x1,y1]=pt(d,R-2),[x2,y2]=pt(d,R-(big?14:7));ticks+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${big?"#e7eaf7":"#ffffff59"}" stroke-width="${big?2:1}"/>`}
-  let nums="";for(let i=0;i<=5;i++){const d=a0+sweep*i/5,[x,y]=pt(d,R-28);nums+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" fill="#9fa9cf" font-size="11" font-family="IBM Plex Mono,monospace">${Math.round(goal*i/5)}</text>`}
-  const end=a0+sweep*f,[nx,ny]=pt(end,R-20),[bx,by]=pt(end+180,14);
-  const left=Math.max(0,goal*60-min);
-  return`<svg viewBox="0 0 250 250" role="img" aria-label="${fmtDur(min)} of ${goal} hours, ${fmtDur(left)} to go">
-<defs><linearGradient id="gArc" x1="0" x2="1"><stop offset="0" stop-color="#b8954a"/><stop offset="1" stop-color="#f0d79a"/></linearGradient><radialGradient id="gFace"><stop offset=".6" stop-color="#0a1230"/><stop offset="1" stop-color="#050a1c"/></radialGradient></defs>
-<circle cx="125" cy="125" r="118" fill="url(#gFace)" stroke="#ffffff1f" stroke-width="2"/><circle cx="125" cy="125" r="111" fill="none" stroke="#00000066" stroke-width="4"/>
-<path d="${arc(a0,a0+sweep,R+6)}" fill="none" stroke="#ffffff14" stroke-width="5" stroke-linecap="round"/>
-${f>0?`<path d="${arc(a0,Math.max(a0+0.5,end),R+6)}" fill="none" stroke="url(#gArc)" stroke-width="5" stroke-linecap="round"/>`:""}
+  /* altimeter: long hand = hours (0-10), short wide hand = tens, small pointer = hundreds; window shows the exact time */
+  const goal=nextMilestone(min),H=min/60,cx=125,cy=125,left=Math.max(0,goal*60-min);
+  const ang=v=>-90+36*v,pt=(deg,r)=>{const t=deg*Math.PI/180;return[(cx+r*Math.cos(t)).toFixed(1),(cy+r*Math.sin(t)).toFixed(1)]};
+  const ln=(d,r1,r2,c,w)=>{const[a,b]=pt(d,r1),[x,y]=pt(d,r2);return`<path d="M${a} ${b}L${x} ${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+  const tri=(d,rt,rb,hw)=>{const t=pt(d,rt),l=pt(d+hw,rb),r=pt(d-hw,rb);return`${t[0]},${t[1]} ${l[0]},${l[1]} ${r[0]},${r[1]}`};
+  let ticks="";for(let i=0;i<50;i++){const big=i%5===0;ticks+=ln(-90+7.2*i,108,big?96:101,big?"#f4e5bc":"#ffffff66",big?2.2:1).replace('stroke-linecap="round"','stroke-linecap="butt"')}
+  let nums="";for(let i=0;i<10;i++){const[x,y]=pt(ang(i),82);nums+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" fill="#f4e5bc" font-size="17" font-weight="600" font-family="IBM Plex Mono,monospace">${i}</text>`}
+  const u=ang(H%10),t=ang((H/10)%10),h=ang((H/100)%10);
+  return`<svg viewBox="0 0 250 250" role="img" aria-label="${fmtDur(min)} flight hours, ${fmtDur(left)} to ${goal} hours">
+<defs><linearGradient id="gBez" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf1d4"/><stop offset=".5" stop-color="#a8863c"/><stop offset="1" stop-color="#f0d79a"/></linearGradient></defs>
+<circle cx="125" cy="125" r="122" fill="url(#gBez)"/><circle cx="125" cy="125" r="117" fill="#050a1c"/><circle cx="125" cy="125" r="115" fill="none" stroke="#d9bd7833"/>
 ${ticks}${nums}
-<text x="125" y="84" text-anchor="middle" fill="#9fa9cf" font-size="9" letter-spacing="2.5" font-family="Jost,sans-serif">FLIGHT HOURS</text>
-<rect x="85" y="194" width="80" height="22" rx="4" fill="#04140e" stroke="#62d6a24d"/><text x="125" y="209" text-anchor="middle" fill="#62d6a2" font-size="12" font-family="IBM Plex Mono,monospace">${fmtDur(left)}</text>
-<text x="125" y="232" text-anchor="middle" fill="#9fa9cf" font-size="9" letter-spacing="1.5" font-family="Jost,sans-serif">TO ${goal} HOURS</text>
-<path d="M${bx} ${by}L${nx} ${ny}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="125" cy="125" r="8" fill="#1b2a5c" stroke="#d9bd78" stroke-width="2"/></svg>`;
+<text x="125" y="100" text-anchor="middle" fill="#9fa9cf" font-size="8" letter-spacing="2.5" font-family="Jost,sans-serif">FLIGHT HOURS</text>
+${ln(u,100,-18,"#f4e5bc",2.2)}${ln(t,66,0,"#f0d79a",6)}<polygon points="${tri(t,86,70,7)}" fill="#f0d79a"/><polygon points="${tri(h,108,90,4)}" fill="#d9bd78"/>
+<circle cx="125" cy="125" r="7" fill="#d9bd78"/><circle cx="125" cy="125" r="2.5" fill="#050a1c"/>
+<rect x="93" y="146" width="64" height="20" rx="3" fill="#000" stroke="#d9bd7866"/><text x="125" y="156.5" text-anchor="middle" dominant-baseline="central" fill="#f0d79a" font-size="12" font-family="IBM Plex Mono,monospace">${fmtDur(min)}</text>
+<text x="125" y="177" text-anchor="middle" fill="#9fa9cf" font-size="8" letter-spacing="1" font-family="Jost,sans-serif">${fmtDur(left)} TO ${goal} HOURS</text></svg>`;
 }
 function greet(){const h=new Date().getHours();return h<5?"Good night":h<12?"Good morning":h<18?"Good afternoon":"Good evening"}
 function utcNow(){const d=new Date();return two(d.getUTCHours())+":"+two(d.getUTCMinutes())+" UTC"}
 setInterval(()=>{const u=$("dUtc");if(u)u.textContent=utcNow()},15000);
+/* hours with the minutes set smaller */
+const hrs=n=>fmtDur(n).replace(/:\d\d$/,'<i class="mm">$&</i>');
 function renderDash(){
   const box=$("dash");if(!box)return;
   if(!ready){box.innerHTML=`<div class="pnl"><p class="sub" style="margin:0">${esc($("empty").textContent||"Loading your entries")}</p></div>`;return}
@@ -2579,13 +2600,13 @@ function renderDash(){
   /* hero */
   let h=`<section class="pnl dhero"><span class="utc" id="dUtc">${utcNow()}</span><div class="who"><p class="hi">${esc(greet())}${first?", "+esc(first):""}</p>
 <p class="name">${esc(name||"Your logbook")}</p><p class="lic">${esc(profile.lic?"Licence "+profile.lic:"EASA flight crew record")}</p>
-<div class="tot"><b>${fmtDur(t.total)}</b><span>total flight hours</span></div>
+<div class="tot"><b>${hrs(t.total)}</b><span>total flight hours</span></div>
 <p class="line">${fl.length} flight${fl.length===1?"":"s"} · ${sims.length} simulator session${sims.length===1?"":"s"}${since?" · logging since "+since:""}</p>
 ${goodPhoto(profile.photo)&&name?"":`<p class="dphoto"><button type="button" class="link" data-go="data">${name?"Add your photo":"Add your name and photo"}</button> in Pilot details to show them at the top.</p>`}
 <div class="acts"><button type="button" class="gold" data-go="flight">${PLUS}Add flight</button><button type="button" class="ghost" data-go="fstd">${PLUS}Add simulator session</button><button type="button" class="ghost" data-go="map">Map of my flights</button><button type="button" class="ghost" data-go="wx">Airport weather</button></div></div>
 <div class="gauge">${gauge(t.total)}</div></section>`;
   /* instrument tiles */
-  const tile=(l,v,sub,bar,color)=>`<div class="pnl"><p class="lbl">${l}</p><p class="big">${v}</p>${bar!=null?`<div class="meter"><i style="width:${Math.min(100,bar)}%;background:${color||"var(--ck-gold)"}"></i></div>`:""}<p class="sub">${sub}</p></div>`;
+  const tile=(l,v,sub,bar,color)=>`<div class="pnl"><p class="lbl">${l}</p><p class="big">${String(v).replace(/:\d\d$/,'<i class="mm">$&</i>')}</p>${bar!=null?`<div class="meter"><i style="width:${Math.min(100,bar)}%;background:${color||"var(--ck-gold)"}"></i></div>`:""}<p class="sub">${sub}</p></div>`;
   const nightFl=done.filter(e=>e.night>0).length,meFl=fl.filter(e=>e.cls==="ME").length,seFl=fl.filter(e=>e.cls==="SE").length,lastSim=sims.length?sims[sims.length-1].date:"";
   h+=`<div class="dgrid">${tile("Pilot in command",fmtDur(t.pt),pct(t.pt)+"% of all flight time",pct(t.pt))}${tile("Dual instruction",fmtDur(t.dual),pct(t.dual)+"% of all flight time",pct(t.dual),"var(--ck-blue)")}${tile("Single-engine",fmtDur(t.se),seFl+" flight"+(seFl===1?"":"s")+" · "+pct(t.se)+"% of flight time",pct(t.se),"var(--ck-gold2)")}${tile("Multi-engine",fmtDur(t.me),meFl+" flight"+(meFl===1?"":"s")+" · "+pct(t.me)+"% of flight time",pct(t.me),"var(--ck-green)")}${tile("Night",fmtDur(t.night),nightFl+" flight"+(nightFl===1?"":"s")+" with night time")}${tile("Simulator (FSTD)",fmtDur(t.fstd),sims.length+" session"+(sims.length===1?"":"s")+(lastSim?" · last on "+longDate(lastSim):""))}${tile("Takeoffs",t.toD+t.toN,t.toD+" by day · "+t.toN+" at night")}${tile("Landings",t.ldgD+t.ldgN,t.ldgD+" by day · "+t.ldgN+" at night")}</div>`;
   /* takeoffs and landings, and the last 90 days */
