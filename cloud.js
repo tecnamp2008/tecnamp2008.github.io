@@ -347,7 +347,7 @@
       t.innerHTML = '<div class="t"><span>New message</span><b></b></div><button type="button" class="open">Read</button><button type="button" class="x" aria-label="Dismiss">&times;</button>';
       t.querySelector("b").textContent = first.title + (unread().length > 1 ? " (+" + (unread().length - 1) + " more)" : "");
       t.querySelector(".open").onclick = open;
-      t.querySelector(".x").onclick = () => t.remove();
+      t.querySelector(".x").onclick = () => { markRead(); t.remove(); };
       document.body.appendChild(t);
     }
   }
