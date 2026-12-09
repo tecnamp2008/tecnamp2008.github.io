@@ -71,6 +71,8 @@ h2{font:600 24px/1.2 var(--display);margin:28px 0 12px}
 h3{font:600 18px/1.2 var(--display);margin:0 0 8px}
 .headR{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .themeBtn{font-size:14px;color:#e4e8fb;background:#ffffff14;border:1px solid #ffffff38;border-radius:99px;padding:5px 14px;display:flex;align-items:center;gap:7px}
+.upgradeBtn{font:600 13.5px Jost,system-ui,sans-serif;letter-spacing:.03em;color:#2a2409;background:linear-gradient(135deg,#f4e5bc,#d9bd78 60%,#c7a456);border:1px solid #d9bd78;border-radius:99px;padding:6px 15px;cursor:pointer}
+.upgradeBtn:hover{filter:brightness(1.06)}
 .themeBtn:hover{background:#ffffff26}
 .themeBtn svg{width:15px;height:15px}
 /* see-through panels (default): the blocks of information let the night-Earth background show through, frosted; "Solid" brings back the plain panels */
@@ -657,7 +659,7 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
 <div class="cover"><div class="in">
 <header>
   <div class="pilot"><button type="button" id="avatar" class="avatar" title="Add your photo" aria-label="Add your photo"><img id="avatarImg" alt="" hidden><span id="avatarText" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z"/></svg></span></button><div><h1 id="title">Log the Sky</h1><p id="holder">EASA flight crew record. All times in UTC.</p></div></div>
-  <div class="headR"><button type="button" id="bellBtn" class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Reminders</span><b id="bellCount" hidden></b></button><button type="button" id="themeBtn" class="themeBtn" aria-pressed="false"></button><button type="button" id="glassBtn" class="themeBtn" aria-pressed="true"></button><div id="status" role="status">Connecting to cloud storage</div></div>
+  <div class="headR"><button type="button" id="upgradeBtn" class="upgradeBtn" hidden>Upgrade to Pro</button><button type="button" id="bellBtn" class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Reminders</span><b id="bellCount" hidden></b></button><button type="button" id="themeBtn" class="themeBtn" aria-pressed="false"></button><button type="button" id="glassBtn" class="themeBtn" aria-pressed="true"></button><div id="status" role="status">Connecting to cloud storage</div></div>
 </header>
 <div class="strip" id="strip"></div>
 <nav role="tablist">
@@ -894,6 +896,11 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
 </section>
 
 <section id="tab-data" hidden>
+  <h2>Your plan</h2>
+  <div class="card" id="planCard">
+    <p id="planText" class="hint" style="margin-top:0">Checking your plan&hellip;</p>
+    <div class="actions"><button type="button" class="primary" id="planUpgradeBtn" hidden>Upgrade to Pro &mdash; &euro;20/year</button></div>
+  </div>
   <h2>Pilot details and brought-forward hours</h2>
   <form id="profileForm" novalidate>
     <div class="card">
@@ -928,6 +935,14 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
 <div class="hFilter" id="historyFilter"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="add" aria-pressed="false">Added</button><button type="button" data-f="edit" aria-pressed="false">Changed</button><button type="button" data-f="del" aria-pressed="false">Deleted</button><button type="button" data-f="doc" aria-pressed="false">Documents</button></div>
 <div id="historyList"></div><button type="button" id="historyMore" hidden>Show older changes</button></div></dialog>
 <dialog id="viewDlg" class="sheetDlg" aria-labelledby="viewTitle"><div class="dlgHead"><h2 id="viewTitle"></h2><button type="button" id="viewClose">Close</button></div><div class="dlgBody" id="viewBody"></div></dialog>
+<dialog id="upgradeDlg" class="sheetDlg" aria-labelledby="upgradeTitle"><div class="dlgHead"><h2 id="upgradeTitle">Upgrade to Pro</h2><button type="button" id="upgradeClose">Close</button></div>
+<div class="dlgBody">
+  <p class="hint" style="margin-top:0">Unlimited flights and simulator sessions, every new feature as it arrives, sync on all your devices, and printable logbook and full backups. &euro;20 a year.</p>
+  <p><label for="promoInput">Promo code (optional)</label><input id="promoInput" maxlength="32" autocapitalize="characters" placeholder="For example PHARMA"></p>
+  <p id="upgradeError" role="alert" class="hint"></p>
+  <div class="actions"><button type="button" class="primary" id="upgradeGo">Continue to checkout</button></div>
+  <p id="upgradeStatus" class="hint" hidden></p>
+</div></dialog>
 
 <script id="core">
 const CSV_COLS=["type","date","dep_place","dep_time_utc","arr_place","arr_time_utc","aircraft_type","registration","operation","total_time","pic_name","takeoffs_day","takeoffs_night","landings_day","landings_night","night","ifr","pic_time","copilot_time","dual_time","instructor_time","function","fstd_type","fstd_qualification","fstd_time","remarks"];
@@ -1893,6 +1908,7 @@ function hgBlob(rx,rz){const m=hgMesh(),n=48;for(let k=0;k<n;k++){const a=2*Math
 
 <script src="config.js"></script>
 <script src="cloud.js"></script>
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script id="app">
 (function(){
 const $=id=>document.getElementById(id);
@@ -3221,6 +3237,56 @@ $("historyList").addEventListener("click",async ev=>{
 document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{notice("");const k=b.dataset.add;k==="flight"?resetFlight():resetSession();showTab(k);window.scrollTo(0,0)}));
 
 function offline(text){status("Cloud storage unavailable","bad");notice(text,"bad");$("empty").textContent="Your entries cannot be shown here.";$("empty").hidden=false;renderDash()}
+
+/* ---------- Pro plan and Paddle checkout ----------
+   The directory/{uid} doc's "pro" field is what gates the free-plan limit. It must only ever be
+   set by the trusted webhook (Cloudflare Worker, using the Paddle API key), never by this page -
+   a page can write pendingUpgrade (just a "we started checkout" note for the UI below), but the
+   Firestore security rules must block client writes to "pro" and "proUntil" on this doc, or a
+   visitor could grant themselves Pro from the browser console. */
+let billingDir=null,billingDoc=null,paddleReady=false;
+function paddleInit(){
+  if(paddleReady||!window.Paddle||!window.PADDLE_CONFIG)return;
+  const cfg=window.PADDLE_CONFIG;
+  if(cfg.sandbox)Paddle.Environment.set("sandbox");
+  Paddle.Initialize({token:cfg.clientToken,eventCallback(e){
+    if(e.name==="checkout.completed"){
+      $("upgradeStatus").hidden=false;
+      $("upgradeStatus").textContent="Payment received. Your Pro access usually activates within a minute - reload this page shortly if it hasn't yet.";
+      if(billingDoc)billingDoc.update({pendingUpgrade:true,pendingAt:new Date().toISOString()}).catch(()=>{});
+    }
+  }});
+  paddleReady=true;
+}
+function renderPlan(){
+  const t=$("planText"),ub=$("upgradeBtn"),pub=$("planUpgradeBtn");
+  if(!billingDir){t.textContent="Checking your plan…";ub.hidden=true;pub.hidden=true;return}
+  if(billingDir.pro){
+    t.innerHTML="<b>Pro plan</b> - unlimited flights, every feature, synced on all your devices. Thank you for supporting Log the Sky.";
+    ub.hidden=true;pub.hidden=true;
+  }else{
+    t.innerHTML=billingDir.pendingUpgrade?"<b>Free plan</b> - we're still confirming a recent payment. This can take a minute; reload the page to check again.":"<b>Free plan</b> - your first 50 flights and simulator sessions, every feature included.";
+    ub.hidden=false;pub.hidden=false;
+  }
+}
+async function initBilling(db,uid){
+  billingDoc=db.collection("directory").doc(uid);
+  try{const snap=await billingDoc.get();billingDir=snap.exists()?snap.data():{};}catch(e){billingDir={}}
+  renderPlan();
+  const openDlg=()=>{paddleInit();$("promoInput").value="";$("upgradeError").textContent="";$("upgradeStatus").hidden=true;$("upgradeDlg").showModal()};
+  $("upgradeBtn").onclick=openDlg;
+  $("planUpgradeBtn").onclick=openDlg;
+  $("upgradeClose").onclick=()=>$("upgradeDlg").close();
+  $("upgradeGo").onclick=async()=>{
+    if(!window.Paddle||!window.PADDLE_CONFIG){$("upgradeError").textContent="Checkout could not load. Check your connection and try again.";return}
+    let email="";try{const s=await billingDoc.get();email=(s.exists()&&s.data().email)||""}catch(e){}
+    const code=$("promoInput").value.trim().toUpperCase();
+    const opts={items:[{priceId:window.PADDLE_CONFIG.priceId,quantity:1}],customData:{uid},settings:{displayMode:"overlay"}};
+    if(email)opts.customer={email};
+    if(code)opts.discountCode=code;
+    try{Paddle.Checkout.open(opts)}catch(e){$("upgradeError").textContent="Checkout could not open. Check your connection and try again."}
+  };
+}
 async function start(){
   resetFlight();resetSession();setReady(false);renderStrip();renderRows();renderDash();applyFit();
   const use=async n=>{try{return window.claude&&window.claude.use?await window.claude.use(n):null}catch(x){return null}};
@@ -3230,6 +3296,7 @@ async function start(){
   const uid=user?await user.id():null;
   if(!db||!uid){offline("The cloud could not be reached, so nothing can be saved. Reload the page and sign in again.");return}
   col=db.collection("data/users/"+uid);
+  initBilling(db,uid).catch(()=>{});
   const timer=setTimeout(()=>{status("Still waiting for the cloud","bad");notice("Your entries cannot be reached yet. Check your connection. This page keeps trying.")},10000);
   col.limit(1000).onSnapshot(snap=>{
     const m={},lg={},fl={};let p={opening:{}},dm={};
