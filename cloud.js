@@ -405,6 +405,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .strip{background:#ffffff1f!important;border-radius:10px;overflow:hidden;border:1px solid #ffffff2e!important}
 .strip div{background:#0b1230b3!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .strip b{text-shadow:0 1px 6px #0008}
+/* Total time: the one gold cell, with a slow glint */
+.strip div.tot{position:relative;overflow:hidden;background:linear-gradient(150deg,#d9bd7842,#d9bd7812 55%,#0b1230b3),#0b1230b3!important;box-shadow:inset 0 2px 0 #d9bd78,inset 0 0 22px #d9bd7821}
+.strip div.tot span{color:#e9d29a;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.strip div.tot b{font-size:29px;line-height:1.2;color:#f6dfa4;text-shadow:0 0 14px #d9bd7873}
+.strip div.tot::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,#0000 20%,#fff3cf2e 50%,#0000 80%);transform:translateX(-120%);animation:totGlint 7s ease-in-out 1.4s infinite}
+@keyframes totGlint{0%{transform:translateX(-120%)}22%,100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){.strip div.tot::after{display:none}}
+@media (min-width:1120px){.strip{grid-template-columns:1.4fr repeat(7,1fr)}}
 .installBtn{font-size:14px;color:#101c3d;background:#d9bd78;border:0;border-radius:99px;padding:6px 14px;display:flex;align-items:center;gap:7px;font-weight:600}
 .installBtn:hover{background:#e6cd8f}
 .installBtn svg{width:15px;height:15px}
