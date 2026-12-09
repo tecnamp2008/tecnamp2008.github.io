@@ -14,3 +14,13 @@ window.PHOTO_READING = {
   recaptchaSiteKey: "6LcHlzcuAAAAAJppzoKlgEx3JD4JvNj_JgKqbtlm",
   model: "gemini-4-hydrogen"
 };
+
+// Paddle (Pro plan checkout). The client-side token is safe to publish - it cannot
+// move money or read your account, only open a checkout. sandbox:true uses Paddle's
+// free test environment (no real cards, no payout). Flip to false, and swap the token
+// and priceId for the live ones, once the Paddle account is verified and ready to charge.
+window.PADDLE_CONFIG = {
+  sandbox: true,
+  clientToken: "test_ffc1963efc321d36c5c9f7572d3",
+  priceId: "pri_01m9db9awrcpmscpf7sh5mry08"
+};
