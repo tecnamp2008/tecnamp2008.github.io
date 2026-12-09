@@ -468,7 +468,8 @@ nav button.add:not([aria-selected="true"]){color:var(--foil)}
 /* Map */
 .mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
 @media (max-width:900px){.mapgrid{grid-template-columns:1fr}}
-.mapbox{padding:0;overflow:hidden;height:min(640px,72vh);min-height:380px;transition:border-radius .25s}
+.mapbox{padding:0;overflow:hidden;height:clamp(460px,76vh,880px);min-height:380px;transition:border-radius .25s}
+@media (max-width:600px){.mapbox{height:460px;min-height:340px}}
 .mapbox.fs{position:fixed;inset:0;z-index:9999;height:100vh!important;width:100vw!important;max-height:none;border-radius:0;margin:0}
 body.mapfs-on{overflow:hidden}
 #mapCanvas{position:absolute;inset:0;background:#0b1430;border-radius:18px}
