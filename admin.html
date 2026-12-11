@@ -275,10 +275,18 @@ service cloud.firestore {
     // Each account writes only its own card; only the admin can read them all.
     match /directory/{userId} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == userId);
+      // Each account can save its own card with these fields only - never "pro", "proSince",
+      // "proBy" or "proAt". Those four are set only by the admin, just below (from Site control's
+      // Grant Pro button), or by the Cloudflare Worker that verifies Paddle's webhook, which uses
+      // the Firebase Admin SDK and so bypasses these rules entirely. That way nobody can grant
+      // themselves Pro from the browser console.
       allow create, update: if signedIn() && request.auth.uid == userId
         && request.resource.data.keys().hasOnly(['email', 'name', 'photo', 'gphoto', 'created', 'last', 'verified', 'dev', 'signIns', 'changes', 'lastChange', 'flights', 'sims', 'act', 'seen'])
         && request.resource.data.get('email', '') == request.auth.token.get('email', '')
         && (!('photo' in request.resource.data) || (request.resource.data.photo is string && request.resource.data.photo.size() < 40000));
+      // The admin granting or revoking Pro by hand, from Site control: only these fields change.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pro', 'proSince', 'proBy', 'proAt']);
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == userId);
     }
 
@@ -500,12 +508,29 @@ function openAccount(id) {
 <div><span>Sign-ins</span><b>${fmtN(d.signIns)}</b></div><div><span>Logbook changes</span><b>${fmtN(d.changes)}${d.lastChange ? " · last " + ago(stamp(d.lastChange)) : ""}</b></div>
 <div><span>Flights</span><b>${fmtN(d.flights)}</b></div><div><span>Simulator sessions</span><b>${fmtN(d.sims)}</b></div>
 <div><span>Device last used</span><b>${d.dev === "phone" ? "Phone or tablet" : d.dev === "computer" ? "Computer" : "–"}</b></div><div><span>Messages received</span><b>${fmtN(got)}</b></div>
+<div><span>Plan</span><b>${d.pro ? "Pro" : "Free"}</b></div>
 </div><div class="chart" id="dChart"></div>
 <p class="sub" style="font-size:12px;overflow-wrap:anywhere">Account ID: <code>${esc(d.id)}</code></p>
-<div class="row" style="margin-top:14px"><button type="button" class="btn gold" id="dMsg">Send a message</button><button type="button" class="btn" id="dPick">${selected.has(d.id) ? "Remove from selection" : "Add to selection"}</button></div>`;
+<div class="row" style="margin-top:14px"><button type="button" class="btn gold" id="dMsg">Send a message</button><button type="button" class="btn" id="dPick">${selected.has(d.id) ? "Remove from selection" : "Add to selection"}</button></div>
+<div class="row" style="margin-top:10px" id="dPro" data-pro-id="${esc(d.id)}"><button type="button" class="btn${d.pro ? " danger" : " gold"}" data-ask-pro>${d.pro ? "Revoke Pro" : "Grant Pro"}</button></div>`;
   columns($("dChart"), "Activity, last 30 days", "Sign-ins and logbook changes per day", ser, "var(--gold)", "sign-ins and changes");
   $("dMsg").onclick = () => { selected.clear(); selected.add(d.id); document.querySelector('input[name=to][value=sel]').checked = true; $("acct").close(); go("messages"); renderAccounts(); renderCompose(); $("mTitle").focus(); };
   $("dPick").onclick = () => { selected.has(d.id) ? selected.delete(d.id) : selected.add(d.id); $("acct").close(); renderAccounts(); renderCompose(); };
+  $("dPro").onclick = async e => {
+    const box = $("dPro"), id = box.dataset.proId, cur = dirs.find(x => x.id === id);
+    if (e.target.matches("[data-ask-pro]")) {
+      const grant = !(cur && cur.pro);
+      box.innerHTML = `<span class="sub" style="margin:0">${grant ? "Grant this account Pro, outside the usual Paddle checkout?" : "Revoke Pro from this account?"}</span><button type="button" class="btn${grant ? " gold" : " danger"}" data-yes-pro>${grant ? "Grant Pro" : "Revoke Pro"}</button><button type="button" class="btn" data-no-pro>Cancel</button>`;
+      return;
+    }
+    if (e.target.matches("[data-no-pro]")) { openAccount(id); return; }
+    if (e.target.matches("[data-yes-pro]")) {
+      const grant = !(cur && cur.pro);
+      box.innerHTML = `<span class="sub" style="margin:0">Saving…</span>`;
+      try { await F.setDoc(F.doc(store, "directory", id), grant ? { pro: true, proSince: new Date().toISOString(), proBy: me.uid, proAt: F.serverTimestamp() } : { pro: false }, { merge: true }); openAccount(id); }
+      catch (x) { box.innerHTML = `<span class="status bad">Not saved (${esc(x.code || "error")}). The database rules may not allow this account to set "pro" - see Setup.</span>`; }
+    }
+  };
   $("acct").showModal();
 }
 $("acctClose").onclick = () => $("acct").close();
