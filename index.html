@@ -467,9 +467,9 @@ nav button.add:not([aria-selected="true"]){color:var(--foil)}
 .combo small{display:block;font-size:12px;color:var(--muted)}
 .apName{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;min-height:1.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .addRow{display:flex;flex-wrap:wrap;gap:8px}
-/* Map */
-.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
-@media (max-width:900px){.mapgrid{grid-template-columns:1fr}}
+/* Map — full width, same footprint as the hangar (.hgview); the stats/flags/list
+   sidebar sits full-width beneath it rather than squeezed into a side column. */
+.mapgrid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
 .mapbox{padding:0;overflow:hidden;height:clamp(460px,76vh,880px);min-height:380px;transition:border-radius .25s}
 @media (max-width:600px){.mapbox{height:460px;min-height:340px}}
 .mapbox.fs{position:fixed;inset:0;z-index:9999;height:100vh!important;width:100vw!important;max-height:none;border-radius:0;margin:0}
@@ -2113,6 +2113,7 @@ async function save(kind,fields,prefix,build,errorBox,button,reset){
   if(res.error){$(errorBox).textContent=res.error;return}
   const e=res.entry,old=editing[kind];
   if(!old&&entries.some(x=>signature(x)===signature(e))){$(errorBox).textContent="This entry is already in your logbook.";return}
+  if(!old&&entriesLeft()<=0){$(errorBox).textContent=limitMsg();return}
   $(errorBox).textContent="";$(button).disabled=true;status("Saving to the cloud");
   try{
     const{id,leftover}=await store(old,e);
@@ -2458,12 +2459,15 @@ $("scanRead").addEventListener("click",async()=>{
 function clearScan(){scanRowsData=[];scanNote="";$("scanReview").hidden=true;$("scanRows").textContent=""}
 $("scanDiscard").addEventListener("click",()=>{clearScan();notice("")});
 $("scanAdd").addEventListener("click",async()=>{
-  const pick=scanRowsData.filter(r=>r.ok&&r.entry&&!r.dup);if(!pick.length||!ready)return;
+  let pick=scanRowsData.filter(r=>r.ok&&r.entry&&!r.dup);if(!pick.length||!ready)return;
+  const left=entriesLeft();
+  if(left<=0){notice(limitMsg(),"bad");return}
+  const trimmed=pick.length>left;if(trimmed)pick=pick.slice(0,left);
   const groups={};pick.forEach(r=>{const id=newId();(groups[r.entry.date.slice(0,7)]=groups[r.entry.date.slice(0,7)]||{})[id]=r.entry});
   $("scanAdd").disabled=true;let done=0;
   try{
     for(const k of Object.keys(groups).sort()){await writeMonth(k,groups[k]);done+=Object.keys(groups[k]).length}
-    status("Saved to the cloud","ok");notice("Added "+done+" entries from your photos.","ok");logChange("add","Added "+done+" "+(done===1?"entry":"entries")+" read from photos",{n:done});
+    status("Saved to the cloud","ok");notice("Added "+done+" entries from your photos."+(trimmed?" "+limitMsg():""),trimmed?"bad":"ok");logChange("add","Added "+done+" "+(done===1?"entry":"entries")+" read from photos",{n:done});
     clearScan();scanImgs=[];drawThumbs();scanState();
   }catch(x){notice("Stopped after "+done+" entries. "+explain(x),"bad");scanRowsData.forEach(checkScan);drawScan()}
 });
@@ -2507,7 +2511,10 @@ $("importFile").addEventListener("change",async()=>{
 $("importCancel").addEventListener("click",clearImport);
 $("importGo").addEventListener("click",async()=>{
   if(!pendingImport)return;
-  const{fresh,prof}=pendingImport,groups={};
+  const{prof}=pendingImport,groups={};
+  const left=entriesLeft();
+  if(left<=0&&pendingImport.fresh.length){notice(limitMsg(),"bad");clearImport();return}
+  const trimmed=pendingImport.fresh.length>left,fresh=trimmed?pendingImport.fresh.slice(0,left):pendingImport.fresh;
   fresh.forEach(e=>{const c=Object.assign({},e);delete c.id;(groups[e.date.slice(0,7)]=groups[e.date.slice(0,7)]||{})[e.id]=c});
   $("importGo").disabled=true;let done=0;
   try{
@@ -2525,7 +2532,7 @@ $("importGo").addEventListener("click",async()=>{
     }
     if(done)logChange("import","Imported "+done+" "+(done===1?"entry":"entries")+" from a file",{n:done});
     (pendingImport.docs||[]).forEach(([id,m])=>logChange("doc-add","Document restored from a backup: "+m.title,{d:m}));
-    status("Saved to the cloud","ok");notice("Imported "+done+" entries"+(pendingImport.docs&&pendingImport.docs.length?" and "+pendingImport.docs.length+" documents":"")+".","ok");clearImport();
+    status("Saved to the cloud","ok");notice("Imported "+done+" entries"+(pendingImport.docs&&pendingImport.docs.length?" and "+pendingImport.docs.length+" documents":"")+"."+(trimmed?" "+limitMsg():""),trimmed?"bad":"ok");clearImport();
   }catch(x){status("Import stopped","bad");notice("Import stopped after "+done+" entries. "+explain(x)+" Choose the file again to import the rest.","bad");clearImport()}
   finally{$("importGo").disabled=false}
 });
@@ -3245,6 +3252,13 @@ function offline(text){status("Cloud storage unavailable","bad");notice(text,"ba
    Firestore security rules must block client writes to "pro" and "proUntil" on this doc, or a
    visitor could grant themselves Pro from the browser console. */
 let billingDir=null,billingDoc=null,paddleReady=false;
+/* Free plan: 50 flights and simulator sessions combined, then Pro is required to add more.
+   This is a product limit, not a security boundary (the same way "pro" display elsewhere
+   is cosmetic) - it only gates the three places new entries are added, not the data itself. */
+const FREE_LIMIT=50;
+function isPro(){return !!(billingDir&&billingDir.pro)}
+function entriesLeft(){return isPro()?Infinity:Math.max(0,FREE_LIMIT-entries.length)}
+function limitMsg(){return"You've reached the free plan's "+FREE_LIMIT+" flights and simulator sessions. Upgrade to Pro for unlimited entries."}
 function paddleInit(){
   if(paddleReady||!window.Paddle||!window.PADDLE_CONFIG)return;
   const cfg=window.PADDLE_CONFIG;
