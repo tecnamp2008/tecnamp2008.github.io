@@ -296,6 +296,12 @@
     const F = s.F;
     if (typeof F.getDocs !== "function") return;
     const col = F.collection(s.store, "notices");
+    /* "seen" is kept both in directory/{uid} (so it syncs across devices) and in this browser's
+       localStorage (so dismissing a message always sticks here, even on a stale cache or a write
+       the database rules end up refusing - the cloud copy is the nice-to-have, this is the backstop). */
+    const localKey = "lb-msgseen-" + user.uid;
+    const localSeen = () => { try { return localStorage.getItem(localKey) || ""; } catch (e) { return ""; } };
+    const setLocalSeen = v => { try { localStorage.setItem(localKey, v); } catch (e) {} };
     let list = [], seen = "";
     try {
       const [a, b, mine] = await Promise.all([
@@ -306,7 +312,8 @@
       const byId = {};
       [...a.docs, ...b.docs].forEach(d => { byId[d.id] = Object.assign({ id: d.id }, d.data()); });
       list = Object.values(byId).map(m => Object.assign(m, { ms: stamp(m.at) })).filter(m => m.title).sort((x, y) => y.ms - x.ms).slice(0, 40);
-      seen = (mine.exists() && mine.data().seen) || "";
+      const cloudSeen = (mine.exists() && mine.data().seen) || "";
+      seen = cloudSeen > localSeen() ? cloudSeen : localSeen();
     } catch (e) { return; }
     if (!list.length) return;
     const unread = () => list.filter(m => new Date(m.ms).toISOString() > seen);
@@ -319,7 +326,7 @@
     dlg.id = "siteMsgs";
     dlg.setAttribute("aria-label", "Messages from the site");
     document.body.appendChild(dlg);
-    function markRead() { if (!unread().length) return; seen = new Date(list[0].ms).toISOString(); put({ seen }); paint(); const t = document.getElementById("siteToast"); if (t) t.remove(); }
+    function markRead() { if (!unread().length) return; seen = new Date(list[0].ms).toISOString(); setLocalSeen(seen); put({ seen }); paint(); const t = document.getElementById("siteToast"); if (t) t.remove(); }
     function go(tab) { dlg.close(); const b = document.querySelector('[data-tab="' + tab + '"]'); if (b) { b.click(); scrollTo(0, 0); } }
     function open() {
       const fresh = new Set(unread().map(m => m.id));
