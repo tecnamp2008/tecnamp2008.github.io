@@ -537,7 +537,7 @@ function openAccount(id) {
     if (e.target.matches("[data-yes-pro]")) {
       const grant = !(cur && cur.pro);
       box.innerHTML = `<span class="sub" style="margin:0">Saving…</span>`;
-      try { await F.setDoc(F.doc(store, "directory", id), grant ? { pro: true, proSince: new Date().toISOString(), proBy: me.uid, proAt: F.serverTimestamp() } : { pro: false }, { merge: true }); openAccount(id); }
+      try { await F.setDoc(F.doc(store, "directory", id), grant ? { pro: true, proSince: new Date().toISOString(), proBy: me.uid, proAt: F.serverTimestamp() } : { pro: false, proBy: "" }, { merge: true }); openAccount(id); }
       catch (x) {
         box.innerHTML = `<span class="status bad">Not saved (${esc(x.code || "error")}). Publish the current database rules, then try again.</span><button type="button" class="btn gold" data-copy-rules>Copy rules</button><a class="btn" href="${esc($("consoleLink").href)}" target="_blank" rel="noopener">Open Firebase rules</a>`;
       }

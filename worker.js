@@ -14,6 +14,8 @@
 //   PADDLE_WEBHOOK_SECRET  - from Paddle: Developer Tools -> Notifications ->
 //                            your destination for this Worker's URL. Paddle shows
 //                            this secret once when you create the destination.
+//   PADDLE_WEBHOOK_SECRET_SANDBOX - the same, from the Paddle sandbox account
+//                            (only needed while testing)
 //   FIREBASE_PROJECT_ID    - your Firebase project ID (e.g. "logthesky-xxxxx")
 //   FIREBASE_CLIENT_EMAIL  - the "client_email" value from your Firebase service
 //                            account JSON (Firebase console -> Project settings ->
@@ -32,7 +34,9 @@ export default {
 
     const raw = await request.text();
     const sigHeader = request.headers.get("paddle-signature") || "";
-    const ok = await verifyPaddleSignature(raw, sigHeader, env.PADDLE_WEBHOOK_SECRET);
+    const ok =
+      (await verifyPaddleSignature(raw, sigHeader, env.PADDLE_WEBHOOK_SECRET)) ||
+      (await verifyPaddleSignature(raw, sigHeader, env.PADDLE_WEBHOOK_SECRET_SANDBOX));
     if (!ok) return new Response("invalid signature", { status: 401 });
 
     let event;
@@ -45,9 +49,10 @@ export default {
     try {
       await handleEvent(event, env);
     } catch (e) {
-      // Log it (visible in the Worker's "Logs" tab) but still return 200 so Paddle
-      // doesn't treat a bug on our end as a reason to keep retrying forever.
+      // Log it (visible in the Worker's "Logs" tab) and answer with an error, so Paddle
+      // sends the event again: someone who has paid must not miss out on Pro.
       console.log("handler error:", event && event.event_type, e && e.message);
+      return new Response("not saved, send again", { status: 500 });
     }
     return new Response("OK", { status: 200 });
   }
@@ -95,9 +100,23 @@ async function handleEvent(event, env) {
     type === "subscription.paused" ||
     type === "subscription.past_due"
   ) {
+    // Pro given by hand in Site control (proBy is set) stays, whatever happens to a subscription.
+    if (await grantedByAdmin(env, uid)) return;
     await setDirectoryFields(env, uid, { pro: false });
   }
   // All other event types are ignored.
+}
+
+async function grantedByAdmin(env, uid) {
+  const token = await getGoogleAccessToken(env);
+  const res = await fetch(
+    `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/directory/${encodeURIComponent(uid)}`,
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+  if (res.status === 404) return false;
+  if (!res.ok) throw new Error(`Firestore read failed (${res.status})`);
+  const doc = await res.json();
+  return !!(doc.fields && doc.fields.proBy && doc.fields.proBy.stringValue);
 }
 
 async function setDirectoryFields(env, uid, fields) {
