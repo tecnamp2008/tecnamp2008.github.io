@@ -691,7 +691,7 @@ setTimeout(function(){if(!document.getElementById("gate"))d.classList.remove("bo
   <button role="tab" data-tab="fstd" aria-selected="false" class="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add simulator session</button>
   <button role="tab" data-tab="map" aria-selected="false">Map</button>
   <button role="tab" data-tab="wx" aria-selected="false">Weather</button>
-  <button role="tab" data-tab="ac" aria-selected="false">Aircraft</button>
+  <button role="tab" data-tab="ac" aria-selected="false">Hangar</button>
   <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
   <button role="tab" data-tab="scan" aria-selected="false">Scan photos</button>
   <button role="tab" data-tab="totals" aria-selected="false">Totals</button>
@@ -709,7 +709,7 @@ setTimeout(function(){if(!document.getElementById("gate"))d.classList.remove("bo
 
 <section id="tab-map" class="ck" hidden>
   <div class="mapgrid">
-    <div class="pnl mapbox" id="mapBox"><div class="mapmode" role="group" aria-label="Map style"><button type="button" data-mode="globe" aria-pressed="true">Globe</button><button type="button" data-mode="flat" aria-pressed="false">Flat map</button></div>
+    <div class="pnl mapbox" id="mapBox">
       <div class="mapthm" id="mapThm" data-thm="navy" role="group" aria-label="Flat map theme" hidden><button type="button" data-thm="navy" aria-pressed="true">Navy</button><button type="button" data-thm="ivory" aria-pressed="false">Ivory</button></div>
       <button type="button" class="mapfs" id="mapFs" aria-label="Full screen" title="Full screen (Esc to exit)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><span>Full screen</span></button>
       <div id="mapGlobe" role="region" aria-label="Globe of your flights"><div id="globeMap"></div><div class="gctl"><button type="button" data-g="in" aria-label="Zoom in">+</button><button type="button" data-g="out" aria-label="Zoom out">−</button><button type="button" data-g="fit">Fit</button></div><div class="gtip" id="globeTip" hidden></div><p class="ghint">Drag to turn the globe · scroll or pinch to zoom</p></div>
@@ -1997,7 +1997,7 @@ const SOLID_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 function renderGlass(){const on=document.documentElement.dataset.glass!=="off",b=$("glassBtn");b.innerHTML=(on?SOLID_ICON:GLASS_ICON)+"<span>"+(on?"Solid":"See-through")+"</span>";b.setAttribute("aria-pressed",String(on));b.title=on?"Make the information panels solid":"Make the information panels see-through"}
 $("glassBtn").addEventListener("click",()=>{const on=document.documentElement.dataset.glass==="off";document.documentElement.dataset.glass=on?"on":"off";try{localStorage.setItem("logbook-glass",on?"on":"off")}catch(e){}renderGlass()});
 renderGlass();
-function render(){if(ready&&typeof wxStart==="function")wxStart();renderDash();renderDocs();renderAlerts();if($("historyDlg").open)renderHistory();if(!$("tab-map").hidden)renderMap();if(!$("tab-ac").hidden)renderHangar();renderPilot();$("holder").textContent=(profile.lic?"Licence "+profile.lic+" · ":"")+"EASA flight crew record. All times in UTC.";renderStrip();renderRows();renderTotals();renderLists()}
+function render(){if(ready&&typeof wxStart==="function")wxStart();renderDash();renderDocs();renderAlerts();if($("historyDlg").open)renderHistory();if(!$("tab-map").hidden)renderMap();if(!$("tab-ac").hidden)renderHangar();renderPilot();$("holder").textContent=(profile.lic?"Licence "+profile.lic+" · ":"")+"EASA flight crew record. All times in UTC.";renderStrip();renderRows();renderTotals();renderLists();$("strip").hidden=!$("tab-dash").hidden}
 function renderStrip(){
   const t=totals(entries,profile.opening);
   $("strip").innerHTML=[["Total time",fmtDur(t.total)],["PIC",fmtDur(t.pt)],["Dual",fmtDur(t.dual)],["Night",fmtDur(t.night)],["IFR",fmtDur(t.ifr)],["Takeoffs",t.toD+t.toN],["Landings",t.ldgD+t.ldgN],["Simulator",fmtDur(t.fstd)]].map((x,i)=>`<div${i?"":' class="tot"'}><span>${x[0]}</span><b>${ready?x[1]:"–"}</b></div>`).join("");
@@ -2649,7 +2649,6 @@ function renderDash(){
   const since=entries.length?longDate(entries[0].date):"";
   /* hero */
   let h=`<section class="pnl dhero"><span class="utc" id="dUtc">${utcNow()}</span><div class="who"><p class="hi">${esc(greet())}${first?", "+esc(first):""}</p>
-<p class="name">${esc(name||"Your logbook")}</p><p class="lic">${esc(profile.lic?"Licence "+profile.lic:"EASA flight crew record")}</p>
 <div class="tot"><b>${hrs(t.total)}</b><span>total flight hours</span></div>
 <p class="line">${fl.length} flight${fl.length===1?"":"s"} · ${sims.length} simulator session${sims.length===1?"":"s"}${since?" · logging since "+since:""}</p>
 ${goodPhoto(profile.photo)&&name?"":`<p class="dphoto"><button type="button" class="link" data-go="data">${name?"Add your photo":"Add your name and photo"}</button> in Pilot details to show them at the top.</p>`}
@@ -2901,7 +2900,7 @@ async function renderMap(){
 
 
 /* ---------- globe: MapLibre GL with globe projection, OpenFreeMap vector tiles, re-coloured to the navy/gold theme ---------- */
-function mapMode(){try{return localStorage.getItem("logbook-map")==="flat"?"flat":"globe"}catch(e){return"globe"}}
+function mapMode(){return"flat"}
 const MLCSS="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css",MLJS="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js";
 let mlP=null,gmap=null;
 function loadMapLibre(){
@@ -4192,7 +4191,7 @@ function hangarList(){
 function hangarFlown(){
   const today=todayUTC(),fl=entries.filter(e=>e.t==="f"&&e.date<=today),by={},apBy=airports&&airports.by;
   fl.forEach(e=>{const t=typeOf(e.make),raw=String(e.make||"").trim(),key=t?t[0]:(raw.toUpperCase()||"?");const g=by[key]||(by[key]={key,code:t?t[0]:raw,name:t?t[1]:(raw||"Unknown aircraft"),fl:[],me:false});g.fl.push(e);if(e.cls==="ME")g.me=true});
-  const list=Object.values(by).map(g=>Object.assign(g,acStats(g.fl,apBy))).sort((a,b)=>b.time-a.time||b.n-a.n);
+  const list=Object.values(by).map(g=>Object.assign(g,acStats(g.fl,apBy))).filter(g=>HG_CAT.some(c=>c.re.test((g.code+" "+g.name).toUpperCase()))).map(g=>{g.last=g.fl.reduce((m,e)=>e.date>m?e.date:m,"");return g}).sort((a,b)=>b.last<a.last?-1:b.last>a.last?1:0);
   list.forEach((g,i)=>{g.color=HG_PAL[i%HG_PAL.length];g.shape=acShape(g.code,g.name,g.me);if(g.shape.col)g.color=g.shape.col;g.lvl=acLevel(g)});
   return{list,all:acStats(fl,apBy)};
 }
