@@ -1244,14 +1244,6 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       out.onclick = () => U.signOut(auth);
       bar.append(who, out);
       document.querySelector(".cover").prepend(bar);
-      const right = document.querySelector(".headR");
-      if (right && !installedNow()) {
-        const ib = document.createElement("button");
-        ib.type = "button"; ib.className = "installBtn"; ib.innerHTML = DL_ICON + "<span>Get the app</span>";
-        ib.title = "Download Log the Sky for Windows, or install it on your phone";
-        ib.onclick = install;
-        right.prepend(ib);
-      }
       const sess = { uid: user.uid, store, F, reader };
       try { sess.link = siteLink(sess, user, bar, out); } catch (e) {}
       ready(sess);
