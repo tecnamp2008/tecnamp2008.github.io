@@ -210,6 +210,8 @@
       catch (e) { msg.textContent = "Copying is blocked here. Use Copy widget key above instead."; }
     };
   }
+  /* Pilot details keeps this until the address is confirmed; the logbook itself is never blocked. */
+  function confirmCard(user, U) { const tab = document.getElementById("tab-data"), auth = U.getAuth(), u = auth.currentUser || user; if (!tab || document.getElementById("confirmCard") || !usesPassword(u) || u.emailVerified) return; const h = document.createElement("h2"); h.id = "confirmHead"; h.textContent = "Confirm your email address"; const card = document.createElement("div"); card.className = "card"; card.id = "confirmCard"; card.innerHTML = '<p style="margin-top:0">Your logbook works, but <b></b> is not confirmed yet. Open the link we emailed you, then choose <b>I have confirmed it</b>.</p><div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="confirmSend">Send the email again</button><button type="button" id="confirmCheck">I have confirmed it</button><span id="confirmMsg" role="status"></span></div>'; card.querySelector("b").textContent = u.email || "your email address"; tab.prepend(h, card); const msg = card.querySelector("#confirmMsg"), who = () => auth.currentUser || u; card.querySelector("#confirmSend").onclick = () => { msg.textContent = "Sending..."; U.sendEmailVerification(who(), { url: location.href.split("#")[0] }).then(() => { msg.textContent = "Sent. Look in your spam folder too."; }).catch(() => { msg.textContent = "It could not be sent just now. Try again in a minute."; }); }; card.querySelector("#confirmCheck").onclick = async () => { msg.textContent = "Checking..."; try { await who().reload(); } catch (e) {} if (auth.currentUser && auth.currentUser.emailVerified) { h.remove(); card.remove(); const n = document.getElementById("confirmNote"); if (n) n.remove(); } else msg.textContent = "Not confirmed yet. Open the link in the email first."; }; }
   /* --- the site's account list and messages ---
      Each account keeps a short card in directory/{uid}: email, name, photo, when it joined and was last active,
      how often it signed in and changed its logbook, and how many entries it has. Only the site's admin can read
@@ -1182,7 +1184,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
           /* the profile may be written before the email is confirmed (see the database rules), so the name is ready on first visit */
           await F.setDoc(F.doc(store, "data/users/" + cred.user.uid, "profile"), { name, addr: "", opening: {} }).catch(() => {});
           await U.sendEmailVerification(cred.user, { url: location.href.split("#")[0] }).catch(() => {});
-          let buying = false; try { buying = sessionStorage.getItem("lts-buy") === "1"; } catch (e) {} if (buying) { try { sessionStorage.setItem("lts-confirm-pending", "1"); } catch (e) {} enter(cred.user); } else waitForEmail(cred.user);
+          enter(cred.user);
         } finally { creating = null; }
       });
     };
@@ -1246,12 +1248,12 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       out.onclick = () => U.signOut(auth);
       bar.append(who, out);
       document.querySelector(".cover").prepend(bar);
-      const sess = { uid: user.uid, store, F, reader }; let confirmPending = false; try { confirmPending = sessionStorage.getItem("lts-confirm-pending") === "1"; } catch (e) {} if (confirmPending && !user.emailVerified) { const note = document.createElement("div"); note.id = "confirmNote"; note.style.cssText = "background:#fff6e0;color:#4a3a00;padding:8px 14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"; const nmsg = document.createElement("span"); nmsg.textContent = "Thanks for your payment! Please confirm your email address (" + (user.email || "") + ") when you get a chance."; const resend = document.createElement("button"); resend.type = "button"; resend.className = "link"; resend.textContent = "Resend the email"; resend.onclick = () => { U.sendEmailVerification(user).then(() => { resend.textContent = "Sent."; }).catch(() => {}); }; const dismiss = document.createElement("button"); dismiss.type = "button"; dismiss.className = "link"; dismiss.textContent = "Dismiss"; dismiss.onclick = () => { try { sessionStorage.removeItem("lts-confirm-pending"); } catch (e) {} note.remove(); }; note.append(nmsg, resend, dismiss); document.querySelector(".cover").prepend(note); }
+      const sess = { uid: user.uid, store, F, reader }; if (usesPassword(user) && !user.emailVerified) { const note = document.createElement("div"); note.id = "confirmNote"; note.style.cssText = "background:#fff6e0;color:#4a3a00;padding:8px 14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"; const nmsg = document.createElement("span"); nmsg.textContent = "Please confirm your email address (" + (user.email || "") + "). We sent you a link. You can also do this later under Pilot details."; const resend = document.createElement("button"); resend.type = "button"; resend.className = "link"; resend.textContent = "Send the email again"; resend.onclick = () => { U.sendEmailVerification(user, { url: location.href.split("#")[0] }).then(() => { resend.textContent = "Sent."; }).catch(() => { resend.textContent = "Could not send it."; }); }; const dismiss = document.createElement("button"); dismiss.type = "button"; dismiss.className = "link"; dismiss.textContent = "Dismiss"; dismiss.onclick = () => note.remove(); note.append(nmsg, resend, dismiss); document.querySelector(".cover").prepend(note); }
       try { sess.link = siteLink(sess, user, bar, out); } catch (e) {}
       ready(sess);
       passwordCard(user, U);
       widgetCard(user);
-      emailCard(user);
+      emailCard(user); confirmCard(user, U);
     }
     U.onAuthStateChanged(auth, user => {
       if (signedIn) {
@@ -1261,7 +1263,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       }
       if (!user) { if ($g("gateForms").hidden) { openForms(); form("formIn"); } return; }
       if (creating) return;
-      if (usesPassword(user) && !user.emailVerified) { waitForEmail(user); return; }
+      /* an unconfirmed address no longer blocks the app: enter() shows a reminder and Pilot details keeps one */
       enter(user);
     });
   }
@@ -1327,7 +1329,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
               get: () => send(async () => { const snap = await F.getDoc(ref); return { exists: snap.exists(), data: () => snap.data() }; }),
               set: data => send(() => F.setDoc(ref, data)).then(counted(data)),
               /* merge keeps the other entries in the same month; updateDoc would replace them all */
-              update: data => send(() => F.setDoc(ref, data, { merge: true })).then(counted(data))
+              update: data => send(() => F.setDoc(ref, data, { merge: true })).then(counted(data)), onSnapshot: (next, fail) => F.onSnapshot(ref, snap => next({ exists: () => snap.exists(), data: () => snap.data() }), error => { if (fail) fail(problem(error)); })
             };
           },
           limit(count) {
