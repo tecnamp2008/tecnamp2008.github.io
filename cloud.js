@@ -562,7 +562,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .faq details p{margin:-4px 0 20px;color:#aeb6da;font-size:16px;line-height:1.6}
 #gate .final{text-align:center;padding-top:40px}
 #gate .final .ctas{justify-content:center}
-#gate .lfoot{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:30px 5vw 44px;border-top:1px solid #ffffff14;color:#8f99c2;font-size:14px}
+#gate .lfoot{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:30px 5vw 44px;border-top:1px solid #ffffff14;color:#8f99c2;font-size:14px}#gate .lfoot .legalnav{display:flex;gap:16px;flex-wrap:wrap}#gate .lfoot .legalnav a{color:#8f99c2;text-decoration:none}#gate .lfoot .legalnav a:hover{color:#dfe5ff}
 #gate .lfoot .brand svg{width:30px;height:30px}#gate .lfoot .brand span{font-size:15px}
 #gate .lfoot nav{display:flex;flex-wrap:wrap;gap:4px 18px}
 #gate .lfoot nav button{background:none;border:0;padding:0;color:#aeb6da;font:14px Jost,system-ui,sans-serif;cursor:pointer}
@@ -841,7 +841,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 </section>
 <footer class="lfoot"><button type="button" class="brand" data-go="top" aria-label="Log the Sky, back to top">${LOGO("f")}<span>Log the Sky</span></button>
 <nav aria-label="Footer"><button type="button" data-go="features">Features</button><button type="button" data-go="hangar">Hangar</button><button type="button" data-go="tour">See it</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="founder">Why</button><button type="button" data-go="faq">Questions</button><button type="button" data-demo>Try our site</button><button type="button" id="footApp">Get the app</button></nav>
-<span>© <span id="ltsYear">2026</span> Log the Sky · Created by Nahin Sarker</span></footer>`;
+<span>© <span id="ltsYear">2026</span> Log the Sky · Created by Nahin Sarker</span><span class="legalnav"><a href="/pricing.html">Pricing</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refund.html">Refund</a></span></footer>`;
   document.body.appendChild(gate);
   const $g = id => gate.querySelector("#" + id);
   /* --- front page: smooth scrolling links, sticky menu, reveal on scroll, demo and sign-up shortcuts --- */

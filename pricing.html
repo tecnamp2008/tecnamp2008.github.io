@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing — Log the Sky</title>
+<meta name="description" content="Log the Sky pricing: start free with your first 50 flights logged, or go Pro for unlimited flights, simulator sessions and every feature.">
+<link rel="icon" href="/favicon.png">
+<style>
+  :root{--bg:#070d22;--bg2:#0a1330;--ink:#dfe5ff;--ink2:#b9c3e6;--muted:#8a94bd;--gold:#e9d6a8;--gold2:#d9bd78;--card:#101c3d;--line:#ffffff1a}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 700px at 85% -10%,#1b2c5a66,transparent),radial-gradient(900px 500px at -10% 40%,#16244d55,transparent),var(--bg);color:var(--ink2);font:16px/1.65 Jost,system-ui,-apple-system,sans-serif;min-height:100vh}
+  a{color:var(--gold2)}
+  h1,h2{font-family:Cardo,Georgia,"Times New Roman",serif;color:var(--ink);font-weight:400;margin:0 0 .4em}
+  .wrap{max-width:900px;margin:0 auto;padding:0 5vw 80px}
+  header.top{display:flex;align-items:center;justify-content:space-between;padding:22px 5vw;border-bottom:1px solid var(--line)}
+  header.top a.home{color:var(--ink);text-decoration:none;font:400 22px/1 Cardo,Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
+  header.top nav a{color:var(--ink2);text-decoration:none;font-size:14px;margin-left:22px}
+  header.top nav a:hover{color:var(--ink)}
+  h1{font-size:40px;margin-top:48px}
+  .lede{color:var(--ink2);font-size:17px;max-width:560px}
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:40px}
+  @media (max-width:680px){.plans{grid-template-columns:1fr}}
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px}
+  .plan h2{font-size:24px}
+  .plan .price{font:400 38px/1 Cardo,Georgia,serif;color:var(--gold);margin:10px 0 2px}
+  .plan .price small{font:400 14px Jost,sans-serif;color:var(--muted)}
+  .plan ul{padding-left:20px;margin:18px 0;color:var(--ink2)}
+  .plan li{margin:8px 0}
+  .plan .cta{display:inline-block;margin-top:14px;padding:12px 24px;border-radius:99px;text-decoration:none;font-weight:600;font-size:15px}
+  .plan.free .cta{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .plan.pro{border-color:#d9bd7866}
+  .plan.pro .cta{background:linear-gradient(180deg,#f3dda4,#d9bd78);color:#101c3d;border:0}
+  .note{margin-top:34px;font-size:14px;color:var(--muted)}
+  footer{padding:30px 5vw;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+  footer a{color:var(--muted);text-decoration:none;margin-right:16px}
+  footer a:hover{color:var(--ink2)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="/">Log the Sky</a>
+  <nav><a href="/">Home</a><a href="/#features">Features</a></nav>
+</header>
+<div class="wrap">
+  <h1>Simple, honest pricing</h1>
+  <p class="lede">Start logging for free. Upgrade whenever your logbook outgrows the free tier — cancel any time.</p>
+
+  <div class="plans">
+    <div class="plan free">
+      <h2>Free</h2>
+      <div class="price">€0</div>
+      <ul>
+        <li>Your first 50 flights and simulator sessions, combined</li>
+        <li>Full EASA-format logbook with totals and currency tracking</li>
+        <li>Aircraft hangar, airport weather and map</li>
+        <li>All your data stays yours — nothing is ever deleted when you reach the limit</li>
+      </ul>
+      <a class="cta" href="/#pricing">Start free</a>
+    </div>
+    <div class="plan pro">
+      <h2>Pro</h2>
+      <div class="price">Billed yearly <small>— see current price at checkout</small></div>
+      <ul>
+        <li>Unlimited flights and simulator sessions</li>
+        <li>Everything in Free</li>
+        <li>Priority support</li>
+        <li>Supports ongoing development of Log the Sky</li>
+      </ul>
+      <a class="cta" href="/#pricing">Buy Pro</a>
+    </div>
+  </div>
+
+  <p class="note">Pro is billed annually by Paddle.com, our payment processor and Merchant of Record. The exact price shown at checkout may vary slightly by region and local tax. See our <a href="/refund.html">Refund Policy</a> for details on cancellations and refunds, and our <a href="/terms.html">Terms of Service</a> for the full subscription terms.</p>
+</div>
+<footer>
+  <div>© <span id="y"></span> Log the Sky</div>
+  <div>
+    <a href="/terms.html">Terms of Service</a>
+    <a href="/privacy.html">Privacy Policy</a>
+    <a href="/refund.html">Refund Policy</a>
+    <a href="mailto:support@logthesky.com">support@logthesky.com</a>
+  </div>
+</footer>
+<script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>
