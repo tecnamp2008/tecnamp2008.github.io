@@ -961,7 +961,7 @@ setTimeout(function(){if(!document.getElementById("gate"))d.classList.remove("bo
 <dialog id="upgradeDlg" class="sheetDlg" aria-labelledby="upgradeTitle"><div class="dlgHead"><h2 id="upgradeTitle">Upgrade to Pro</h2><button type="button" id="upgradeClose">Close</button></div>
 <div class="dlgBody">
   <p class="hint" style="margin-top:0">Unlimited flights and simulator sessions, every new feature as it arrives, sync on all your devices, and printable logbook and full backups. &euro;20 a year.</p>
-  <p><label for="promoInput">Promo code (optional)</label><input id="promoInput" maxlength="32" autocapitalize="characters" placeholder="For example PHARMA"></p>
+  <p><label for="promoInput">Got a promo code?</label><input id="promoInput" maxlength="32" autocapitalize="characters" placeholder="Enter it here if you have one"></p>
   <p id="upgradeError" role="alert" class="hint"></p>
   <div class="actions"><button type="button" class="primary" id="upgradeGo">Continue to checkout</button></div>
   <p id="upgradeStatus" class="hint" hidden></p>
@@ -1665,7 +1665,10 @@ function acShape(code,name,me){
 }
 const H3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
   cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
-  norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]}};
+  norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},
+  lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],
+  /* a point carried through a 4x4 column-major matrix (translation included) */
+  tp:(M,p)=>[M[0]*p[0]+M[4]*p[1]+M[8]*p[2]+M[12],M[1]*p[0]+M[5]*p[1]+M[9]*p[2]+M[13],M[2]*p[0]+M[6]*p[1]+M[10]*p[2]+M[14]]};
 /* smooth curve through [[x,y]] without overshoot */
 function hgSpline(pts){
   const n=pts.length,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);if(n<2)return()=>ys[0];
@@ -3308,8 +3311,11 @@ function renderPlan(){
 }
 async function initBilling(db,uid){
   billingDoc=db.collection("directory").doc(uid);
-  try{const snap=await billingDoc.get();billingDir=snap.exists()?snap.data():{};}catch(e){billingDir={}}
-  renderPlan();
+  /* a live listener, not a one-time read: Pro granted from Site control (or a payment landing) shows up
+     here at once, so "Upgrade to Pro" never lingers after the account already has it. */
+  let firstSnap;const ready1=new Promise(res=>{firstSnap=res});
+  billingDoc.onSnapshot(snap=>{billingDir=snap.exists()?snap.data():{};renderPlan();firstSnap()},()=>{billingDir=billingDir||{};renderPlan();firstSnap()});
+  await ready1;
   const openDlg=()=>{paddleInit();$("promoInput").value="";$("upgradeError").textContent="";$("upgradeStatus").hidden=true;$("upgradeDlg").showModal()};
   $("upgradeBtn").onclick=openDlg;
   $("planUpgradeBtn").onclick=openDlg;
@@ -3607,7 +3613,8 @@ const M4={
     return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-H3.dot(x,e),-H3.dot(y,e),-H3.dot(z,e),1])},
   rot(ax,t){const c=Math.cos(t),s=Math.sin(t),o=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);if(ax==="y"){o[0]=c;o[2]=-s;o[8]=s;o[10]=c}else if(ax==="x"){o[5]=c;o[6]=s;o[9]=-s;o[10]=c}else{o[0]=c;o[1]=s;o[4]=-s;o[5]=c}return o},
   tr(x,y,z){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1])},
-  sc(x,y,z){return new Float32Array([x,0,0,0,0,y==null?x:y,0,0,0,0,z==null?x:z,0,0,0,0,1])}
+  sc(x,y,z){return new Float32Array([x,0,0,0,0,y==null?x:y,0,0,0,0,z==null?x:z,0,0,0,0,1])},
+  lerp(a,b,t){const o=new Float32Array(16);for(let i=0;i<16;i++)o[i]=a[i]+(b[i]-a[i])*t;return o}
 };
 function hgGL(){
   if(HG.gl||HG.fail)return HG.gl;
@@ -4095,17 +4102,29 @@ function hgFrame(ts){
   const e=HG.anim,back=1+2.2*Math.pow(e-1,3)+1.2*Math.pow(e-1,2),s=Math.max(.001,e<1?back:1),lift=(1-e)*(1-e)*2.5,spinIn=(1-e)*(1-e)*2;
   const R=M4.rot("y",HG.yaw+spinIn),M=M4.mul(R,M4.mul(M4.tr(0,lift,0),M4.sc(md.k*s)));
   const parts=Mx=>md.empty?[]:hgParts(md,Mx);
-  /* in the cockpit the aircraft stands still at its own size and the camera sits in the pilot's seat */
-  const ck=HG.ck&&md.glb&&hgCockpitOf(a);
+  /* in the cockpit the aircraft stands still at its own size and the camera sits in the pilot's seat.
+     HG.ckT eases 0..1 over about a second so the view flies smoothly from the outside turntable,
+     in through the glass, to the pilot's seat (and back out again on exit) instead of cutting instantly. */
+  const ckDef=md.glb&&hgCockpitOf(a),ckTargetOn=!!(HG.ck&&ckDef);
+  if(HG.ckT==null)HG.ckT=ckTargetOn?1:0;
+  if(HG.ckT!==(ckTargetOn?1:0)){const cs=hgReduce()?2:dt/.9;HG.ckT=ckTargetOn?Math.min(1,HG.ckT+cs):Math.max(0,HG.ckT-cs)}
+  const ckT=HG.ckT,ckSE=ckT*ckT*(3-2*ckT),ck=ckT>=1&&ckDef;
+  const Mt=ckT>0?M4.lerp(M,M4.tr(0,0,0),ckSE):M;
   /* 1. shadow map */
-  const shOn=!!HG.sm&&!ck;
+  const shOn=!!HG.sm&&ckT<1;
   if(shOn){const S=HG.sm;gl.bindFramebuffer(gl.FRAMEBUFFER,S.fb);gl.viewport(0,0,S.size,S.size);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(S.p);gl.uniformMatrix4fv(S.uLVP,false,LVP);parts(M).forEach(([o,Mx,t,bl])=>{if(!bl)hgDepth(o,Mx)});gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+    gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(S.p);gl.uniformMatrix4fv(S.uLVP,false,LVP);parts(Mt).forEach(([o,Mx,t,bl])=>{if(!bl)hgDepth(o,Mx)});gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
   /* 2. scene */
   const P=HG.P;gl.useProgram(P.p);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
   let view=VP,from=eye;
-  if(ck){const cy=Math.cos(HG.ckPitch),d=[cy*Math.cos(HG.ckYaw),Math.sin(HG.ckPitch),-cy*Math.sin(HG.ckYaw)];
-    from=ck.eye;view=M4.mul(M4.persp(Math.min(1.7,ck.fov*HG.ckFov*Math.max(1,.9/asp)),asp,.03,200),M4.look(from,H3.add(from,d)))}
+  if(ckDef&&ckT>0){
+    const cy=Math.cos(HG.ckPitch),d=[cy*Math.cos(HG.ckYaw),Math.sin(HG.ckPitch),-cy*Math.sin(HG.ckYaw)];
+    const eyeW=H3.tp(Mt,ckDef.eye),tgtW=H3.tp(Mt,H3.add(ckDef.eye,d));
+    from=ckT>=1?eyeW:H3.lerp(eye,eyeW,ckSE);
+    const look=ckT>=1?tgtW:H3.lerp([0,ty,0],tgtW,ckSE);
+    const fov=.52+(Math.min(1.7,ckDef.fov*HG.ckFov*Math.max(1,.9/asp))-.52)*ckSE,near=.5+(.03-.5)*ckSE;
+    view=M4.mul(M4.persp(fov,asp,near,200),M4.look(from,look));
+  }
   gl.uniformMatrix4fv(P.uVP,false,view);gl.uniformMatrix4fv(P.uLVP,false,LVP);gl.uniform3fv(P.uEye,from);gl.uniform3fv(P.uL,Ld);gl.uniform1i(P.uTex,0);gl.uniform1i(P.uSh,1);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shOn?HG.sm.tex:HG.white);gl.uniform1f(P.uShSize,shOn?HG.sm.size:1);
   {let lv=null;try{lv=md.glb&&a?hgLiveryGL(md,a.shape.glb,(Object.entries(a.regs||{}).sort((x,y)=>y[1]-x[1])[0]||[(HG_LIV[a.shape.glb]||{}).reg||""])[0]):null;}catch(e){lv=null;if(!HG.livErr){HG.livErr=1;console.warn("Livery not painted:",e)}}
@@ -4116,17 +4135,17 @@ function hgFrame(ts){
    else{gl.uniform3fv(P.uBase,[1,1,1]);gl.uniform3fv(P.uDet,[0,1,1]);gl.uniform4fv(P.uK0,[0,0,0,0]);gl.uniform4fv(P.uK1,[0,0,0,0]);gl.uniform4fv(P.uEngT,[0,0,0,0])}}
   gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform1f(P.uA,1);gl.uniform1f(P.uDim,1);gl.uniform1f(P.uShOn,0);
-  if(ck){gl.uniform1f(P.uDim,1.15);hgDrawAll(parts(M4.tr(0,0,0)));HG.raf=requestAnimationFrame(hgFrame);return}
+  if(ck){gl.uniform1f(P.uDim,1.15);hgDrawAll(parts(Mt));HG.raf=requestAnimationFrame(hgFrame);return}
   /* reflection in the turntable: mark the disc, draw the mirrored aircraft inside it */
   gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.ALWAYS,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);gl.colorMask(false,false,false,false);gl.depthMask(false);hgDraw(HG.stage.top,R);
   gl.colorMask(true,true,true,true);gl.depthMask(true);gl.stencilFunc(gl.EQUAL,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP);gl.uniform1f(P.uDim,.46);gl.uniform1f(P.uBack,-HG.back);gl.uniform3fv(P.uL,[Ld[0],-Ld[1],Ld[2]]);
-  const Mm=M4.mul(M4.sc(1,-1,1),M);hgDrawAll(parts(Mm));
+  const Mm=M4.mul(M4.sc(1,-1,1),Mt);hgDrawAll(parts(Mm));
   gl.disable(gl.STENCIL_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform1f(P.uDim,1);gl.uniform1f(P.uBack,HG.back);gl.uniform3fv(P.uL,Ld);
   /* floor glow, turntable, aircraft */
   gl.depthMask(false);hgDraw(HG.stage.glow,M4.tr(0,0,0));gl.depthMask(true);
   gl.uniform1f(P.uShOn,shOn?1:0);
   hgDraw(HG.stage.side,R);hgDraw(HG.stage.top,R);
-  hgDrawAll(parts(M));
+  hgDrawAll(parts(Mt));
   gl.depthMask(false);gl.uniform1f(P.uShOn,0);if(!md.empty)hgDraw(md.blob,M4.mul(R,M4.mul(M4.tr(0,.006,0),M4.sc(md.k*s))));hgDraw(HG.stage.deco,R);gl.depthMask(true);
   HG.raf=requestAnimationFrame(hgFrame);
 }
