@@ -482,8 +482,8 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .lnav.solid{background:#070d22e6;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 #ffffff14}
 #gate .brand{display:flex;align-items:center;gap:11px;background:none;border:0;padding:0;color:#fff;cursor:pointer}
 #gate .brand svg{width:40px;height:40px;flex:none}
-#gate .brand span{font:400 23px/1 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.14em;text-transform:uppercase;color:#f4efe3;white-space:nowrap}
-#gate .brand:hover span{color:#fff}
+#gate .brand .bwrap{display:flex;flex-direction:column;align-items:flex-start;gap:1px}#gate .brand .btxt{font:400 23px/1 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.14em;text-transform:uppercase;color:#f4efe3;white-space:nowrap}#gate .brand .bby{font:italic 400 11px/1.2 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.03em;color:#d9bd78b3;white-space:nowrap}
+#gate .brand:hover .btxt{color:#fff}
 #gate .lnav nav{display:flex;gap:2px;margin-left:auto}
 #gate .lnav nav button{background:none;border:0;color:#c9d1f2;font:500 15px Jost,system-ui,sans-serif;padding:8px 13px;border-radius:9px;cursor:pointer}
 #gate .lnav nav button:hover{color:#fff;background:#ffffff12}
@@ -581,7 +581,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .mark{width:212px;margin:0 auto 11px}
 #gate .mark svg{display:block;width:100%;height:auto}
 #gate .kick{margin:0;font:400 12.5px/1.95 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.26em;text-transform:uppercase;color:#f4efe3}
-#gate .byline{margin:4px 0 0;font:italic 400 11.5px/1.4 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.05em;color:#d9bd78b3}
+
 #gate .quiet{background:none;border:0;border-bottom:1px solid #ffffff33;border-radius:0;padding:10px 3px;margin:0;color:#dfe5ff;font:500 15px Jost,system-ui,sans-serif;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0;transition:color .2s,border-color .2s}
 #gate .quiet:hover{color:#f0d79a;border-color:#d9bd78}
 #gate .fndr{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,5vw,70px);align-items:center;max-width:1000px;margin:0 auto}
@@ -671,7 +671,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .lfoot{padding:26px 18px 36px}
 }
 @media (max-width:960px){#gate .lockup svg{width:min(260px,70%)}#gate .lhbox canvas{height:min(48vh,380px)}#gate .lhcap{padding:34px 18px 16px}#gate .lhcap b{font-size:21px}}
-@media (max-width:600px){#gate .lhpick{gap:6px}#gate .lhpick button{padding:8px 13px}#gate .lhpick button b{font-size:14px}#gate .lockup .under{letter-spacing:.14em}#gate .fgrid{grid-template-columns:minmax(0,1fr)}#gate .ttabs{gap:6px}#gate .ttabs button{padding:8px 14px;font-size:14px}#gate .tframe{border-radius:14px}#gate .tbar{padding:8px 12px}#gate .tbar span{display:none}#gate .tpane figcaption{padding:14px 16px 16px}#gate .tpane figcaption b{font-size:16px}#gate .tpane figcaption span{font-size:14px}#gate .lnav .brand span{font-size:14px;letter-spacing:.16em}#gate .eyebrow{letter-spacing:.16em}}
+@media (max-width:600px){#gate .lhpick{gap:6px}#gate .lhpick button{padding:8px 13px}#gate .lhpick button b{font-size:14px}#gate .lockup .under{letter-spacing:.14em}#gate .fgrid{grid-template-columns:minmax(0,1fr)}#gate .ttabs{gap:6px}#gate .ttabs button{padding:8px 14px;font-size:14px}#gate .tframe{border-radius:14px}#gate .tbar{padding:8px 12px}#gate .tbar span{display:none}#gate .tpane figcaption{padding:14px 16px 16px}#gate .tpane figcaption b{font-size:16px}#gate .tpane figcaption span{font-size:14px}#gate .lnav .brand .btxt{font-size:14px;letter-spacing:.16em}#gate .lnav .brand .bby{font-size:9px}#gate .eyebrow{letter-spacing:.16em}}
 `;
   document.head.appendChild(style);
 
@@ -682,13 +682,13 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   const gate = document.createElement("div");
   gate.id = "gate";
   gate.innerHTML = `
-<header class="lnav"><button type="button" class="brand" data-go="top" aria-label="Log the Sky, back to top">${LOGO("n")}<span>Log the Sky</span></button>
+<header class="lnav"><button type="button" class="brand" data-go="top" aria-label="Log the Sky, back to top">${LOGO("n")}<span class="bwrap"><span class="btxt">Log the Sky</span><span class="bby">by Right Rudder Aeronauticals</span></span></button>
 <nav aria-label="Page"><button type="button" data-go="features">Features</button><button type="button" data-go="hangar">Hangar</button><button type="button" data-go="tour">See it</button><button type="button" data-go="journey">Your journey</button><button type="button" data-go="pricing">Pricing</button><button type="button" data-go="founder">Why</button></nav>
 <button type="button" class="navIn" id="navIn">Sign in</button></header>
 <section class="hero" id="lts-top">
   <div class="photos" aria-hidden="true"><img src="sky-1.webp" alt="" class="on"><img alt="" data-src="sky-2.webp"><img alt="" data-src="sky-3.webp"><img alt="" data-src="sky-4.webp"><img alt="" data-src="sky-5.webp"></div>
   <div class="heroText">
-    <div class="lockup"><div class="mark">${CREST("h")}</div><p class="kick">Your digital flying<br>career dashboard</p><p class="byline"><em>by Right Rudder Aeronautics</em></p></div>
+    <div class="lockup"><div class="mark">${CREST("h")}</div><p class="kick">Your digital flying<br>career dashboard</p></div>
     <h1>Every hour you fly,<br><em>beautifully logged.</em></h1>
     <p class="lead">The EASA logbook with every hour, your currency, live airport weather, and every aircraft you have flown waiting in your hangar.</p>
     <div class="ctas"><button type="button" class="cta" data-buy>Buy Pro</button><button type="button" class="cta ghost" data-start>Start free &mdash; first 50 flights</button><button type="button" class="quiet" data-demo>See demo</button></div>
