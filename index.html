@@ -3313,6 +3313,13 @@ async function initBilling(db,uid){
   const openDlg=()=>{paddleInit();$("promoInput").value="";$("upgradeError").textContent="";$("upgradeStatus").hidden=true;$("upgradeDlg").showModal()};
   $("upgradeBtn").onclick=openDlg;
   $("planUpgradeBtn").onclick=openDlg;
+  /* came here from the front page's "Buy Pro" button: open checkout as soon as the account is ready */
+  try{
+    if(sessionStorage.getItem("lts-buy")==="1"){
+      sessionStorage.removeItem("lts-buy");
+      if(!(billingDir&&billingDir.pro))setTimeout(openDlg,300);
+    }
+  }catch(e){}
   $("upgradeClose").onclick=()=>$("upgradeDlg").close();
   $("upgradeGo").onclick=async()=>{
     if(!window.Paddle||!window.PADDLE_CONFIG){$("upgradeError").textContent="Checkout could not load. Check your connection and try again.";return}

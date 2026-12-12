@@ -690,7 +690,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     <div class="lockup"><div class="mark">${CREST("h")}</div><p class="kick">Your digital flying<br>career dashboard</p></div>
     <h1>Every hour you fly,<br><em>beautifully logged.</em></h1>
     <p class="lead">The EASA logbook with every hour, your currency, live airport weather, and every aircraft you have flown waiting in your hangar.</p>
-    <div class="ctas"><button type="button" class="cta" data-start>Start free</button><button type="button" class="quiet" data-demo>Try our site</button></div>
+    <div class="ctas"><button type="button" class="cta" data-buy>Buy Pro</button><button type="button" class="cta ghost" data-start>Start free &mdash; first 50 flights</button><button type="button" class="quiet" data-demo>See demo</button></div>
   </div>
   <p class="hstrip"><span class="hi">Made by pilots, for pilots</span><span>EASA FCL.050 format</span><span>Phone, tablet and computer</span></p>
 </section>
@@ -759,7 +759,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 <section class="lsec" id="lts-hangar">
   <span class="eyebrow rv">Your hangar</span>
   <h2 class="st rv">The aircraft you fly, in 3D</h2>
-  <p class="sl rv">Every aircraft in your logbook lands in your hangar. Here are four of them, live in your browser: drag to turn one around.</p>
+  <p class="sl rv">Every aircraft in your logbook lands in your hangar. Here they all are, live in your browser: drag to turn one around.</p>
   <div class="lhang rv">
     <div class="lhbox"><canvas id="ltsHgCv" aria-label="3D model of an aircraft. Drag to turn it."></canvas>
       <p class="lhcap"><b id="ltsHgName">Cessna 172 Skyhawk</b><span id="ltsHgSub">Single-engine</span></p>
@@ -879,8 +879,8 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   (() => {
     const box = gate.querySelector(".lhbox"), cv = gate.querySelector("#ltsHgCv"), pick = gate.querySelector("#ltsHgPick");
     if (!box || !cv || !pick) return;
-    const SHOW = ["c172", "p2008", "atr", "b737"];
-    const SUB = { c172: "Single-engine · training", p2008: "Single-engine · modern trainer", atr: "Turboprop airliner", b737: "Jet airliner" };
+    const SHOW = ["c172", "p2008", "p2006t", "virus", "atr", "q400", "b737", "b777", "b787"];
+    const SUB = { c172: "Single-engine · training", p2008: "Single-engine · modern trainer", p2006t: "Twin-engine · multi-engine training", virus: "Single-engine · touring", atr: "Turboprop airliner", q400: "Turboprop airliner", b737: "Jet airliner", b777: "Jet airliner", b787: "Jet airliner" };
     let started = false, list = [];
     const wait = gate.querySelector("#ltsHgWait"), nameEl = gate.querySelector("#ltsHgName"), subEl = gate.querySelector("#ltsHgSub");
     const tick = () => { if (window.ltsHangar) wait.hidden = !window.ltsHangar.loading(); };
@@ -955,6 +955,8 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   }
   gate.querySelector("#navIn").onclick = () => toCard(false);
   gate.querySelectorAll("[data-start]").forEach(b => { b.onclick = () => toCard(true); });
+  /* "Buy Pro": create an account or sign in first (Paddle needs a uid), then the app opens checkout by itself */
+  gate.querySelectorAll("[data-buy]").forEach(b => { b.onclick = () => { try { sessionStorage.setItem("lts-buy", "1"); } catch (e) {} toCard(true); }; });
   gate.querySelectorAll("[data-demo]").forEach(b => { b.onclick = () => {
     fetch("guest-logbook.csv", { method: "HEAD", cache: "no-store" })
       .then(r => { if (r.ok) enterGuest(); else { toCard(false); say("formMsg", "The demo is not ready yet. Try again later."); } })
