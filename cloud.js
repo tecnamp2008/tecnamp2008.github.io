@@ -581,6 +581,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 #gate .mark{width:212px;margin:0 auto 11px}
 #gate .mark svg{display:block;width:100%;height:auto}
 #gate .kick{margin:0;font:400 12.5px/1.95 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.26em;text-transform:uppercase;color:#f4efe3}
+#gate .byline{margin:4px 0 0;font:italic 400 11.5px/1.4 Cardo,Georgia,"Times New Roman",serif;letter-spacing:.05em;color:#d9bd78b3}
 #gate .quiet{background:none;border:0;border-bottom:1px solid #ffffff33;border-radius:0;padding:10px 3px;margin:0;color:#dfe5ff;font:500 15px Jost,system-ui,sans-serif;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0;transition:color .2s,border-color .2s}
 #gate .quiet:hover{color:#f0d79a;border-color:#d9bd78}
 #gate .fndr{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,5vw,70px);align-items:center;max-width:1000px;margin:0 auto}
@@ -687,7 +688,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 <section class="hero" id="lts-top">
   <div class="photos" aria-hidden="true"><img src="sky-1.webp" alt="" class="on"><img alt="" data-src="sky-2.webp"><img alt="" data-src="sky-3.webp"><img alt="" data-src="sky-4.webp"><img alt="" data-src="sky-5.webp"></div>
   <div class="heroText">
-    <div class="lockup"><div class="mark">${CREST("h")}</div><p class="kick">Your digital flying<br>career dashboard</p></div>
+    <div class="lockup"><div class="mark">${CREST("h")}</div><p class="kick">Your digital flying<br>career dashboard</p><p class="byline"><em>by Right Rudder Aeronautics</em></p></div>
     <h1>Every hour you fly,<br><em>beautifully logged.</em></h1>
     <p class="lead">The EASA logbook with every hour, your currency, live airport weather, and every aircraft you have flown waiting in your hangar.</p>
     <div class="ctas"><button type="button" class="cta" data-buy>Buy Pro</button><button type="button" class="cta ghost" data-start>Start free &mdash; first 50 flights</button><button type="button" class="quiet" data-demo>See demo</button></div>

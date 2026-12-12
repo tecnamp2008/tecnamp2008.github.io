@@ -3613,8 +3613,7 @@ const M4={
     return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-H3.dot(x,e),-H3.dot(y,e),-H3.dot(z,e),1])},
   rot(ax,t){const c=Math.cos(t),s=Math.sin(t),o=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);if(ax==="y"){o[0]=c;o[2]=-s;o[8]=s;o[10]=c}else if(ax==="x"){o[5]=c;o[6]=s;o[9]=-s;o[10]=c}else{o[0]=c;o[1]=s;o[4]=-s;o[5]=c}return o},
   tr(x,y,z){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1])},
-  sc(x,y,z){return new Float32Array([x,0,0,0,0,y==null?x:y,0,0,0,0,z==null?x:z,0,0,0,0,1])},
-  lerp(a,b,t){const o=new Float32Array(16);for(let i=0;i<16;i++)o[i]=a[i]+(b[i]-a[i])*t;return o}
+  sc(x,y,z){return new Float32Array([x,0,0,0,0,y==null?x:y,0,0,0,0,z==null?x:z,0,0,0,0,1])}
 };
 function hgGL(){
   if(HG.gl||HG.fail)return HG.gl;
@@ -4109,7 +4108,11 @@ function hgFrame(ts){
   if(HG.ckT==null)HG.ckT=ckTargetOn?1:0;
   if(HG.ckT!==(ckTargetOn?1:0)){const cs=hgReduce()?2:dt/.9;HG.ckT=ckTargetOn?Math.min(1,HG.ckT+cs):Math.max(0,HG.ckT-cs)}
   const ckT=HG.ckT,ckSE=ckT*ckT*(3-2*ckT),ck=ckT>=1&&ckDef;
-  const Mt=ckT>0?M4.lerp(M,M4.tr(0,0,0),ckSE):M;
+  /* the aircraft's own rotation (R) is never blended - only its scale is, from the outside display
+     size up to full (cockpit) size. That way the fly-in is smooth from whatever angle it is showing,
+     tail included, instead of interpolating two different orientations and flipping through them. */
+  const kCk=md.k*s+(1-md.k*s)*ckSE;
+  const Mt=ckT>0?M4.mul(R,M4.mul(M4.tr(0,lift*(1-ckSE),0),M4.sc(kCk))):M;
   /* 1. shadow map */
   const shOn=!!HG.sm&&ckT<1;
   if(shOn){const S=HG.sm;gl.bindFramebuffer(gl.FRAMEBUFFER,S.fb);gl.viewport(0,0,S.size,S.size);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
