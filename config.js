@@ -20,7 +20,7 @@ window.PHOTO_READING = {
 // free test environment (no real cards, no payout). Flip to false, and swap the token
 // and priceId for the live ones, once the Paddle account is verified and ready to charge.
 window.PADDLE_CONFIG = {
-  sandbox: true,
-  clientToken: "test_ffc1963efc321d36c5c9f7572d3",
-  priceId: "pri_01m9db9awrcpmscpf7sh5mry08"
+  sandbox: false,
+  clientToken: "live_3dfd0ec03d398e48dce4daac70c",
+  priceId: "pri_01m9m90mpjajes1qqnvsxghnnp"
 };
