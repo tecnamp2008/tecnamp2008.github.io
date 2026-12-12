@@ -956,7 +956,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     });
   }
   gate.querySelector("#navIn").onclick = () => toCard(false);
-  gate.querySelectorAll("[data-start]").forEach(b => { b.onclick = () => toCard(true); });
+  gate.querySelectorAll("[data-start]").forEach(b => { b.onclick = () => { try { sessionStorage.removeItem("lts-buy"); } catch (e) {} toCard(true); }; });
   /* "Buy Pro": create an account or sign in first (Paddle needs a uid), then the app opens checkout by itself */
   gate.querySelectorAll("[data-buy]").forEach(b => { b.onclick = () => { try { sessionStorage.setItem("lts-buy", "1"); } catch (e) {} toCard(true); }; });
   gate.querySelectorAll("[data-demo]").forEach(b => { b.onclick = () => {
