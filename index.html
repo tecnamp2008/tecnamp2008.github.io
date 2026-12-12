@@ -356,6 +356,11 @@ legend i{font:500 12px var(--mono);font-style:normal;background:var(--cover);col
 .ghint{position:absolute;left:12px;bottom:6px;margin:0;font-size:11px;color:var(--ck-dim);pointer-events:none}
 </style>
 <style id="cockpitStyle">
+/* the button that takes you into the cockpit, top right of the hangar view */
+.hgview .hgck{position:absolute;right:14px;top:14px;z-index:6;display:flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;border:1px solid #d9bd78aa;background:#0b1230d9;color:#f0d79a;font:600 14px var(--display);letter-spacing:.06em;cursor:pointer}
+.hgview .hgck svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.hgview .hgck:hover,.hgview .hgck[aria-pressed="true"]{background:#d9bd78;color:#101c3d}
+.hgview.inck .hgname,.hgview.inck .hghud{display:none}
 /* Tabs as a pill bar on the cover. On narrow screens it scrolls sideways. */
 nav{flex-wrap:nowrap;gap:3px;width:max-content;max-width:100%;overflow-x:auto;margin:18px 0 16px;padding:4px;background:#ffffff10;border:1px solid #ffffff22;border-radius:999px;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
@@ -633,6 +638,8 @@ dialog.sheetDlg::backdrop{background:#050a1aa6}
 .hItem .restore{margin-left:auto;padding:4px 12px;font-size:13px}
 </style>
 <style id="ledgerStyle">
+/* the paper logbook stays in day colours, whatever the rest of the site uses */
+.board,#cellInput{--paper:#e7e9f6;--band:#c3c8e0;--rule:#252c52;--print:#161a33;--pen:#1d3fa6;--accent:#24449f;--sheet:#f6f7fd;--foil:#b08a36;color-scheme:light}
 table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px solid var(--rule);color:var(--print);font-family:var(--display)}
 .ledger th,.ledger td{border:1px solid var(--rule);padding:0 2px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ledger thead th{font-size:10.5px;font-weight:500;line-height:1.15;text-transform:uppercase;white-space:normal;text-overflow:clip}
@@ -653,9 +660,24 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
 .ledger tfoot td.cert{font:500 11px var(--display);color:var(--print);white-space:normal;vertical-align:middle;padding:4px 8px}
 .cert .sig{display:block;border-top:1px solid var(--rule);margin-top:34px;padding-top:3px;text-transform:uppercase;font-size:10px}
 </style>
-<script>try{var t=localStorage.getItem("logbook-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}document.documentElement.dataset.glass="on";try{if(localStorage.getItem("logbook-glass")==="off")document.documentElement.dataset.glass="off"}catch(e){}</script>
+<script>document.documentElement.dataset.theme="dark";try{if(localStorage.getItem("logbook-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}document.documentElement.dataset.glass="on";try{if(localStorage.getItem("logbook-glass")==="off")document.documentElement.dataset.glass="off"}catch(e){}</script>
+<style>
+/* while the sign-in is being checked, show a plain splash instead of a glimpse of the logbook */
+html.booting,html.booting body{background:#070d22}
+html.booting body::before{display:none}
+html.booting body>:not(#gate):not(#bootSplash){visibility:hidden}
+html.booting:not(.signedOut) body>#gate{visibility:hidden}
+#bootSplash{display:none}
+html.booting:not(.signedOut) #bootSplash{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;color:#d9bd78;font:600 22px var(--display);letter-spacing:.28em;text-transform:uppercase;text-align:center;animation:bootIn .4s .25s both}
+@keyframes bootIn{from{opacity:0}}
+</style>
+<script id="bootGate">(function(d){d.classList.add("booting");
+try{if(localStorage.getItem("lts-signed")==="0"&&sessionStorage.getItem("lb-guest")!=="1")d.classList.add("signedOut")}catch(e){}
+/* never leave the page blank if the sign-in script cannot run */
+setTimeout(function(){if(!document.getElementById("gate"))d.classList.remove("booting","signedOut")},8000)})(document.documentElement)</script>
 </head>
 <body>
+<div id="bootSplash" aria-hidden="true">Log the Sky</div>
 <div class="cover"><div class="in">
 <header>
   <div class="pilot"><button type="button" id="avatar" class="avatar" title="Add your photo" aria-label="Add your photo"><img id="avatarImg" alt="" hidden><span id="avatarText" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M21 15.5v-2l-8-5V3.6a1.5 1.5 0 0 0-3 0v4.9l-8 5v2l8-2.5v5.4l-2 1.5V21l3.5-1 3.5 1v-1.6l-2-1.5V13z"/></svg></span></button><div><h1 id="title">Log the Sky</h1><p id="holder">EASA flight crew record. All times in UTC.</p></div></div>
@@ -739,6 +761,7 @@ table.ledger{width:100%;table-layout:fixed;border-collapse:collapse;border:2px s
         <p class="hgmsg" id="hgMsg" hidden></p>
         <p class="hgload" id="hgLoad" hidden>Loading 3D model&hellip;</p>
         <p class="hghint">Drag to turn &middot; scroll or pinch to zoom &middot; double-click to reset</p>
+        <button type="button" class="hgck" id="hgCk" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.8 10.5 9.9 11.6M20.2 10.5l-6.1 1.1M12 14.2v6.3"/></svg><span>Cockpit</span></button>
         <div class="hgtools" role="toolbar" aria-label="View">
           <button type="button" data-hgt="out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M7.5 10.5h6M15.5 15.5 20 20"/></svg></button>
           <button type="button" data-hgt="in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M7.5 10.5h6M10.5 7.5v6M15.5 15.5 20 20"/></svg></button>
@@ -994,9 +1017,9 @@ function typeSearch(q,used){
    flags: 1 control tower, 2 airline service, 4 AFIS, 8 international, 16 unpaved runways only */
 /* the user's own controlled/uncontrolled choices: {ICAO: 1 or 0} */
 /* the hangar's choice of aircraft: flown types hidden, not-yet-flown models shown */
-function cleanHgSel(o){if(!o||typeof o!=="object")return null;const ids=["c172","p2008","p2010","p2006t","virus","atr","q400","b737","b777","b787"],
-  hide=(Array.isArray(o.hide)?o.hide:[]).map(x=>String(x).slice(0,60)).filter(Boolean).slice(0,200),show=(Array.isArray(o.show)?o.show:[]).map(String).filter(x=>ids.includes(x));
-  return hide.length||show.length?{hide:[...new Set(hide)],show:[...new Set(show)]}:null}
+function cleanHgSel(o){if(!o||typeof o!=="object")return null;const ids=["c172","p2008","p2006t","virus","atr","q400","b737","b777","b787"],
+  hide=(Array.isArray(o.hide)?o.hide:[]).map(x=>String(x).slice(0,60)).filter(Boolean).slice(0,200),off=(Array.isArray(o.off)?o.off:[]).map(String).filter(x=>ids.includes(x));
+  return hide.length||off.length?{hide:[...new Set(hide)],off:[...new Set(off)]}:null}
 function cleanApCtl(o){if(!o||typeof o!=="object")return null;const r={};Object.keys(o).slice(0,500).forEach(k=>{const K=String(k).toUpperCase();if(/^[A-Z0-9]{3,4}$/.test(K)&&(o[k]===0||o[k]===1))r[K]=o[k]});return Object.keys(r).length?r:null}
 function airportIndex(rows){const by={},iata={};rows.forEach(r=>{const a={icao:r[0],name:r[1],lat:r[2],lon:r[3],cc:r[4],city:r[5],iata:r[6],elev:r[7]==null||r[7]===""?null:+r[7],type:r[8]||"",fl:+r[9]||0,rw:r[10]||"",det:r.length>7};by[a.icao]=a;if(a.iata&&!iata[a.iata])iata[a.iata]=a});return{list:Object.values(by),by,iata}}
 /* the airport behind a place written in the logbook: ICAO code, IATA code, or the airport's or town's name */
@@ -4065,13 +4088,18 @@ function hgFrame(ts){
   const e=HG.anim,back=1+2.2*Math.pow(e-1,3)+1.2*Math.pow(e-1,2),s=Math.max(.001,e<1?back:1),lift=(1-e)*(1-e)*2.5,spinIn=(1-e)*(1-e)*2;
   const R=M4.rot("y",HG.yaw+spinIn),M=M4.mul(R,M4.mul(M4.tr(0,lift,0),M4.sc(md.k*s)));
   const parts=Mx=>md.empty?[]:hgParts(md,Mx);
+  /* in the cockpit the aircraft stands still at its own size and the camera sits in the pilot's seat */
+  const ck=HG.ck&&md.glb&&hgCockpitOf(a);
   /* 1. shadow map */
-  const shOn=!!HG.sm;
+  const shOn=!!HG.sm&&!ck;
   if(shOn){const S=HG.sm;gl.bindFramebuffer(gl.FRAMEBUFFER,S.fb);gl.viewport(0,0,S.size,S.size);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(S.p);gl.uniformMatrix4fv(S.uLVP,false,LVP);parts(M).forEach(([o,Mx,t,bl])=>{if(!bl)hgDepth(o,Mx)});gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
   /* 2. scene */
   const P=HG.P;gl.useProgram(P.p);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
-  gl.uniformMatrix4fv(P.uVP,false,VP);gl.uniformMatrix4fv(P.uLVP,false,LVP);gl.uniform3fv(P.uEye,eye);gl.uniform3fv(P.uL,Ld);gl.uniform1i(P.uTex,0);gl.uniform1i(P.uSh,1);
+  let view=VP,from=eye;
+  if(ck){const cy=Math.cos(HG.ckPitch),d=[cy*Math.cos(HG.ckYaw),Math.sin(HG.ckPitch),-cy*Math.sin(HG.ckYaw)];
+    from=ck.eye;view=M4.mul(M4.persp(Math.min(1.7,ck.fov*HG.ckFov*Math.max(1,.9/asp)),asp,.03,200),M4.look(from,H3.add(from,d)))}
+  gl.uniformMatrix4fv(P.uVP,false,view);gl.uniformMatrix4fv(P.uLVP,false,LVP);gl.uniform3fv(P.uEye,from);gl.uniform3fv(P.uL,Ld);gl.uniform1i(P.uTex,0);gl.uniform1i(P.uSh,1);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shOn?HG.sm.tex:HG.white);gl.uniform1f(P.uShSize,shOn?HG.sm.size:1);
   {let lv=null;try{lv=md.glb&&a?hgLiveryGL(md,a.shape.glb,(Object.entries(a.regs||{}).sort((x,y)=>y[1]-x[1])[0]||[(HG_LIV[a.shape.glb]||{}).reg||""])[0]):null;}catch(e){lv=null;if(!HG.livErr){HG.livErr=1;console.warn("Livery not painted:",e)}}
    gl.uniform1i(P.uDS,2);gl.uniform1i(P.uDT,3);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,lv?lv.side:HG.clear);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,lv&&lv.top?lv.top:HG.clear);
@@ -4081,6 +4109,7 @@ function hgFrame(ts){
    else{gl.uniform3fv(P.uBase,[1,1,1]);gl.uniform3fv(P.uDet,[0,1,1]);gl.uniform4fv(P.uK0,[0,0,0,0]);gl.uniform4fv(P.uK1,[0,0,0,0]);gl.uniform4fv(P.uEngT,[0,0,0,0])}}
   gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform1f(P.uA,1);gl.uniform1f(P.uDim,1);gl.uniform1f(P.uShOn,0);
+  if(ck){gl.uniform1f(P.uDim,1.15);hgDrawAll(parts(M4.tr(0,0,0)));HG.raf=requestAnimationFrame(hgFrame);return}
   /* reflection in the turntable: mark the disc, draw the mirrored aircraft inside it */
   gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.ALWAYS,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);gl.colorMask(false,false,false,false);gl.depthMask(false);hgDraw(HG.stage.top,R);
   gl.colorMask(true,true,true,true);gl.depthMask(true);gl.stencilFunc(gl.EQUAL,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP);gl.uniform1f(P.uDim,.46);gl.uniform1f(P.uBack,-HG.back);gl.uniform3fv(P.uL,[Ld[0],-Ld[1],Ld[2]]);
@@ -4094,12 +4123,27 @@ function hgFrame(ts){
   gl.depthMask(false);gl.uniform1f(P.uShOn,0);if(!md.empty)hgDraw(md.blob,M4.mul(R,M4.mul(M4.tr(0,.006,0),M4.sc(md.k*s))));hgDraw(HG.stage.deco,R);gl.depthMask(true);
   HG.raf=requestAnimationFrame(hgFrame);
 }
+/* cockpit view: where the pilot's eyes are in each model (model metres: nose +X, up +Y, left -Z), looking slightly down at the panel */
+const HG_COCKPIT={
+  c172:{eye:[1.62,1.69,-.25],pitch:-.22,fov:1.15},
+  p2006t:{eye:[2.08,1.48,-.24],pitch:-.22,fov:1.15},
+  p2010:{eye:[1.18,1.68,-.25],pitch:-.16,fov:1.1}
+};
+const hgCockpitOf=a=>a&&a.shape&&HG_COCKPIT[a.shape.glb]||null;
+function hgCockpit(on){
+  const a=HG.list&&HG.list[HG.i],c=hgCockpitOf(a),b=$("hgCk"),v=$("hgView");
+  on=!!(on&&c&&!HG.show);
+  if(!!HG.ck!==on){HG.ckYaw=0;HG.ckPitch=c?c.pitch:0;HG.ckFov=1;HG.vy=0;HG.spin=0;HG.anim=1;HG.idle=performance.now()}
+  HG.ck=on;
+  if(b){b.hidden=!c;b.setAttribute("aria-pressed",on);b.querySelector("span").textContent=on?"Exit cockpit":"Cockpit"}
+  if(v)v.classList.toggle("inck",on);
+  hgStart();
+}
 /* your aircraft, most hours first */
 /* every 3D model the hangar has, so aircraft not flown yet can be looked at too */
 const HG_CAT=[
   {id:"c172",code:"C172",name:"Cessna 172 Skyhawk",re:/\bC-?172\b|\b172\b|SKYHAWK/},
   {id:"p2008",code:"P2008",name:"Tecnam P2008",re:/P-?2008/},
-  {id:"p2010",code:"P2010",name:"Tecnam P2010",re:/P-?2010/},
   {id:"p2006t",code:"P2006T",name:"Tecnam P2006T",me:1,re:/P-?2006|P06T/},
   {id:"virus",code:"SW121",name:"Pipistrel Virus SW",re:/SW-?121|CW-?121|VIRUS|PIVI/},
   {id:"atr",code:"ATR42",name:"ATR 42-600",me:1,air:1,re:/\bATR\b|ATR-?[47]2/},
@@ -4110,8 +4154,8 @@ const HG_CAT=[
 const HG_LOCK='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const hgLockText=a=>a.air?"Need an airline job to fly this":"Yet to fly";
 function hangarList(){
-  const r=hangarFlown(),sel=profile.hgSel||{},hide=new Set(sel.hide||[]),show=new Set(sel.show||[]);
-  const flownTxt=r.list.map(g=>(g.code+" "+g.name).toUpperCase()),extra=HG_CAT.filter(c=>show.has(c.id)&&!flownTxt.some(t=>c.re.test(t))).map((c,i)=>{
+  const r=hangarFlown(),sel=profile.hgSel||{},hide=new Set(sel.hide||[]),off=new Set(sel.off||[]);
+  const flownTxt=r.list.map(g=>(g.code+" "+g.name).toUpperCase()),extra=HG_CAT.filter(c=>!off.has(c.id)&&!flownTxt.some(t=>c.re.test(t))).map((c,i)=>{
     const a={key:"cat:"+c.id,id:c.id,code:c.code,name:c.name,fl:[],me:!!c.me,air:!!c.air,unflown:true,n:0,time:0,regs:{},color:HG_PAL[(r.list.length+i)%HG_PAL.length]};
     a.shape=acShape(c.code,c.name,a.me);if(a.shape.col)a.color=a.shape.col;return a});
   return{list:r.list.filter(g=>!hide.has(g.key)).concat(extra),flown:r.list,all:r.all};
@@ -4179,6 +4223,8 @@ function hgSelect(i,quiet){
   if(n)HG.i=((i%n)+n)%n;
   const a=list[HG.i];
   if(!quiet){HG.anim=0;HG.spin=Math.max(HG.spin,.2)}
+  /* changing aircraft leaves the cockpit */
+  hgCockpit(HG.ck&&HG.ckKey===(a&&a.key));HG.ckKey=a&&a.key;
   document.querySelectorAll("#hgThumbs .hgcard").forEach((b,j)=>{const on=j===HG.i;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);if(on&&!quiet&&b.scrollIntoView)b.parentNode.scrollTo({left:b.offsetLeft-b.parentNode.clientWidth/2+b.clientWidth/2,behavior:"smooth"})});
   document.querySelectorAll(".hgnav").forEach(b=>b.hidden=n<2);
   const cv=$("hgCv");
@@ -4210,16 +4256,16 @@ ${hgCredit(a)}<p class="sub hgnote">First flown ${esc(longDate(s.first))}.</p></
   }
   const st=$("hgStats");st.classList.remove("pop");void st.offsetWidth;st.classList.add("pop");
   if(!hgGL()){$("hgMsg").textContent=HG.fail;$("hgMsg").hidden=false;return}
-  $("hgMsg").hidden=true;hgLoadMsg();{const cur=a&&a.shape&&a.shape.glb,rest=()=>(HG.list||[]).forEach(x=>{if(x.shape&&x.shape.glb)hgFetchGLB(x.shape.glb)});if(cur){const g=hgFetchGLB(cur);(g.p||Promise.resolve()).finally(rest)}else rest()}hgStart();
+  $("hgMsg").hidden=true;hgLoadMsg();if(a&&a.shape&&a.shape.glb)hgFetchGLB(a.shape.glb);hgStart();
 }
 /* the settings panel: tick which flown types and which other models the hangar shows */
 function hgSetPanel(){
-  const P=$("hgSet");if(!P)return;const fv=document.activeElement&&P.contains(document.activeElement)&&document.activeElement.dataset.hgsel,{flown}=hangarList(),sel=profile.hgSel||{},hide=new Set(sel.hide||[]),show=new Set(sel.show||[]);
+  const P=$("hgSet");if(!P)return;const fv=document.activeElement&&P.contains(document.activeElement)&&document.activeElement.dataset.hgsel,{flown}=hangarList(),sel=profile.hgSel||{},hide=new Set(sel.hide||[]),off=new Set(sel.off||[]);
   const flownTxt=flown.map(g=>(g.code+" "+g.name).toUpperCase()),cat=HG_CAT.filter(c=>!flownTxt.some(t=>c.re.test(t)));
   const row=(v,on,name,note,cls)=>`<label><input type="checkbox" data-hgsel="${esc(v)}"${on?" checked":""}${ready?"":" disabled"}><span>${esc(name)}</span><i${cls?` class="${cls}"`:""}>${note}</i></label>`;
   P.innerHTML=`<div class="hgseth"><b>Aircraft to show</b><button type="button" data-hgset="close" aria-label="Close">&times;</button></div><div class="hgsetb">
 ${flown.length?`<p class="k">Flown</p>${flown.map(g=>row("f:"+g.key,!hide.has(g.key),g.name,fmtDur(g.time)+" h")).join("")}`:""}
-${cat.length?`<p class="k">Not flown yet</p>${cat.map(c=>row("c:"+c.id,show.has(c.id),c.name,c.air?"Need airline job":"Yet to fly",c.air?"air":"")).join("")}`:""}
+${cat.length?`<p class="k">Not flown yet</p>${cat.map(c=>row("c:"+c.id,!off.has(c.id),c.name,c.air?"Need airline job":"Yet to fly",c.air?"air":"")).join("")}`:""}
 </div><p class="hgsetmsg" id="hgSetMsg">${ready?"Saved with your pilot details, so it is the same on every device.":"Sign in to choose."}</p><div class="hgsetf"><button type="button" data-hgset="flown">Only flown</button><button type="button" data-hgset="all">Show all</button></div>`;
   if(fv){const c=P.querySelector(`[data-hgsel="${CSS.escape(fv)}"]`);if(c)c.focus()}
 }
@@ -4229,12 +4275,12 @@ async function hgSaveSel(sel){
   try{await serial(()=>col.doc("profile").set(p))}
   catch(x){profile=old;renderHangar();const m=$("hgSetMsg");if(m)m.textContent="Not saved. Check your connection and try again."}
 }
-$("hgSet").addEventListener("change",e=>{const c=e.target.closest("[data-hgsel]");if(!c)return;const v=c.dataset.hgsel,sel=profile.hgSel||{},hide=new Set(sel.hide||[]),show=new Set(sel.show||[]);
-  if(v.startsWith("f:")){const k=v.slice(2);c.checked?hide.delete(k):hide.add(k)}else{const k=v.slice(2);c.checked?show.add(k):show.delete(k)}
-  hgSaveSel({hide:[...hide],show:[...show]})});
+$("hgSet").addEventListener("change",e=>{const c=e.target.closest("[data-hgsel]");if(!c)return;const v=c.dataset.hgsel,sel=profile.hgSel||{},hide=new Set(sel.hide||[]),off=new Set(sel.off||[]);
+  if(v.startsWith("f:")){const k=v.slice(2);c.checked?hide.delete(k):hide.add(k)}else{const k=v.slice(2);c.checked?off.delete(k):off.add(k)}
+  hgSaveSel({hide:[...hide],off:[...off]})});
 $("hgSet").addEventListener("click",e=>{const b=e.target.closest("[data-hgset]");if(!b)return;const t=b.dataset.hgset;
   if(t==="close"){hgSetClose(true);return}
-  if(t==="all")hgSaveSel({hide:[],show:HG_CAT.map(c=>c.id)});else if(t==="flown")hgSaveSel({hide:[],show:[]});hgSetPanel()});
+  if(t==="all")hgSaveSel({hide:[],off:[]});else if(t==="flown")hgSaveSel({hide:[],off:HG_CAT.map(c=>c.id)});hgSetPanel()});
 function hgSetClose(focus){const P=$("hgSet");if(P.hidden)return;P.hidden=true;const b=document.querySelector('[data-hgt="set"]');b.setAttribute("aria-expanded","false");b.setAttribute("aria-pressed","false");if(focus)b.focus()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")hgSetClose(true)});
 document.addEventListener("pointerdown",e=>{const P=$("hgSet");if(P&&!P.hidden&&!P.contains(e.target)&&!e.target.closest('[data-hgt="set"]'))hgSetClose(false)});
@@ -4242,11 +4288,12 @@ document.addEventListener("pointerdown",e=>{const P=$("hgSet");if(P&&!P.hidden&&
   const v=$("hgView"),cv=$("hgCv");
   cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);HG.drag={x:e.clientX,y:e.clientY,t:performance.now()};HG.spin=0;HG.vy=0;v.classList.add("grab")});
   cv.addEventListener("pointermove",e=>{const d=HG.drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y,now=performance.now(),dt=Math.max(1,now-d.t)/1000;
-    HG.yaw+=dx*.011;HG.el=Math.max(.04,Math.min(.75,HG.el+dy*.004));HG.vy=dx*.011/dt*.6;d.x=e.clientX;d.y=e.clientY;d.t=now;if(!HG.raf)hgStart()});
+    if(HG.ck){const f=.0035*HG.ckFov;HG.ckYaw=Math.max(-2.6,Math.min(2.6,HG.ckYaw+dx*f));HG.ckPitch=Math.max(-.9,Math.min(.7,HG.ckPitch+dy*f))}else{HG.yaw+=dx*.011;HG.el=Math.max(.04,Math.min(.75,HG.el+dy*.004));HG.vy=dx*.011/dt*.6}d.x=e.clientX;d.y=e.clientY;d.t=now;if(!HG.raf)hgStart()});
   const up=()=>{if(!HG.drag)return;HG.drag=null;HG.idle=performance.now();v.classList.remove("grab");cv.dataset.yaw=HG.yaw.toFixed(3)};
   cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
-  cv.addEventListener("dblclick",()=>{HG.el=.3;HG.yaw=.7;HG.vy=0;HG.zoom=1});
-  const zoom=f=>{HG.zoom=Math.max(.45,Math.min(1.7,(HG.zoom||1)*f));if(!HG.raf)hgStart()};
+  cv.addEventListener("dblclick",()=>{if(HG.ck){const c=hgCockpitOf(HG.list[HG.i]);HG.ckYaw=0;HG.ckPitch=c.pitch;HG.ckFov=1;return}HG.el=.3;HG.yaw=.7;HG.vy=0;HG.zoom=1});
+  $("hgCk").addEventListener("click",()=>hgCockpit(!HG.ck));
+  const zoom=f=>{if(HG.ck)HG.ckFov=Math.max(.45,Math.min(1.25,HG.ckFov*f));else HG.zoom=Math.max(.45,Math.min(1.7,(HG.zoom||1)*f));if(!HG.raf)hgStart()};
   v.addEventListener("wheel",e=>{if(document.activeElement!==v&&!e.ctrlKey)return;e.preventDefault();zoom(Math.exp(e.deltaY*.0015))},{passive:false});
   const pts=new Map();let pinch=0;
   cv.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);HG.drag=null}});

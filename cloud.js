@@ -991,8 +991,14 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
   $g("footApp").hidden = installedNow();
   $g("footApp").onclick = install;
 
+  /* the sign-in state is known: take the splash away, and remember it so the next visit opens on the right page */
+  function settled(signed) {
+    try { if (signed !== undefined) localStorage.setItem("lts-signed", signed ? "1" : "0"); } catch (e) {}
+    document.documentElement.classList.remove("booting", "signedOut");
+  }
   function screen(which) {
     gate.hidden = false;
+    settled(which === "verify" || which === "forms" ? false : undefined);
     if (which !== "forms") openAuth(false, true); else closeAuth();
     $g("gateForms").hidden = which !== "forms";
     $g("verifyBox").hidden = which !== "verify";
@@ -1025,6 +1031,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     try { sessionStorage.setItem("lb-guest", "1"); } catch (e) {}
     gate.hidden = true;
     gate.dispatchEvent(new Event("lts-leaving"));
+    settled();
     const bar = document.createElement("div");
     bar.id = "account";
     const who = document.createElement("span");
@@ -1224,6 +1231,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       signedIn = user.uid;
       gate.hidden = true;
       gate.dispatchEvent(new Event("lts-leaving"));
+      settled(true);
       const bar = document.createElement("div");
       bar.id = "account";
       const who = document.createElement("span");
@@ -1252,7 +1260,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     U.onAuthStateChanged(auth, user => {
       if (signedIn) {
         /* signing out or switching account starts the page afresh, so no entries stay on screen */
-        if (!user || user.uid !== signedIn) location.reload();
+        if (!user || user.uid !== signedIn) { if (!user) try { localStorage.setItem("lts-signed", "0"); } catch (e) {} location.reload(); }
         return;
       }
       if (!user) { if ($g("gateForms").hidden) { openForms(); form("formIn"); } return; }

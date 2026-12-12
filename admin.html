@@ -274,14 +274,20 @@ service cloud.firestore {
     // last active, how often it signed in and changed its logbook, and how many entries it has.
     // Each account writes only its own card; only the admin can read them all.
     match /directory/{userId} {
+      function ownFields() { return ['email', 'name', 'photo', 'gphoto', 'created', 'last', 'verified', 'dev', 'signIns', 'changes', 'lastChange', 'flights', 'sims', 'act', 'seen', 'pendingUpgrade', 'pendingAt']; }
       allow read: if isAdmin() || (signedIn() && request.auth.uid == userId);
       // Each account can save its own card with these fields only - never "pro", "proSince",
       // "proBy" or "proAt". Those four are set only by the admin, just below (from Site control's
       // Grant Pro button), or by the Cloudflare Worker that verifies Paddle's webhook, which uses
       // the Firebase Admin SDK and so bypasses these rules entirely. That way nobody can grant
       // themselves Pro from the browser console.
-      allow create, update: if signedIn() && request.auth.uid == userId
-        && request.resource.data.keys().hasOnly(['email', 'name', 'photo', 'gphoto', 'created', 'last', 'verified', 'dev', 'signIns', 'changes', 'lastChange', 'flights', 'sims', 'act', 'seen'])
+      allow create: if signedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(ownFields())
+        && request.resource.data.get('email', '') == request.auth.token.get('email', '')
+        && (!('photo' in request.resource.data) || (request.resource.data.photo is string && request.resource.data.photo.size() < 40000));
+      // On an existing card only what is changing is checked, so a Pro card can still be updated.
+      allow update: if signedIn() && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(ownFields())
         && request.resource.data.get('email', '') == request.auth.token.get('email', '')
         && (!('photo' in request.resource.data) || (request.resource.data.photo is string && request.resource.data.photo.size() < 40000));
       // The admin granting or revoking Pro by hand, from Site control: only these fields change.
@@ -524,11 +530,17 @@ function openAccount(id) {
       return;
     }
     if (e.target.matches("[data-no-pro]")) { openAccount(id); return; }
+    if (e.target.matches("[data-copy-rules]")) {
+      try { await navigator.clipboard.writeText(RULES.replace("ADMIN_UID", me.uid)); e.target.textContent = "Copied"; } catch (x) { e.target.textContent = "Copy blocked"; }
+      return;
+    }
     if (e.target.matches("[data-yes-pro]")) {
       const grant = !(cur && cur.pro);
       box.innerHTML = `<span class="sub" style="margin:0">Saving…</span>`;
       try { await F.setDoc(F.doc(store, "directory", id), grant ? { pro: true, proSince: new Date().toISOString(), proBy: me.uid, proAt: F.serverTimestamp() } : { pro: false }, { merge: true }); openAccount(id); }
-      catch (x) { box.innerHTML = `<span class="status bad">Not saved (${esc(x.code || "error")}). The database rules may not allow this account to set "pro" - see Setup.</span>`; }
+      catch (x) {
+        box.innerHTML = `<span class="status bad">Not saved (${esc(x.code || "error")}). Publish the current database rules, then try again.</span><button type="button" class="btn gold" data-copy-rules>Copy rules</button><a class="btn" href="${esc($("consoleLink").href)}" target="_blank" rel="noopener">Open Firebase rules</a>`;
+      }
     }
   };
   $("acct").showModal();
