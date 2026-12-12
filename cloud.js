@@ -711,7 +711,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     </form>
     <form id="formUp" novalidate hidden>
       <label for="upName">Full name</label><input id="upName" autocomplete="name" maxlength="80" required>
-      <label for="upLic">Licence number <span style="opacity:.7">(optional)</span></label><input id="upLic" maxlength="40">
+      
       <label for="upEmail">Email address</label><input id="upEmail" type="email" autocomplete="email" required>
       <label for="upPass">Choose a password</label><input id="upPass" type="password" autocomplete="new-password" minlength="8" required>
       <label for="upPass2">Type the password again</label><input id="upPass2" type="password" autocomplete="new-password" required>
@@ -1169,18 +1169,18 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     };
     $g("formUp").onsubmit = ev => {
       ev.preventDefault();
-      const name = $g("upName").value.trim().slice(0, 80), lic = $g("upLic").value.trim().slice(0, 40), email = $g("upEmail").value.trim(), pass = $g("upPass").value, promo = $g("upPromo") ? $g("upPromo").value.trim().slice(0, 32) : "";
+      const name = $g("upName").value.trim().slice(0, 80), email = $g("upEmail").value.trim(), pass = $g("upPass").value, promo = $g("upPromo") ? $g("upPromo").value.trim().slice(0, 32) : "";
       if (!name) { say("formMsg", "Enter your full name."); return; }
       if (!email) { say("formMsg", "Enter your email address."); return; }
       if (pass.length < 8) { say("formMsg", "Choose a password of at least 8 characters."); return; }
       if (pass !== $g("upPass2").value) { say("formMsg", "The two passwords are not the same."); return; }
       busy($g("formUp"), async () => {
-        creating = { name, lic };
+        creating = { name };
         try {
           const cred = await U.createUserWithEmailAndPassword(auth, email, pass);
           await U.updateProfile(cred.user, { displayName: name }).catch(() => {});
           /* the profile may be written before the email is confirmed (see the database rules), so the name is ready on first visit */
-          await F.setDoc(F.doc(store, "data/users/" + cred.user.uid, "profile"), { name, lic, addr: "", opening: {} }).catch(() => {});
+          await F.setDoc(F.doc(store, "data/users/" + cred.user.uid, "profile"), { name, addr: "", opening: {} }).catch(() => {});
           await U.sendEmailVerification(cred.user, { url: location.href.split("#")[0] }).catch(() => {});
           let buying = false; try { buying = sessionStorage.getItem("lts-buy") === "1"; } catch (e) {} if (buying) { startCheckout(cred.user, email, promo).then(paid => { if (paid) { try { sessionStorage.removeItem("lts-buy"); sessionStorage.setItem("lts-confirm-pending", "1"); } catch (e) {} F.setDoc(F.doc(store, "directory", cred.user.uid), { pendingUpgrade: true, pendingAt: new Date().toISOString() }, { merge: true }).catch(() => {}); enter(cred.user); } else waitForEmail(cred.user); }); } else waitForEmail(cred.user);
         } finally { creating = null; }
