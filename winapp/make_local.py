@@ -5,7 +5,10 @@ def sub(a, b):
     global src
     assert a in src, a
     src = src.replace(a, b)
-sub('<script src="config.js"></script>\n<script src="cloud.js"></script>\n<script id="app">', '<script src="local.js"></script>\n<script id="app">')
+sub('<script src="config.js"></script>\n<script src="cloud.js"></script>\n<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>\n<script id="app">', '<script src="local.js"></script>\n<script id="app">')
+# no sign-in in the program, so no splash
+src, n = re.subn(r'<script id="bootGate">.*?</script>\n', '', src, flags=re.S)
+assert n == 1
 src = re.sub(r'<link rel="manifest"[^>]*>\n?', '', src)
 for a, b in [('Saved to the cloud', 'Saved on this computer'), ('Connected to the cloud', 'Logbook ready on this computer'),
              ('Still waiting for the cloud', 'Still opening the logbook'), ('Cloud storage unavailable', 'Logbook storage unavailable')]:
