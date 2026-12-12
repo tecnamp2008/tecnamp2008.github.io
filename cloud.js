@@ -715,8 +715,9 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       <label for="upEmail">Email address</label><input id="upEmail" type="email" autocomplete="email" required>
       <label for="upPass">Choose a password</label><input id="upPass" type="password" autocomplete="new-password" minlength="8" required>
       <label for="upPass2">Type the password again</label><input id="upPass2" type="password" autocomplete="new-password" required>
+      <div id="upPromoRow" hidden><label for="upPromo">Promo code <span style="opacity:.7">(optional)</span></label><input id="upPromo" maxlength="32" autocapitalize="characters"></div>
       <button class="go" type="submit">Create account</button>
-      <p class="small">We will send an email to confirm your address.</p>
+      <p class="small" id="upNote">We will send an email to confirm your address.</p>
     </form>
     <form id="formReset" novalidate hidden>
       <p class="small" style="margin-top:0">Enter your email address. We will send you a link to choose a new password.</p>
@@ -1140,7 +1141,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       $g("tabIn").setAttribute("aria-selected", name === "formIn");
       $g("tabUp").setAttribute("aria-selected", name === "formUp");
       gate.querySelector(".tabs").hidden = name === "formReset";
-      $g("googleBox").hidden = name === "formReset";
+      $g("googleBox").hidden = name === "formReset"; let buying = false; try { buying = sessionStorage.getItem("lts-buy") === "1"; } catch (e) {} if (name === "formUp") { $g("upPromoRow").hidden = !buying; $g("upNote").textContent = buying ? "You will go straight to payment next. We will ask you to confirm your email afterwards." : "We will send an email to confirm your address."; }
       say("formMsg", "");
     }
     function openForms(message, good) { screen("forms"); text.hidden = true; button.hidden = true; if (message !== undefined) say("formMsg", message, good); if (message) openAuth(false, true); }
@@ -1168,7 +1169,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     };
     $g("formUp").onsubmit = ev => {
       ev.preventDefault();
-      const name = $g("upName").value.trim().slice(0, 80), lic = $g("upLic").value.trim().slice(0, 40), email = $g("upEmail").value.trim(), pass = $g("upPass").value;
+      const name = $g("upName").value.trim().slice(0, 80), lic = $g("upLic").value.trim().slice(0, 40), email = $g("upEmail").value.trim(), pass = $g("upPass").value, promo = $g("upPromo") ? $g("upPromo").value.trim().slice(0, 32) : "";
       if (!name) { say("formMsg", "Enter your full name."); return; }
       if (!email) { say("formMsg", "Enter your email address."); return; }
       if (pass.length < 8) { say("formMsg", "Choose a password of at least 8 characters."); return; }
@@ -1181,7 +1182,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
           /* the profile may be written before the email is confirmed (see the database rules), so the name is ready on first visit */
           await F.setDoc(F.doc(store, "data/users/" + cred.user.uid, "profile"), { name, lic, addr: "", opening: {} }).catch(() => {});
           await U.sendEmailVerification(cred.user, { url: location.href.split("#")[0] }).catch(() => {});
-          waitForEmail(cred.user);
+          let buying = false; try { buying = sessionStorage.getItem("lts-buy") === "1"; } catch (e) {} if (buying) { startCheckout(cred.user, email, promo).then(paid => { if (paid) { try { sessionStorage.removeItem("lts-buy"); sessionStorage.setItem("lts-confirm-pending", "1"); } catch (e) {} F.setDoc(F.doc(store, "directory", cred.user.uid), { pendingUpgrade: true, pendingAt: new Date().toISOString() }, { merge: true }).catch(() => {}); enter(cred.user); } else waitForEmail(cred.user); }); } else waitForEmail(cred.user);
         } finally { creating = null; }
       });
     };
@@ -1198,7 +1199,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
     };
     $g("googleBtn").onclick = () => {
       say("formMsg", "");
-      U.signInWithPopup(auth, provider).catch(error => { const m = authProblem(error); if (m) say("formMsg", m); });
+      U.signInWithPopup(auth, provider).catch(error => { const m = authProblem(error); if (m) say("formMsg", m); }); let paddleBooted = false, pendingCheckout = null; function bootPaddle() { if (paddleBooted || !window.Paddle || !window.PADDLE_CONFIG) return; const cfg = window.PADDLE_CONFIG; try { if (cfg.sandbox) window.Paddle.Environment.set("sandbox"); } catch (e) {} window.Paddle.Initialize({ token: cfg.clientToken, eventCallback(e) { if (!pendingCheckout) return; if (e.name === "checkout.completed") pendingCheckout.paid = true; else if (e.name === "checkout.closed") { const p = pendingCheckout; pendingCheckout = null; p.done(p.paid); } } }); paddleBooted = true; } function waitForPaddle() { return new Promise((resolve, reject) => { if (window.Paddle) { resolve(); return; } let tries = 0; const t = setInterval(() => { if (window.Paddle) { clearInterval(t); resolve(); } else if (++tries > 100) { clearInterval(t); reject(new Error("Paddle did not load")); } }, 100); }); } function startCheckout(user, email, promo) { return new Promise(async resolve => { try { await waitForPaddle(); } catch (e) { resolve(false); return; } bootPaddle(); if (!window.PADDLE_CONFIG || !window.Paddle) { resolve(false); return; } pendingCheckout = { paid: false, done: resolve }; const opts = { items: [{ priceId: window.PADDLE_CONFIG.priceId, quantity: 1 }], customData: { uid: user.uid }, settings: { displayMode: "overlay" } }; if (email) opts.customer = { email }; if (promo) opts.discountCode = promo; try { window.Paddle.Checkout.open(opts); } catch (e) { pendingCheckout = null; resolve(false); } }); }
     };
 
     /* --- confirming the email address --- */
@@ -1245,7 +1246,7 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
       out.onclick = () => U.signOut(auth);
       bar.append(who, out);
       document.querySelector(".cover").prepend(bar);
-      const sess = { uid: user.uid, store, F, reader };
+      const sess = { uid: user.uid, store, F, reader }; let confirmPending = false; try { confirmPending = sessionStorage.getItem("lts-confirm-pending") === "1"; } catch (e) {} if (confirmPending && !user.emailVerified) { const note = document.createElement("div"); note.id = "confirmNote"; note.style.cssText = "background:#fff6e0;color:#4a3a00;padding:8px 14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"; const nmsg = document.createElement("span"); nmsg.textContent = "Thanks for your payment! Please confirm your email address (" + (user.email || "") + ") when you get a chance."; const resend = document.createElement("button"); resend.type = "button"; resend.className = "link"; resend.textContent = "Resend the email"; resend.onclick = () => { U.sendEmailVerification(user).then(() => { resend.textContent = "Sent."; }).catch(() => {}); }; const dismiss = document.createElement("button"); dismiss.type = "button"; dismiss.className = "link"; dismiss.textContent = "Dismiss"; dismiss.onclick = () => { try { sessionStorage.removeItem("lts-confirm-pending"); } catch (e) {} note.remove(); }; note.append(nmsg, resend, dismiss); document.querySelector(".cover").prepend(note); }
       try { sess.link = siteLink(sess, user, bar, out); } catch (e) {}
       ready(sess);
       passwordCard(user, U);
